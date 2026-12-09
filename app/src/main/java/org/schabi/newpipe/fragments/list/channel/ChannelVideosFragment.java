@@ -390,12 +390,15 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
         final int backgroundDuration = isButtonVisible ? 300 : 0;
         final int textDuration = isButtonVisible ? 200 : 0;
 
+        // Clean design: high-contrast pill to subscribe, muted pill once subscribed
         final int subscribeBackground = ThemeHelper
-                .resolveColorFromAttr(activity, R.attr.colorPrimary);
-        final int subscribeText = ContextCompat.getColor(activity, R.color.subscribe_text_color);
-        final int subscribedBackground = ContextCompat
-                .getColor(activity, R.color.subscribed_background_color);
-        final int subscribedText = ContextCompat.getColor(activity, R.color.subscribed_text_color);
+                .resolveColorFromAttr(activity, com.google.android.material.R.attr.colorOnSurface);
+        final int subscribeText = ThemeHelper
+                .resolveColorFromAttr(activity, com.google.android.material.R.attr.colorSurface);
+        final int subscribedBackground = ThemeHelper.resolveColorFromAttr(activity,
+                com.google.android.material.R.attr.colorSurfaceContainerHighest);
+        final int subscribedText = ThemeHelper.resolveColorFromAttr(activity,
+                com.google.android.material.R.attr.colorOnSurfaceVariant);
 
         if (!isSubscribed) {
             headerBinding.channelSubscribeButton.setText(R.string.subscribe_button_title);

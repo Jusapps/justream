@@ -45,6 +45,20 @@ public class AppearanceSettingsFragment extends BasePreferenceFragment {
             return false;
         });
 
+        final String wallpaperKey = getString(R.string.playt_wallpaper_colors_key);
+        if (!com.google.android.material.color.DynamicColors.isDynamicColorAvailable()) {
+            removePreference(wallpaperKey);
+        } else {
+            findPreference(wallpaperKey).setOnPreferenceChangeListener((preference, newValue) -> {
+                defaultPreferences.edit().putBoolean(Constants.KEY_THEME_CHANGE, true).apply();
+                if (getActivity() != null) {
+                    // apply after the new value is saved
+                    getView().post(() -> ActivityCompat.recreate(getActivity()));
+                }
+                return true;
+            });
+        }
+
         final String nightThemeKey = getString(R.string.night_theme_key);
         if (startThemeKey.equals(autoDeviceThemeKey)) {
             final String startNightThemeKey = defaultPreferences

@@ -25,6 +25,14 @@
 
     <SwitchPreferenceCompat
         android:defaultValue="false"
+        android:key="@string/playt_wallpaper_colors_key"
+        android:summary="@string/playt_wallpaper_colors_summary"
+        android:title="@string/playt_wallpaper_colors_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
         android:key="@string/enable_eye_protection_key"
         android:summary="@string/enable_eye_protection_summary"
         android:title="@string/enable_eye_protection_title"
@@ -98,7 +106,7 @@
         app:singleLineTitle="false" />
 
     <SwitchPreferenceCompat
-        android:defaultValue="false"
+        android:defaultValue="true"
         android:key="@string/main_tabs_position_key"
         android:summary="@string/main_tabs_position_summary"
         android:title="@string/main_tabs_position_title"

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material shared-axis (X) motion. Scales with the system animation setting. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <objectAnimator
+        android:duration="300"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:propertyName="translationX"
+        android:valueFrom="30dp"
+        android:valueTo="0dp"
+        android:valueType="floatType" />
+    <objectAnimator
+        android:duration="210"
+        android:startOffset="90"
+        android:interpolator="@android:interpolator/linear_out_slow_in"
+        android:propertyName="alpha"
+        android:valueFrom="0"
+        android:valueTo="1"
+        android:valueType="floatType" />
+</set>

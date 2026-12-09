@@ -24,6 +24,7 @@
 
     <ImageButton
         android:id="@+id/header_menu_item"
+        android:contentDescription="@string/a11y_menu"
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_marginStart="16dp"

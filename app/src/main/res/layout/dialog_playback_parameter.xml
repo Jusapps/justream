@@ -148,8 +148,13 @@
 
         <ImageView
             android:id="@+id/pitchToogleControlModes"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp"
+            android:contentDescription="@string/a11y_pitch_options"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_below="@id/separatorPitch"
             android:layout_alignParentEnd="true"
             android:clickable="true"

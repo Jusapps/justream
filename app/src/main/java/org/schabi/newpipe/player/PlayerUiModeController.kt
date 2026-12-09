@@ -257,6 +257,7 @@ class PlayerUiModeController(private val player: Player) {
                 if (isFullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen
             )
         )
+        binding.screenRotationButton.contentDescription = player.context.getString(R.string.a11y_rotate)
     }
 
     companion object {

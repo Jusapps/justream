@@ -222,13 +222,13 @@ class PlayerPlaybackStateController(private val player: Player) {
 
         player.binding.playbackSeekBar.isEnabled = false
         player.binding.playbackSeekBar.thumb.colorFilter =
-            PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN)
+            PorterDuffColorFilter(androidx.core.content.ContextCompat.getColor(player.context, R.color.playt_dark_primary), PorterDuff.Mode.SRC_IN)
 
         player.binding.loadingPanel.setBackgroundColor(Color.BLACK)
         player.binding.loadingPanel.animate(true, 0L)
         player.binding.surfaceForeground.animate(true, 100L)
 
-        player.binding.playPauseButton.setImageResource(R.drawable.ic_play_arrow)
+        org.schabi.newpipe.util.A11y.setPlayPauseIcon(player.binding.playPauseButton, R.drawable.ic_play_arrow)
         animatePlayButtons(false, 100)
         player.binding.root.keepScreenOn = false
 
@@ -254,7 +254,7 @@ class PlayerPlaybackStateController(private val player: Player) {
 
         player.binding.playbackSeekBar.isEnabled = true
         player.binding.playbackSeekBar.thumb.colorFilter =
-            PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN)
+            PorterDuffColorFilter(androidx.core.content.ContextCompat.getColor(player.context, R.color.playt_dark_primary), PorterDuff.Mode.SRC_IN)
 
         player.binding.loadingPanel.visibility = View.GONE
 
@@ -263,7 +263,7 @@ class PlayerPlaybackStateController(private val player: Player) {
         player.binding.playPauseButton.animate(
             false, 80L, AnimationType.SCALE_AND_ALPHA, 0L
         ) {
-            player.binding.playPauseButton.setImageResource(R.drawable.ic_pause)
+            org.schabi.newpipe.util.A11y.setPlayPauseIcon(player.binding.playPauseButton, R.drawable.ic_pause)
             animatePlayButtons(true, 200)
             // Only when the player owns the screen: on Android TV an embedded player
             // (bottom sheet / sticky player) must not steal the D-pad focus from the
@@ -312,7 +312,7 @@ class PlayerPlaybackStateController(private val player: Player) {
             player.binding.playPauseButton.animate(
                 false, 80L, AnimationType.SCALE_AND_ALPHA, 0L
             ) {
-                player.binding.playPauseButton.setImageResource(R.drawable.ic_play_arrow)
+                org.schabi.newpipe.util.A11y.setPlayPauseIcon(player.binding.playPauseButton, R.drawable.ic_play_arrow)
                 animatePlayButtons(true, 200)
                 // Same as in onPlaying(): an embedded player must not steal focus from
                 // the detail page content, e.g. the comments list
@@ -361,7 +361,7 @@ class PlayerPlaybackStateController(private val player: Player) {
         val playQueue = player.playQueue ?: return
 
         player.binding.playPauseButton.animate(false, 0L, AnimationType.SCALE_AND_ALPHA, 0L) {
-            player.binding.playPauseButton.setImageResource(R.drawable.ic_replay)
+            org.schabi.newpipe.util.A11y.setPlayPauseIcon(player.binding.playPauseButton, R.drawable.ic_replay)
             animatePlayButtons(true, Player.DEFAULT_CONTROLS_DURATION)
         }
 

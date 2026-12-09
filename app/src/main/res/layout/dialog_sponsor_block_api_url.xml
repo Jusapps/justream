@@ -22,8 +22,13 @@
         android:hint="https://domain.com/api/"/>
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/icon_api_url_help"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:contentDescription="@string/a11y_help"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="center"
         android:clickable="true"
         android:focusable="true"

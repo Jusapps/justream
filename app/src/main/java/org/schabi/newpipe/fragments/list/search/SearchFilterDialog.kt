@@ -161,66 +161,7 @@ class SearchFilterDialog : DialogFragment() {
 private fun SearchFilterTheme(
     context: Context,
     content: @Composable () -> Unit
-) {
-    val colorScheme = remember(context) {
-        when (resolveSearchFilterThemeMode(context)) {
-            SearchFilterThemeMode.LIGHT -> SearchFilterLightColorScheme
-            SearchFilterThemeMode.DARK -> SearchFilterDarkColorScheme
-            SearchFilterThemeMode.BLACK -> SearchFilterBlackColorScheme
-        }
-    }
-
-    MaterialTheme(colorScheme = colorScheme, content = content)
-}
-
-private enum class SearchFilterThemeMode {
-    LIGHT,
-    DARK,
-    BLACK
-}
-
-private fun resolveSearchFilterThemeMode(context: Context): SearchFilterThemeMode {
-    val resources = context.resources
-    val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-    val selectedTheme = preferences.getString(
-        context.getString(R.string.theme_key),
-        resources.getString(R.string.default_theme_value)
-    )
-
-    return when (selectedTheme) {
-        resources.getString(R.string.light_theme_key) -> SearchFilterThemeMode.LIGHT
-        resources.getString(R.string.black_theme_key) -> SearchFilterThemeMode.BLACK
-        resources.getString(R.string.auto_device_theme_key) -> {
-            if (!ThemeHelper.isDeviceDarkThemeEnabled(context)) {
-                SearchFilterThemeMode.LIGHT
-            } else {
-                val selectedNightTheme = preferences.getString(
-                    context.getString(R.string.night_theme_key),
-                    resources.getString(R.string.default_night_theme_value)
-                )
-                if (selectedNightTheme == resources.getString(R.string.black_theme_key)) {
-                    SearchFilterThemeMode.BLACK
-                } else {
-                    SearchFilterThemeMode.DARK
-                }
-            }
-        }
-        else -> SearchFilterThemeMode.DARK
-    }
-}
-
-private val SearchFilterLightColorScheme = lightColorScheme()
-
-private val SearchFilterDarkColorScheme = darkColorScheme()
-
-private val SearchFilterBlackColorScheme = darkColorScheme(
-    background = Color(0xFF000000),
-    surface = Color(0xFF000000),
-    surfaceVariant = Color(0xFF1A1A1A),
-    primaryContainer = Color(0xFF1F1F1F),
-    secondaryContainer = Color(0xFF1F1F1F),
-    outline = Color(0xFF3A3A3A)
-)
+) = org.schabi.newpipe.ui.theme.PlaYtTheme(context, content)
 
 private data class FilterUiState(
     val serviceId: Int,

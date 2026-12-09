@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selected-tab capsule inside the floating navigation bar. Tinted by TabLayout. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="-20dp"
+    android:insetTop="12dp"
+    android:insetRight="-20dp"
+    android:insetBottom="12dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="20dp" />
+        <solid android:color="@android:color/white" />
+    </shape>
+</inset>

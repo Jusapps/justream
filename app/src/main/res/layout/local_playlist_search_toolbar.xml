@@ -7,7 +7,7 @@
         android:layout_gravity="left"
         android:id="@+id/local_playlist_search_toolbar"
         android:layout_height="?attr/actionBarSize"
-        tools:background="?attr/colorPrimary"
+        tools:background="?attr/colorSurface"
         android:layout_width="match_parent" tools:ignore="RtlHardcoded">
 
     <org.schabi.newpipe.views.NewPipeEditText

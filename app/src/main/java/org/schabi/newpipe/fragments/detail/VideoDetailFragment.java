@@ -2527,8 +2527,7 @@ public final class VideoDetailFragment
         }
         activity.getWindow().getDecorView().setSystemUiVisibility(0);
         activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        activity.getWindow().setStatusBarColor(ThemeHelper.resolveColorFromAttr(
-                requireContext(), android.R.attr.colorPrimary));
+        ThemeHelper.applySystemBarColors(activity);
     }
 
     private void hideSystemUi() {
@@ -2922,7 +2921,7 @@ public final class VideoDetailFragment
         final int drawable = playerIsPlaying
                 ? R.drawable.ic_pause
                 : R.drawable.ic_play_arrow;
-        binding.overlayPlayPauseButton.setImageResource(drawable);
+        org.schabi.newpipe.util.A11y.setPlayPauseIcon(binding.overlayPlayPauseButton, drawable);
     }
 
     private void setOverlayLook(final AppBarLayout appBar,

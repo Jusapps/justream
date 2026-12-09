@@ -126,7 +126,7 @@
                                 android:layout_marginRight="12dp"
                                 android:layout_marginBottom="8dp"
                                 android:alpha=".6"
-                                android:background="?colorPrimary"
+                                android:background="@color/duration_background_color"
                                 android:gravity="center"
                                 android:paddingLeft="6dp"
                                 android:paddingTop="2dp"
@@ -186,6 +186,8 @@
 
                         <org.schabi.newpipe.views.NewPipeTextView
                             android:id="@+id/detail_video_title_view"
+                            android:textFontWeight="600"
+                        tools:targetApi="28"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:layout_marginEnd="30dp"
@@ -199,11 +201,13 @@
 
                         <ImageView
                             android:id="@+id/detail_toggle_secondary_controls_view"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_gravity="top|end"
-                            android:layout_marginTop="11dp"
-                            android:layout_marginEnd="10dp"
+                            android:layout_marginTop="0dp"
+                            android:layout_marginEnd="0dp"
+                        android:padding="14dp"
+                        android:contentDescription="@string/a11y_more_details"
                             android:foreground="?attr/focused_selector"
                             app:srcCompat="@drawable/ic_expand_more"
                             tools:ignore="ContentDescription" />
@@ -248,7 +252,8 @@
                         <RelativeLayout
                             android:id="@+id/detail_root"
                             android:layout_width="match_parent"
-                            android:layout_height="55dp"
+                            android:layout_height="wrap_content"
+                        android:minHeight="55dp"
                             android:layout_marginLeft="12dp"
                             android:layout_marginTop="6dp"
                             android:layout_marginRight="12dp"
@@ -259,7 +264,8 @@
                             <LinearLayout
                                 android:id="@+id/detail_uploader_root_layout"
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent"
+                                android:layout_height="wrap_content"
+                            android:minHeight="55dp"
                                 android:layout_toStartOf="@id/details_panel"
                                 android:layout_toLeftOf="@id/details_panel"
                                 android:background="?attr/selectableItemBackground"
@@ -296,7 +302,8 @@
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                    android:layout_height="wrap_content"
+                                android:layout_gravity="center_vertical"
                                     android:gravity="center_vertical"
                                     android:orientation="vertical">
 
@@ -349,7 +356,8 @@
                             <RelativeLayout
                                 android:id="@+id/details_panel"
                                 android:layout_width="wrap_content"
-                                android:layout_height="match_parent"
+                                android:layout_height="wrap_content"
+                            android:minHeight="55dp"
                                 android:layout_alignParentEnd="true"
                                 android:layout_alignParentRight="true"
                                 android:paddingLeft="6dp"
@@ -446,7 +454,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/detail_controls_playlist_append"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -463,7 +472,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/detail_controls_background"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -480,7 +490,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/detail_controls_popup"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -497,7 +508,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/detail_controls_download"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -529,7 +541,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/detail_controls_share"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -546,7 +559,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/detail_controls_open_in_browser"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -563,7 +577,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                     android:id="@+id/detail_controls_start_sleep_timer"
                                     android:layout_width="@dimen/detail_control_width"
-                                    android:layout_height="@dimen/detail_control_height"
+                                    android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                     android:layout_gravity="center_vertical"
                                     android:layout_weight="1"
                                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -580,7 +595,8 @@
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/detail_controls_cast_pipepipe"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -597,7 +613,8 @@
                             <TextView
                                 android:id="@+id/detail_controls_crash_the_player"
                                 android:layout_width="@dimen/detail_control_width"
-                                android:layout_height="@dimen/detail_control_height"
+                                android:layout_height="wrap_content"
+                            android:minHeight="@dimen/detail_control_height"
                                 android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
                                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -654,7 +671,8 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center"
                 app:tabIndicatorGravity="top"
-                app:tabIconTint="?attr/colorAccent"
+                app:tabIconTint="@color/playt_tab_icon_tint"
+            app:tabIndicatorColor="?attr/colorPrimary"
                 app:tabBackground="?attr/windowBackground"
                 app:tabGravity="fill"
                 app:elevation="16dp"/>
@@ -685,6 +703,7 @@
 
         <ImageButton
             android:id="@+id/overlay_thumbnail"
+            android:contentDescription="@string/a11y_open_player"
             android:layout_width="85dp"
             android:layout_height="60dp"
             android:layout_alignParentStart="true"
@@ -758,10 +777,14 @@
 
             <ImageButton
                 android:id="@+id/overlay_play_pause_button"
-                android:layout_width="40dp"
+                android:contentDescription="@string/a11y_play"
+                android:layout_width="48dp"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackground"
-                android:padding="10dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:scaleType="center"
                 android:focusable="true"
                 android:focusedByDefault="true"
@@ -770,10 +793,14 @@
 
             <ImageButton
                 android:id="@+id/overlay_close_button"
-                android:layout_width="40dp"
+                android:contentDescription="@string/a11y_close"
+                android:layout_width="48dp"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackground"
-                android:padding="10dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:scaleType="center"
                 app:srcCompat="@drawable/ic_close"
                 tools:ignore="ContentDescription,RtlHardcoded" />

@@ -23,10 +23,10 @@
     <!-- Video Item Search View Dimensions-->
     <!-- Text Size -->
     <dimen name="channel_item_detail_title_text_size">16sp</dimen>
-    <dimen name="video_item_search_title_text_size">14sp</dimen>
-    <dimen name="video_item_search_duration_text_size">11sp</dimen>
-    <dimen name="video_item_search_uploader_text_size">11sp</dimen>
-    <dimen name="video_item_search_upload_date_text_size">12sp</dimen>
+    <dimen name="video_item_search_title_text_size">15sp</dimen>
+    <dimen name="video_item_search_duration_text_size">12sp</dimen>
+    <dimen name="video_item_search_uploader_text_size">13sp</dimen>
+    <dimen name="video_item_search_upload_date_text_size">13sp</dimen>
     <!-- Elements Size -->
     <!-- 16 / 9 ratio-->
     <dimen name="video_item_search_thumbnail_image_width">124dp</dimen>
@@ -75,14 +75,14 @@
     <dimen name="subscription_import_export_item_icon_margin">9dp</dimen>
     <!-- Video Item Detail View Dimensions-->
     <!-- Text Size -->
-    <dimen name="video_item_detail_title_text_size">15sp</dimen>
+    <dimen name="video_item_detail_title_text_size">18sp</dimen>
     <dimen name="video_item_detail_views_text_size">13sp</dimen>
-    <dimen name="video_item_detail_likes_text_size">12sp</dimen>
-    <dimen name="video_item_detail_uploader_text_size">12sp</dimen>
+    <dimen name="video_item_detail_likes_text_size">13sp</dimen>
+    <dimen name="video_item_detail_uploader_text_size">15sp</dimen>
     <dimen name="video_item_detail_sub_channel_text_size">14sp</dimen>
     <dimen name="video_item_detail_upload_date_text_size">13sp</dimen>
-    <dimen name="video_item_detail_description_text_size">13sp</dimen>
-    <dimen name="channel_subscribers_text_size">12sp</dimen>
+    <dimen name="video_item_detail_description_text_size">14sp</dimen>
+    <dimen name="channel_subscribers_text_size">13sp</dimen>
     <dimen name="channel_rss_title_size">12sp</dimen>
     <!-- Elements Size -->
     <dimen name="video_item_detail_uploader_image_size">32dp</dimen>
@@ -120,7 +120,7 @@
     <dimen name="playlist_ctrl_separator_margin">10dp</dimen>
     <!-- Text Size -->
     <dimen name="playlist_detail_title_text_size">16sp</dimen>
-    <dimen name="playlist_detail_subtext_size">12sp</dimen>
+    <dimen name="playlist_detail_subtext_size">13sp</dimen>
     <!-- Elements Size -->
     <dimen name="playlist_detail_uploader_image_size">24dp</dimen>
     <dimen name="playlist_detail_uploader_layout_height">28dp</dimen>

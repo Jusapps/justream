@@ -58,6 +58,7 @@
 
         <ImageView
             android:id="@+id/refreshIcon"
+            android:contentDescription="@string/a11y_refresh"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignTop="@+id/refresh_info_container"

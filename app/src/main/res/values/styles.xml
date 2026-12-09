@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Opening Theme -->
     <style name="Base.V19.OpeningTheme" parent="Theme.AppCompat.DayNight.NoActionBar"/>
@@ -11,83 +11,158 @@
         <item name="android:windowBackground">@drawable/splash_background</item>
     </style>
 
-    <!-- Base Theme -->
-    <style name="Base.V19" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="actionColor">@color/white</item>
+    <!-- Base Theme: Material 3, "Clean" direction -->
+    <style name="Base.V19" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="floatingActionButtonStyle">@style/FloatingActionButtonTheme</item>
-        <item name="toolbarSearchColor">@color/white</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:textAppearanceLarge">@style/TextAppearance.PlaYt.Large</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.PlaYt.Medium</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.PlaYt.Small</item>
+        <item name="android:textAppearanceListItem">@style/TextAppearance.PlaYt.ListItem</item>
+        <item name="textAppearanceListItem">@style/TextAppearance.PlaYt.ListItem</item>
+        <item name="android:windowAnimationStyle">@style/PlaYt.WindowAnimation</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.PlaYt.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.PlaYt.Medium</item>
+        <item name="materialButtonStyle">@style/Widget.PlaYt.Button</item>
+        <item name="toolbarStyle">@style/Widget.PlaYt.Toolbar</item>
+        <item name="android:colorBackground">?attr/colorSurface</item>
     </style>
     <style name="Base" parent="Base.V19"/>
 
     <!-- Light Theme -->
     <style name="Base.V19.LightTheme" parent="Base">
-        <item name="colorPrimary">@color/light_youtube_primary_color</item>
-        <item name="colorPrimaryDark">@color/light_youtube_primary_color</item>
-        <item name="colorAccent">@color/light_youtube_accent_color</item>
-        <item name="colorOnSurface">@color/black</item>
-        <item name="android:windowBackground">@color/light_background_color</item>
-        <item name="windowBackground">@color/light_background_color</item>
+        <item name="colorPrimary">@color/playt_light_primary</item>
+        <item name="colorPrimaryDark">@color/playt_light_surface</item>
+        <item name="colorAccent">@color/playt_light_primary</item>
+        <item name="colorOnPrimary">@color/playt_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_light_on_primary_container</item>
+        <item name="colorSecondary">@color/playt_light_secondary</item>
+        <item name="colorOnSecondary">@color/playt_light_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/playt_light_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_light_on_secondary_container</item>
+        <item name="colorTertiary">@color/playt_light_tertiary</item>
+        <item name="colorOnTertiary">@color/playt_light_on_tertiary</item>
+        <item name="colorSurface">@color/playt_light_surface</item>
+        <item name="colorOnSurface">@color/playt_light_on_surface</item>
+        <item name="colorSurfaceVariant">@color/playt_light_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/playt_light_on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/playt_light_surface_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/playt_light_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_light_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_light_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_light_surface_highest</item>
+        <item name="colorSurfaceDim">@color/playt_light_surface_dim</item>
+        <item name="colorSurfaceBright">@color/playt_light_surface_lowest</item>
+        <item name="colorOutline">@color/playt_light_outline</item>
+        <item name="colorOutlineVariant">@color/playt_light_outline_variant</item>
+        <item name="colorError">@color/playt_error_light</item>
+        <item name="android:textColorPrimary">@color/playt_light_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_light_on_surface_variant</item>
+        <item name="android:textColorTertiary">@color/playt_light_on_surface_variant</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="windowBackground">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="actionColor">@color/playt_light_on_surface</item>
+        <item name="toolbarSearchColor">@color/playt_light_on_surface</item>
         <item name="bottomSheetDialogTheme">@style/BottomSheetDialogTheme.Light.Base</item>
 
-        <item name="separator_color">@color/light_separator_color</item>
-        <item name="contrast_background_color">@color/light_contrast_background_color</item>
+        <item name="separator_color">@color/playt_light_outline_variant</item>
+        <item name="contrast_background_color">@color/playt_light_surface_container</item>
         <item name="checked_selector">@drawable/selector_checked_light</item>
         <item name="focused_selector">@drawable/selector_focused_light</item>
         <item name="toolbar_shadow">@drawable/toolbar_shadow_light</item>
         <item name="selector">@drawable/selector_light</item>
         <item name="colorControlHighlight">@color/light_ripple_color</item>
         <item name="progress_horizontal_drawable">@drawable/progress_youtube_horizontal_light_rounded</item>
-        <item name="card_item_background_color">@color/light_card_item_background_color</item>
-        <item name="card_item_contrast_color">@color/light_card_item_contrast_color</item>
-        <item name="border_color">@color/light_border_color</item>
+        <item name="card_item_background_color">@color/playt_light_surface_low</item>
+        <item name="card_item_contrast_color">@color/playt_light_surface_high</item>
+        <item name="border_color">@color/playt_light_outline_variant</item>
         <item name="dashed_border">@drawable/dashed_border_light</item>
-        <item name="tag_text_color">@color/black</item>
+        <item name="tag_text_color">@color/playt_light_on_surface</item>
     </style>
     <style name="Base.LightTheme" parent="Base.V19.LightTheme" />
     <style name="LightTheme" parent="Base.LightTheme"/>
 
     <!-- Dark Theme -->
     <style name="Base.V19.DarkTheme" parent="Base">
-        <item name="colorPrimary">@color/dark_youtube_primary_color</item>
-        <item name="colorPrimaryDark">@color/dark_youtube_primary_color</item>
-        <item name="colorAccent">@color/dark_youtube_accent_color</item>
-        <item name="colorOnSurface">@color/white</item>
-        <item name="android:textColorPrimary">@color/white</item>
-        <item name="android:textColorSecondary">@color/white_secondary</item>
-        <item name="android:textColorTertiary">@color/white_secondary</item>
-        <item name="android:windowBackground">@color/dark_background_color</item>
-        <item name="windowBackground">@color/dark_background_color</item>
+        <item name="colorPrimary">@color/playt_dark_primary</item>
+        <item name="colorPrimaryDark">@color/playt_dark_surface</item>
+        <item name="colorAccent">@color/playt_dark_primary</item>
+        <item name="colorOnPrimary">@color/playt_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_dark_on_primary_container</item>
+        <item name="colorSecondary">@color/playt_dark_secondary</item>
+        <item name="colorOnSecondary">@color/playt_dark_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/playt_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_dark_on_secondary_container</item>
+        <item name="colorTertiary">@color/playt_dark_tertiary</item>
+        <item name="colorOnTertiary">@color/playt_dark_on_tertiary</item>
+        <item name="colorSurface">@color/playt_dark_surface</item>
+        <item name="colorOnSurface">@color/playt_dark_on_surface</item>
+        <item name="colorSurfaceVariant">@color/playt_dark_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/playt_dark_on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/playt_dark_surface_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/playt_dark_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_dark_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_dark_surface_highest</item>
+        <item name="colorSurfaceDim">@color/playt_dark_surface</item>
+        <item name="colorSurfaceBright">@color/playt_dark_surface_bright</item>
+        <item name="colorOutline">@color/playt_dark_outline</item>
+        <item name="colorOutlineVariant">@color/playt_dark_outline_variant</item>
+        <item name="colorError">@color/playt_error_dark</item>
+        <item name="colorOnError">@color/playt_on_error_dark</item>
+        <item name="android:textColorPrimary">@color/playt_dark_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_dark_on_surface_variant</item>
+        <item name="android:textColorTertiary">@color/playt_dark_on_surface_variant</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="windowBackground">?attr/colorSurface</item>
+        <item name="actionColor">@color/playt_dark_on_surface</item>
+        <item name="toolbarSearchColor">@color/playt_dark_on_surface</item>
         <item name="bottomSheetDialogTheme">@style/BottomSheetDialogTheme.Dark.Base</item>
 
-        <item name="separator_color">@color/dark_separator_color</item>
-        <item name="contrast_background_color">@color/dark_contrast_background_color</item>
+        <item name="separator_color">@color/playt_dark_outline_variant</item>
+        <item name="contrast_background_color">@color/playt_dark_surface_container</item>
         <item name="checked_selector">@drawable/selector_checked_dark</item>
         <item name="focused_selector">@drawable/selector_focused_dark</item>
         <item name="toolbar_shadow">@drawable/toolbar_shadow_dark</item>
         <item name="selector">@drawable/selector_dark</item>
         <item name="colorControlHighlight">@color/dark_ripple_color</item>
         <item name="progress_horizontal_drawable">@drawable/progress_youtube_horizontal_dark_rounded</item>
-        <item name="card_item_background_color">@color/dark_card_item_background_color</item>
-        <item name="card_item_contrast_color">@color/dark_card_item_contrast_color</item>
-        <item name="border_color">@color/dark_border_color</item>
+        <item name="card_item_background_color">@color/playt_dark_surface_container</item>
+        <item name="card_item_contrast_color">@color/playt_dark_surface_highest</item>
+        <item name="border_color">@color/playt_dark_outline_variant</item>
         <item name="dashed_border">@drawable/dashed_border_dark</item>
-        <item name="tag_text_color">@color/white</item>
+        <item name="tag_text_color">@color/playt_dark_on_surface</item>
     </style>
     <style name="Base.DarkTheme" parent="Base.V19.DarkTheme" />
     <style name="DarkTheme" parent="Base.DarkTheme"/>
 
     <!-- Black Theme -->
     <style name="Base.V19.BlackTheme" parent="DarkTheme">
-        <item name="android:windowBackground">@color/black_background_color</item>
-        <item name="windowBackground">@color/black_background_color</item>
+        <item name="colorPrimaryDark">@color/playt_black_surface</item>
+        <item name="colorSurface">@color/playt_black_surface</item>
+        <item name="colorSurfaceDim">@color/playt_black_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/playt_black_surface</item>
+        <item name="colorSurfaceContainerLow">@color/playt_black_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_black_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_black_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_black_surface_highest</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="windowBackground">?attr/colorSurface</item>
         <item name="bottomSheetDialogTheme">@style/BottomSheetDialogTheme.Black</item>
 
         <item name="separator_color">@color/black_separator_color</item>
-        <item name="contrast_background_color">@color/black_contrast_background_color</item>
+        <item name="contrast_background_color">@color/playt_black_surface_container</item>
 
-        <item name="card_item_background_color">@color/black_card_item_background_color</item>
-        <item name="card_item_contrast_color">@color/black_card_item_contrast_color</item>
+        <item name="card_item_background_color">@color/playt_black_surface_low</item>
+        <item name="card_item_contrast_color">@color/playt_black_surface_highest</item>
         <item name="border_color">@color/black_border_color</item>
         <item name="dashed_border">@drawable/dashed_border_black</item>
     </style>
@@ -95,49 +170,113 @@
     <style name="BlackTheme" parent="Base.BlackTheme"/>
 
     <!-- Dialogs -->
-    <style name="LightDialogTheme" parent="Theme.AppCompat.DayNight.Dialog">
-        <item name="colorPrimary">@color/light_youtube_primary_color</item>
-        <item name="colorPrimaryDark">@color/light_youtube_primary_color</item>
-        <item name="colorAccent">@color/light_youtube_accent_color</item>
-        <item name="android:windowBackground">@color/light_dialog_background_color</item>
-        <item name="windowBackground">@color/light_dialog_background_color</item>
+    <style name="LightDialogTheme" parent="Theme.Material3.Light.Dialog">
+        <item name="colorPrimary">@color/playt_light_primary</item>
+        <item name="colorPrimaryDark">@color/playt_light_surface</item>
+        <item name="colorAccent">@color/playt_light_primary</item>
+        <item name="colorOnPrimary">@color/playt_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_light_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/playt_light_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_light_on_secondary_container</item>
+        <item name="colorSurface">@color/playt_light_surface</item>
+        <item name="colorOnSurface">@color/playt_light_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/playt_light_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/playt_light_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_light_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_light_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_light_surface_highest</item>
+        <item name="colorOutline">@color/playt_light_outline</item>
+        <item name="colorOutlineVariant">@color/playt_light_outline_variant</item>
+        <item name="android:textColorPrimary">@color/playt_light_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_light_on_surface_variant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
     </style>
 
-    <style name="DarkDialogTheme" parent="Theme.AppCompat.DayNight.Dialog">
-        <item name="colorPrimary">@color/dark_youtube_primary_color</item>
-        <item name="colorPrimaryDark">@color/dark_youtube_primary_color</item>
-        <item name="colorAccent">@color/dark_youtube_accent_color</item>
-        <item name="android:windowBackground">@color/dark_dialog_background_color</item>
-        <item name="windowBackground">@color/dark_dialog_background_color</item>
+    <style name="DarkDialogTheme" parent="Theme.Material3.Dark.Dialog">
+        <item name="colorPrimary">@color/playt_dark_primary</item>
+        <item name="colorPrimaryDark">@color/playt_dark_surface</item>
+        <item name="colorAccent">@color/playt_dark_primary</item>
+        <item name="colorOnPrimary">@color/playt_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_dark_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/playt_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_dark_on_secondary_container</item>
+        <item name="colorSurface">@color/playt_dark_surface</item>
+        <item name="colorOnSurface">@color/playt_dark_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/playt_dark_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/playt_dark_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_dark_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_dark_surface_highest</item>
+        <item name="colorOutline">@color/playt_dark_outline</item>
+        <item name="colorOutlineVariant">@color/playt_dark_outline_variant</item>
+        <item name="android:textColorPrimary">@color/playt_dark_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_dark_on_surface_variant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
     </style>
 
-    <style name="LightDialogMinWidthTheme" parent="Theme.AppCompat.DayNight.Dialog.MinWidth">
-        <item name="colorPrimary">@color/light_youtube_primary_color</item>
-        <item name="colorPrimaryDark">@color/light_youtube_primary_color</item>
-        <item name="colorAccent">@color/light_youtube_accent_color</item>
-        <item name="android:windowBackground">@color/light_dialog_background_color</item>
-        <item name="windowBackground">@color/light_dialog_background_color</item>
+    <style name="LightDialogMinWidthTheme" parent="Theme.Material3.Light.Dialog.MinWidth">
+        <item name="colorPrimary">@color/playt_light_primary</item>
+        <item name="colorPrimaryDark">@color/playt_light_surface</item>
+        <item name="colorAccent">@color/playt_light_primary</item>
+        <item name="colorOnPrimary">@color/playt_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_light_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/playt_light_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_light_on_secondary_container</item>
+        <item name="colorSurface">@color/playt_light_surface</item>
+        <item name="colorOnSurface">@color/playt_light_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/playt_light_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/playt_light_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_light_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_light_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_light_surface_highest</item>
+        <item name="colorOutline">@color/playt_light_outline</item>
+        <item name="colorOutlineVariant">@color/playt_light_outline_variant</item>
+        <item name="android:textColorPrimary">@color/playt_light_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_light_on_surface_variant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
     </style>
 
-    <style name="DarkDialogMinWidthTheme" parent="Theme.AppCompat.DayNight.Dialog.MinWidth">
-        <item name="colorPrimary">@color/dark_youtube_primary_color</item>
-        <item name="colorPrimaryDark">@color/dark_youtube_primary_color</item>
-        <item name="colorAccent">@color/dark_youtube_accent_color</item>
-        <item name="android:windowBackground">@color/dark_dialog_background_color</item>
-        <item name="windowBackground">@color/dark_dialog_background_color</item>
+    <style name="DarkDialogMinWidthTheme" parent="Theme.Material3.Dark.Dialog.MinWidth">
+        <item name="colorPrimary">@color/playt_dark_primary</item>
+        <item name="colorPrimaryDark">@color/playt_dark_surface</item>
+        <item name="colorAccent">@color/playt_dark_primary</item>
+        <item name="colorOnPrimary">@color/playt_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_dark_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/playt_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_dark_on_secondary_container</item>
+        <item name="colorSurface">@color/playt_dark_surface</item>
+        <item name="colorOnSurface">@color/playt_dark_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/playt_dark_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/playt_dark_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_dark_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_dark_surface_highest</item>
+        <item name="colorOutline">@color/playt_dark_outline</item>
+        <item name="colorOutlineVariant">@color/playt_dark_outline_variant</item>
+        <item name="android:textColorPrimary">@color/playt_dark_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_dark_on_surface_variant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
     </style>
 
     <!-- Settings -->
     <style name="LightSettingsTheme" parent="LightTheme">
-        <item name="colorAccent">@color/light_settings_accent_color</item>
+        <item name="colorAccent">@color/playt_light_primary</item>
     </style>
 
     <style name="DarkSettingsTheme" parent="DarkTheme">
-        <item name="colorAccent">@color/dark_settings_accent_color</item>
+        <item name="colorAccent">@color/playt_dark_primary</item>
     </style>
 
     <style name="BlackSettingsTheme" parent="BlackTheme">
-        <item name="colorAccent">@color/black_settings_accent_color</item>
+        <item name="colorAccent">@color/playt_dark_primary</item>
     </style>
 
     <style name="RouterActivityThemeLight" parent="LightTheme">
@@ -157,26 +296,86 @@
     </style>
 
 
-    <style name="BottomSheetDialogTheme.Light.V19" parent="Theme.Design.Light.BottomSheetDialog">
+    <style name="BottomSheetDialogTheme.Light.V19" parent="Theme.Material3.Light.BottomSheetDialog">
+        <item name="colorPrimary">@color/playt_light_primary</item>
+        <item name="colorPrimaryDark">@color/playt_light_surface</item>
+        <item name="colorAccent">@color/playt_light_primary</item>
+        <item name="colorOnPrimary">@color/playt_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_light_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/playt_light_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_light_on_secondary_container</item>
+        <item name="colorSurface">@color/playt_light_surface</item>
+        <item name="colorOnSurface">@color/playt_light_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/playt_light_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/playt_light_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_light_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_light_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_light_surface_highest</item>
+        <item name="colorOutline">@color/playt_light_outline</item>
+        <item name="colorOutlineVariant">@color/playt_light_outline_variant</item>
+        <item name="android:textColorPrimary">@color/playt_light_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_light_on_surface_variant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/white</item>
+        <item name="android:navigationBarColor">@color/playt_light_surface_low</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
     <style name="BottomSheetDialogTheme.Light.Base" parent="BottomSheetDialogTheme.Light.V19"/>
 
-    <style name="BottomSheetDialogTheme.Dark.V19" parent="Theme.Design.BottomSheetDialog">
+    <style name="BottomSheetDialogTheme.Dark.V19" parent="Theme.Material3.Dark.BottomSheetDialog">
+        <item name="colorPrimary">@color/playt_dark_primary</item>
+        <item name="colorPrimaryDark">@color/playt_dark_surface</item>
+        <item name="colorAccent">@color/playt_dark_primary</item>
+        <item name="colorOnPrimary">@color/playt_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_dark_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/playt_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_dark_on_secondary_container</item>
+        <item name="colorSurface">@color/playt_dark_surface</item>
+        <item name="colorOnSurface">@color/playt_dark_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/playt_dark_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/playt_dark_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_dark_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_dark_surface_highest</item>
+        <item name="colorOutline">@color/playt_dark_outline</item>
+        <item name="colorOutlineVariant">@color/playt_dark_outline_variant</item>
+        <item name="android:textColorPrimary">@color/playt_dark_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_dark_on_surface_variant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/dark_bottom_sheet_color</item>
+        <item name="android:navigationBarColor">@color/playt_dark_surface_low</item>
     </style>
     <style name="BottomSheetDialogTheme.Dark.Base" parent="BottomSheetDialogTheme.Dark.V19"/>
 
     <style name="BottomSheetDialogTheme.Black" parent="BottomSheetDialogTheme.Dark.Base">
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="bottomSheetStyle">@style/BottomSheetStyle.Black</item>
-    </style>
-    <style name="BottomSheetStyle.Black" parent="Widget.Design.BottomSheet.Modal">
-        <item name="android:background">@color/black_bottom_sheet_color</item>
+        <item name="colorPrimary">@color/playt_dark_primary</item>
+        <item name="colorPrimaryDark">@color/playt_black_surface</item>
+        <item name="colorAccent">@color/playt_dark_primary</item>
+        <item name="colorOnPrimary">@color/playt_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/playt_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/playt_dark_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/playt_dark_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/playt_dark_on_secondary_container</item>
+        <item name="colorSurface">@color/playt_black_surface</item>
+        <item name="colorOnSurface">@color/playt_dark_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/playt_dark_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/playt_black_surface_low</item>
+        <item name="colorSurfaceContainer">@color/playt_black_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/playt_black_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/playt_black_surface_highest</item>
+        <item name="colorOutline">@color/playt_dark_outline</item>
+        <item name="colorOutlineVariant">@color/playt_dark_outline_variant</item>
+        <item name="android:textColorPrimary">@color/playt_dark_on_surface</item>
+        <item name="android:textColorSecondary">@color/playt_dark_on_surface_variant</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:navigationBarColor">@color/playt_black_surface_low</item>
     </style>
 
 </resources>

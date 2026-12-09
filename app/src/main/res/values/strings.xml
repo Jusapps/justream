@@ -1314,4 +1314,35 @@ Only add repositories you trust.</string>
 <string name="plugin_revoked_reason">Withdrawn by the repository maintainers: %1$s. Uninstall it.</string>
     <string name="youtube_drc_title">Stable volume (DRC)</string>
     <string name="youtube_drc_summary">Reduce differences between quiet and loud sounds. Only available for some YouTube videos.</string>
+    <string name="playt_wallpaper_colors_title">Use wallpaper colours</string>
+    <string name="playt_wallpaper_colors_summary">Match the app\'s colours to your wallpaper (Android 12 and newer)</string>
+    <!-- Accessibility labels for icon-only controls -->
+    <string name="a11y_play">Play</string>
+    <string name="a11y_pause">Pause</string>
+    <string name="a11y_replay">Replay</string>
+    <string name="a11y_close">Close</string>
+    <string name="a11y_previous">Previous video</string>
+    <string name="a11y_next">Next video</string>
+    <string name="a11y_rewind">Rewind</string>
+    <string name="a11y_fast_forward">Fast forward</string>
+    <string name="a11y_repeat">Repeat</string>
+    <string name="a11y_shuffle">Shuffle</string>
+    <string name="a11y_play_queue">Play queue</string>
+    <string name="a11y_segments">Chapters and segments</string>
+    <string name="a11y_more_options">More options</string>
+    <string name="a11y_fullscreen">Full screen</string>
+    <string name="a11y_rotate">Rotate screen</string>
+    <string name="a11y_add_to_playlist">Add to playlist</string>
+    <string name="a11y_delete">Delete</string>
+    <string name="a11y_refresh">Refresh</string>
+    <string name="a11y_help">Help</string>
+    <string name="a11y_pitch_options">Show pitch options</string>
+    <string name="a11y_staff">Show or hide credits</string>
+    <string name="a11y_open_player">Open player</string>
+    <string name="a11y_group_icon">Group icon</string>
+    <string name="a11y_menu">Menu</string>
+    <string name="a11y_icon">Icon</string>
+    <string name="a11y_unskip">Go back before the skipped segment</string>
+    <string name="a11y_more_details">Show more details</string>
+    <string name="a11y_skip">Skip segment</string>
 </resources>

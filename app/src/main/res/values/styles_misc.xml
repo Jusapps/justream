@@ -4,7 +4,7 @@
     <!-- Follows service's primary color -->
     <style name="ServiceColoredButton" parent="Widget.AppCompat.Button.Colored">
         <item name="colorButtonNormal">?attr/colorPrimary</item>
-        <item name="android:textColor">@color/subscribe_text_color</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
         <item name="colorControlHighlight">@color/dark_ripple_color</item>
     </style>
 
@@ -68,8 +68,9 @@
 
     <style name="DarkPopupMenu" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
-    <style name="ToolbarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
-        <item name="popupTheme">@style/ThemeOverlay.AppCompat.DayNight.ActionBar</item>
+    <style name="ToolbarTheme" parent="ThemeOverlay.Material3.Toolbar.Surface">
+        <item name="popupTheme">@style/ThemeOverlay.Material3</item>
+        <item name="colorControlNormal">?attr/actionColor</item>
         <item name="android:textColorPrimary">?attr/actionColor</item>
         <item name="android:textColorSecondary">?attr/actionColor</item>
         <item name="tint">?attr/actionColor</item>

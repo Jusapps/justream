@@ -526,16 +526,16 @@ public final class PlayQueueActivity extends AppCompatActivity
     private void onStateChanged(final PlayerPlaybackState state) {
         switch (state) {
             case PAUSED:
-                queueControlBinding.controlPlayPause
-                        .setImageResource(R.drawable.ic_play_arrow);
+                org.schabi.newpipe.util.A11y.setPlayPauseIcon(
+                        queueControlBinding.controlPlayPause, R.drawable.ic_play_arrow);
                 break;
             case PLAYING:
-                queueControlBinding.controlPlayPause
-                        .setImageResource(R.drawable.ic_pause);
+                org.schabi.newpipe.util.A11y.setPlayPauseIcon(
+                        queueControlBinding.controlPlayPause, R.drawable.ic_pause);
                 break;
             case COMPLETED:
-                queueControlBinding.controlPlayPause
-                        .setImageResource(R.drawable.ic_replay);
+                org.schabi.newpipe.util.A11y.setPlayPauseIcon(
+                        queueControlBinding.controlPlayPause, R.drawable.ic_replay);
                 break;
             default:
                 break;

@@ -239,6 +239,7 @@
 
     <!-- THEMES -->
     <string name="theme_key">theme</string>
+    <string name="playt_wallpaper_colors_key" translatable="false">playt_wallpaper_colors</string>
     <string name="night_theme_key">night_theme</string>
     <string name="light_theme_key">light_theme</string>
     <string name="dark_theme_key">dark_theme</string>

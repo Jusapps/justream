@@ -90,7 +90,7 @@ object CastDialogs {
         private val isLight = ThemeHelper.isLightThemeSelected(activity)
         private val view = ComposeView(activity).apply {
             setContent {
-                MaterialTheme(colorScheme = if (isLight) lightColorScheme() else darkColorScheme()) {
+                org.schabi.newpipe.ui.theme.PlaYtTheme(activity) {
                     screen?.let { s -> androidx.compose.runtime.key(s) { Dialog(onDismissRequest = { dismiss() }) { s.Content() } } }
                 }
             }

@@ -49,6 +49,7 @@ public class PlayQueueItemHolder extends RecyclerView.ViewHolder {
         itemDurationView = v.findViewById(R.id.itemDurationView);
         itemAdditionalDetailsView = v.findViewById(R.id.itemAdditionalDetails);
         itemThumbnailView = v.findViewById(R.id.itemThumbnailView);
+        org.schabi.newpipe.util.RoundedCorners.thumbnail(itemThumbnailView);
         itemHandle = v.findViewById(R.id.itemHandle);
     }
 }

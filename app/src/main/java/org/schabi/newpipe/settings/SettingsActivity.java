@@ -92,6 +92,7 @@ public class SettingsActivity extends AppCompatActivity implements
     @Override
     protected void onCreate(final Bundle savedInstanceBundle) {
         setTheme(ThemeHelper.getSettingsThemeStyle(this));
+        ThemeHelper.applyWallpaperColorsIfEnabled(this);
         assureCorrectAppLanguage(this);
 
         super.onCreate(savedInstanceBundle);
@@ -222,8 +223,8 @@ public class SettingsActivity extends AppCompatActivity implements
 
     private void showSettingsFragment(final Fragment fragment) {
         getSupportFragmentManager().beginTransaction()
-                .setCustomAnimations(R.animator.custom_fade_in, R.animator.custom_fade_out,
-                        R.animator.custom_fade_in, R.animator.custom_fade_out)
+                .setCustomAnimations(R.animator.playt_enter, R.animator.playt_exit,
+                        R.animator.playt_pop_enter, R.animator.playt_pop_exit)
                 .replace(FRAGMENT_HOLDER_ID, fragment)
                 .addToBackStack(null)
                 .commit();

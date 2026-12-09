@@ -1,0 +1,32 @@
+package org.schabi.newpipe.util;
+
+import android.widget.ImageView;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+
+import org.schabi.newpipe.R;
+
+/** Keeps the spoken label of icon-only buttons in step with the icon they show. */
+public final class A11y {
+    private A11y() { }
+
+    /**
+     * Show a play, pause or replay icon and give the button the matching label.
+     *
+     * @param button the play/pause button
+     * @param icon   R.drawable.ic_play_arrow, ic_pause or ic_replay
+     */
+    public static void setPlayPauseIcon(@NonNull final ImageView button, @DrawableRes final int icon) {
+        button.setImageResource(icon);
+        final int label;
+        if (icon == R.drawable.ic_pause) {
+            label = R.string.a11y_pause;
+        } else if (icon == R.drawable.ic_replay) {
+            label = R.string.a11y_replay;
+        } else {
+            label = R.string.a11y_play;
+        }
+        button.setContentDescription(button.getContext().getString(label));
+    }
+}

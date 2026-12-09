@@ -143,8 +143,13 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/playerCloseButton"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
+                        android:contentDescription="@string/a11y_close"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_marginEnd="8dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
@@ -260,16 +265,17 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/queueButton"
-                        android:layout_width="35dp"
-                        android:layout_height="35dp"
+                        android:contentDescription="@string/a11y_play_queue"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_marginEnd="8dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
                         android:focusable="true"
-                        android:paddingStart="3dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="3dp"
-                        android:paddingBottom="3dp"
+                        android:paddingStart="9dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="9dp"
                         android:scaleType="fitCenter"
                         android:visibility="gone"
                         app:srcCompat="@drawable/ic_list"
@@ -278,16 +284,17 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/segmentsButton"
-                        android:layout_width="35dp"
-                        android:layout_height="35dp"
+                        android:contentDescription="@string/a11y_segments"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_marginEnd="8dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
                         android:focusable="true"
                         android:paddingStart="6dp"
-                        android:paddingTop="5dp"
+                        android:paddingTop="11dp"
                         android:paddingEnd="6dp"
-                        android:paddingBottom="3dp"
+                        android:paddingBottom="9dp"
                         android:scaleType="fitCenter"
                         android:visibility="gone"
                         app:srcCompat="@drawable/ic_format_list_numbered"
@@ -296,6 +303,7 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/moreOptionsButton"
+                        android:contentDescription="@string/a11y_more_options"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackgroundBorderless"
@@ -432,8 +440,13 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/fullScreenButton"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:contentDescription="@string/a11y_fullscreen"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
                         android:focusable="true"
@@ -554,8 +567,13 @@
 
                 <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/screenRotationButton"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:contentDescription="@string/a11y_rotate"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="4dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
@@ -581,8 +599,13 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/playPreviousButton"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:contentDescription="@string/a11y_previous"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="10dp"
                 android:layout_weight="1"
                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -596,6 +619,7 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/playPauseButton"
+                android:contentDescription="@string/a11y_pause"
                 android:layout_width="0dp"
                 android:layout_height="60dp"
                 android:layout_weight="1"
@@ -607,8 +631,13 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/playNextButton"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:contentDescription="@string/a11y_next"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -654,6 +683,7 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/repeatButton"
+                android:contentDescription="@string/a11y_repeat"
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_alignParentStart="true"
@@ -672,6 +702,7 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/shuffleButton"
+                android:contentDescription="@string/a11y_shuffle"
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_centerVertical="true"
@@ -698,6 +729,7 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/addToPlaylistButton"
+                android:contentDescription="@string/a11y_add_to_playlist"
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_centerVertical="true"
@@ -857,6 +889,7 @@
 
                 <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/tooltipUnskipIcon"
+                    android:contentDescription="@string/a11y_unskip"
                     android:src="@drawable/ic_previous"
                     android:clickable="false"
                     app:tint="@color/white"
@@ -892,6 +925,7 @@
 
                 <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/tooltipSkipIcon"
+                    android:contentDescription="@string/a11y_skip"
                     android:src="@drawable/ic_next"
                     android:clickable="false"
                     app:tint="@color/white"

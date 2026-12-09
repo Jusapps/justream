@@ -76,6 +76,23 @@ public final class ThemeHelper {
         context.setTheme(getThemeForService(context, serviceId));
         PluginThemeLoader.apply(context, serviceId,
                 isLightThemeSelected(context), isBlackThemeSelected(context));
+        applyWallpaperColorsIfEnabled(context);
+    }
+
+    /**
+     * Swap the coral accent and surfaces for the wallpaper colours (Material You) when the user
+     * turned that on and the device supports it (Android 12+). Must run after setTheme.
+     *
+     * @param context the activity (or its themed context) to restyle
+     */
+    public static void applyWallpaperColorsIfEnabled(final Context context) {
+        if (context instanceof android.app.Activity
+                && com.google.android.material.color.DynamicColors.isDynamicColorAvailable()
+                && PreferenceManager.getDefaultSharedPreferences(context).getBoolean(
+                        context.getString(R.string.playt_wallpaper_colors_key), false)) {
+            com.google.android.material.color.DynamicColors
+                    .applyToActivityIfAvailable((android.app.Activity) context);
+        }
     }
 
     /**
@@ -432,4 +449,26 @@ public final class ThemeHelper {
         }
     }
 
+
+    /**
+     * Paint the status and navigation bars in the surface colour, with dark icons on light
+     * themes, so the bars blend into the Clean design instead of showing the accent colour.
+     *
+     * @param activity the activity whose window to style
+     */
+    public static void applySystemBarColors(final android.app.Activity activity) {
+        final android.view.Window window = activity.getWindow();
+        final int surface = resolveColorFromAttr(activity,
+                com.google.android.material.R.attr.colorSurface);
+        window.setStatusBarColor(surface);
+        window.setNavigationBarColor(surface);
+        int flags = window.getDecorView().getSystemUiVisibility();
+        if (isLightThemeSelected(activity)) {
+            flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        }
+        window.getDecorView().setSystemUiVisibility(flags);
+    }
 }
