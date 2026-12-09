@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.preference.PreferenceManager;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -40,12 +41,14 @@ import org.schabi.newpipe.database.stream.model.StreamEntity;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
+import org.schabi.newpipe.extractor.linkhandler.SearchQueryHandlerFactory;
 import org.schabi.newpipe.extractor.search.filter.FilterItem;
 import org.schabi.newpipe.extractor.Page;
 import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
+import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.helper.PlayerDataSource;
 import org.schabi.newpipe.player.helper.PlayerHolder;
@@ -54,6 +57,7 @@ import org.schabi.newpipe.player.resolver.VideoPlaybackResolver;
 import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PicassoHelper;
+import org.schabi.newpipe.util.ServiceHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 
 import java.util.ArrayList;
@@ -114,6 +118,8 @@ public final class ShortsActivity extends AppCompatActivity {
     @Nullable
     private Disposable currentLoad;
     private boolean userPaused;
+    private int recordedPosition = RecyclerView.NO_POSITION;
+    private HistoryRecordManager historyManager;
     private int bottomInset;
 
     private final Runnable progressTicker = new Runnable() {
@@ -165,7 +171,7 @@ public final class ShortsActivity extends AppCompatActivity {
         return item instanceof StreamInfoItem
                 && ((StreamInfoItem) item).isShortFormContent()
                 && item.getServiceId() == ServiceList.YouTube.getServiceId()
-                && androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                && PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean(context.getString(R.string.playt_shorts_player_key), true);
     }
 
@@ -193,7 +199,7 @@ public final class ShortsActivity extends AppCompatActivity {
         });
 
         query = pendingQuery == null || pendingQuery.trim().isEmpty()
-                ? DEFAULT_QUERY : pendingQuery + " #shorts";
+                ? DEFAULT_QUERY : pendingQuery;
         if (pendingItems != null) {
             for (final StreamInfoItem item : pendingItems) {
                 if (seenUrls.add(item.getUrl())) {
@@ -204,6 +210,7 @@ public final class ShortsActivity extends AppCompatActivity {
         pendingItems = null;
         pendingQuery = null;
 
+        historyManager = new HistoryRecordManager(this);
         pauseMainPlayer();
         setUpPlayer();
 
@@ -220,7 +227,11 @@ public final class ShortsActivity extends AppCompatActivity {
             }
         });
 
-        if (items.isEmpty()) {
+        findViewById(R.id.shortsShowButton).setOnClickListener(v -> showHiddenShorts());
+        if (shortsHiddenBySettings()) {
+            firstLoad.setVisibility(View.GONE);
+            findViewById(R.id.shortsHidden).setVisibility(View.VISIBLE);
+        } else if (items.isEmpty()) {
             loadMore();
         } else {
             firstLoad.setVisibility(View.GONE);
@@ -228,6 +239,21 @@ public final class ShortsActivity extends AppCompatActivity {
                 loadMore();
             }
         }
+    }
+
+    /** The "Filter short videos" setting drops every Short from results, emptying this feed. */
+    private boolean shortsHiddenBySettings() {
+        return PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean(getString(R.string.filter_shorts_key), false);
+    }
+
+    private void showHiddenShorts() {
+        PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putBoolean(getString(R.string.filter_shorts_key), false).apply();
+        ServiceHelper.initServices(this);
+        findViewById(R.id.shortsHidden).setVisibility(View.GONE);
+        firstLoad.setVisibility(View.VISIBLE);
+        loadMore();
     }
 
     private void pauseMainPlayer() {
@@ -255,6 +281,11 @@ public final class ShortsActivity extends AppCompatActivity {
 
             @Override
             public void onRenderedFirstFrame() {
+                if (currentInfo != null && recordedPosition != currentPosition) {
+                    recordedPosition = currentPosition;
+                    disposables.add(historyManager.onViewed(currentInfo)
+                            .onErrorComplete().subscribe());
+                }
                 if (currentHolder != null) {
                     currentHolder.thumb.animate().alpha(0f).setDuration(180).start();
                 }
@@ -385,14 +416,14 @@ public final class ShortsActivity extends AppCompatActivity {
         final Disposable d;
         if (!searchStarted) {
             d = Single.defer(() -> ExtractorHelper.searchFor(serviceId, query,
-                            allFilter(), Collections.emptyList()))
+                            shortsFilter(), Collections.emptyList()))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(info -> onMoreItems(info.getRelatedItems(), info.getNextPage()),
                             this::onLoadError);
         } else {
             d = Single.defer(() -> ExtractorHelper.getMoreSearchItems(serviceId, query,
-                            allFilter(), Collections.emptyList(), nextPage))
+                            shortsFilter(), Collections.emptyList(), nextPage))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(page -> onMoreItems(page.getItems(), page.getNextPage()),
@@ -401,10 +432,17 @@ public final class ShortsActivity extends AppCompatActivity {
         disposables.add(d);
     }
 
-    /** YouTube search needs a content type; "all" keeps the Shorts shelves in the results. */
-    private List<FilterItem> allFilter() throws ExtractionException {
-        return Collections.singletonList(
-                NewPipe.getService(serviceId).getSearchQHFactory().getFilterItem(0));
+    /** Search YouTube's Shorts type; "all" (whose results hold Shorts shelves) as a fallback. */
+    private List<FilterItem> shortsFilter() throws ExtractionException {
+        final SearchQueryHandlerFactory factory = NewPipe.getService(serviceId)
+                .getSearchQHFactory();
+        for (int id = 0; id < 32; id++) {
+            final FilterItem item = factory.getFilterItem(id);
+            if (item != null && "shorts".equals(item.getName())) {
+                return Collections.singletonList(item);
+            }
+        }
+        return Collections.singletonList(factory.getFilterItem(0));
     }
 
     private void onMoreItems(final List<? extends InfoItem> found, @Nullable final Page next) {
