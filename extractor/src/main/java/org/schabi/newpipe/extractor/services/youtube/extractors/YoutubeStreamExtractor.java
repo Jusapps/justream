@@ -101,7 +101,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
 
     private JsonObject videoPrimaryInfoRenderer;
     private JsonObject videoSecondaryInfoRenderer;
-    public JsonObject playerMicroFormatRenderer;
+    public JsonObject playerMicroFormatRenderer = new JsonObject();
     private int ageLimit = -1;
     private StreamType streamType;
     private volatile long availableAt = Stream.AVAILABLE_AT_UNKNOWN;
@@ -122,6 +122,11 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         synchronized (errors) {
             errors.add(error);
         }
+    }
+
+    /** Errors of requests that only add details (the WEB microformat): logged, never fatal. */
+    public void addMetadataError(final Throwable error) {
+        System.out.println("YT_METADATA_ERROR videoId=" + getLinkHandler().getId() + " " + error);
     }
 
     /**
@@ -1124,14 +1129,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
             @Nonnull final String videoId) throws IOException, ExtractionException {
         final InnertubeClientRequestInfo requestInfo =
                 InnertubeClientRequestInfo.ofAndroidClient();
-        final String userAgent = getAndroidUserAgent(localization);
-        final Map<String, List<String>> headers = Map.of(
-                "Content-Type", singletonList("application/json"),
-                "User-Agent", singletonList(userAgent),
-                "X-Goog-Api-Format-Version", singletonList("2"));
-        requestInfo.clientInfo.visitorData = getVisitorDataFromInnertube(
-                requestInfo, localization, contentCountry, headers,
-                YOUTUBEI_V1_GAPIS_URL, null, false);
+        requestInfo.clientInfo.visitorData = getAndroidVisitorData(localization, contentCountry);
 
         final String fallbackCpn = generateContentPlaybackNonce();
         final byte[] body = JsonWriter.string(prepareJsonBuilder(
@@ -2351,12 +2349,19 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 }
                 break;
             }
+            if (failure instanceof AntiBotException) {
+                clearVisitorDataCache();
+            }
             logFallback(videoId, client, failure);
         }
 
-        final CancellableCall[] requiredCalls = new CancellableCall[]{webPageCall, nextDataCall};
+        final CancellableCall[] requiredCalls = new CancellableCall[]{nextDataCall};
         stageStartedAt = System.nanoTime();
         awaitRequiredCalls(requiredCalls, ServiceList.YouTube.getLoadingTimeout());
+        // The WEB request only adds details; a slow or blocked one must not fail the video.
+        if (!awaitCalls(new CancellableCall[]{webPageCall}, 2)) {
+            addMetadataError(new ExtractionException("WEB player request timed out"));
+        }
         logPerformance(videoId, "await.required", stageStartedAt);
         logCallPerformance(videoId, "request.jsonPlayer", jsonPlayerCall);
         logCallPerformance(videoId, "request.webPlayer", webPageCall);
@@ -2843,14 +2848,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         final InnertubeClientRequestInfo requestInfo =
                 InnertubeClientRequestInfo.ofVisionOsClient();
         final String userAgent = getVisionOsUserAgent(localization);
-        final Map<String, List<String>> headers = Map.of(
-                "Content-Type", singletonList("application/json"),
-                "User-Agent", singletonList(userAgent),
-                "X-Goog-Api-Format-Version", singletonList("2"));
-
-        requestInfo.clientInfo.visitorData = getVisitorDataFromInnertube(
-                requestInfo, localization, contentCountry, headers,
-                YOUTUBEI_V1_GAPIS_URL, null, false);
+        requestInfo.clientInfo.visitorData = getVisionOsVisitorData(localization, contentCountry);
         configuredCpn = generateContentPlaybackNonce();
 
         final JsonBuilder<JsonObject> bodyBuilder = prepareJsonBuilder(
@@ -2906,6 +2904,75 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         };
         return getJsonMobilePostResponseAsync(PLAYER, body, localization, userAgent,
                 "&t=" + generateTParameter() + "&id=" + videoId, callback);
+    }
+
+    @Nonnull
+    private static String getVisionOsVisitorData(@Nonnull final Localization localization,
+                                                 @Nonnull final ContentCountry contentCountry)
+            throws IOException, ExtractionException {
+        return getCachedVisitorDataFromInnertube(InnertubeClientRequestInfo.ofVisionOsClient(),
+                localization, contentCountry, Map.of(
+                        "Content-Type", singletonList("application/json"),
+                        "User-Agent", singletonList(getVisionOsUserAgent(localization)),
+                        "X-Goog-Api-Format-Version", singletonList("2")),
+                YOUTUBEI_V1_GAPIS_URL, null, false);
+    }
+
+    @Nonnull
+    private static String getAndroidVisitorData(@Nonnull final Localization localization,
+                                                @Nonnull final ContentCountry contentCountry)
+            throws IOException, ExtractionException {
+        return getCachedVisitorDataFromInnertube(InnertubeClientRequestInfo.ofAndroidClient(),
+                localization, contentCountry, Map.of(
+                        "Content-Type", singletonList("application/json"),
+                        "User-Agent", singletonList(getAndroidUserAgent(localization)),
+                        "X-Goog-Api-Format-Version", singletonList("2")),
+                YOUTUBEI_V1_GAPIS_URL, null, false);
+    }
+
+    @FunctionalInterface
+    private interface PrewarmTask {
+        void run() throws Exception;
+
+        default void runIgnoringErrors() {
+            try {
+                run();
+            } catch (final Exception ignored) {
+                // retried on first real use
+            }
+        }
+    }
+
+    /**
+     * Fetches, in parallel, what every video needs before its first request can be
+     * sent (WEB client version, visitorData), so that opening the first video does not wait for
+     * it. Blocks until done. Safe to call repeatedly; failures are ignored and retried on first real use.
+     */
+    public static void prewarm() {
+        final Localization localization = getPlayerRequestLocalization();
+        final ContentCountry contentCountry = ServiceList.YouTube.getContentCountry();
+        final long startedAt = System.nanoTime();
+        final PrewarmTask[] tasks = {
+                () -> getClientVersion(),
+                () -> getVisionOsVisitorData(localization, contentCountry),
+                () -> getAndroidVisitorData(localization, contentCountry),
+        };
+        final List<Thread> threads = new ArrayList<>();
+        for (final PrewarmTask task : tasks) {
+            final Thread thread = new Thread(task::runIgnoringErrors, "YoutubePrewarm");
+            thread.start();
+            threads.add(thread);
+        }
+        for (final Thread thread : threads) {
+            try {
+                thread.join();
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        System.out.println("YT_PREWARM durationMs="
+                + TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt));
     }
 
     /**

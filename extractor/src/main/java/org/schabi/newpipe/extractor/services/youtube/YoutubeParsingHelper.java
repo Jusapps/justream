@@ -1755,14 +1755,15 @@ YoutubeParsingHelper {
 
                            streamExtractor.watchDataCache.startAt = streamExtractor.getStartAt();
                         } catch (Exception e) {
-                            e.printStackTrace();
-                            streamExtractor.addError(e);
+                            // Only details (upload date, category...) come from here; the
+                            // player client provides the streams, so never fail the video.
+                            streamExtractor.addMetadataError(e);
                         }
                     }
 
                     @Override
                     public void onError(final Exception error) {
-                        streamExtractor.addError(error);
+                        streamExtractor.addMetadataError(error);
                     }
                 });
         logPerformance(videoId, "webPlayer.enqueue", stageStartedAt);
@@ -2550,6 +2551,62 @@ YoutubeParsingHelper {
         String hash = sha1(initialData);
 
         return "SAPISIDHASH " + currentTimestamp + "_" + hash;
+    }
+
+    /** How long a visitorData is reused; YouTube's own clients keep one per session. */
+    private static final long VISITOR_DATA_TTL_MILLIS = 30L * 60 * 1000;
+    private static final Map<String, CachedVisitorData> VISITOR_DATA_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentMap<String, Object> VISITOR_DATA_LOCKS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static final class CachedVisitorData {
+        final String value;
+        final long fetchedAt;
+
+        CachedVisitorData(final String value, final long fetchedAt) {
+            this.value = value;
+            this.fetchedAt = fetchedAt;
+        }
+    }
+
+    /**
+     * Like {@link #getVisitorDataFromInnertube}, but reuses a visitorData fetched in the last
+     * {@link #VISITOR_DATA_TTL_MILLIS} for the same client, saving a blocking request per video.
+     */
+    @Nonnull
+    public static String getCachedVisitorDataFromInnertube(
+            @Nonnull final InnertubeClientRequestInfo innertubeClientRequestInfo,
+            @Nonnull final Localization localization,
+            @Nonnull final ContentCountry contentCountry,
+            @Nonnull final Map<String, List<String>> httpHeaders,
+            @Nonnull final String innertubeDomainAndVersionEndpoint,
+            @Nullable final String embedUrl,
+            final boolean useGuideEndpoint) throws IOException, ExtractionException {
+        final String key = innertubeClientRequestInfo.clientInfo.clientName + '|'
+                + innertubeClientRequestInfo.clientInfo.clientVersion + '|'
+                + localization.getLocalizationCode() + '|' + contentCountry.getCountryCode() + '|'
+                + innertubeDomainAndVersionEndpoint + '|' + embedUrl + '|' + useGuideEndpoint;
+        // One fetch per key at a time: a caller arriving while the prewarm (or another video)
+        // is fetching waits for that result instead of sending a duplicate request.
+        final Object lock = VISITOR_DATA_LOCKS.computeIfAbsent(key, k -> new Object());
+        synchronized (lock) {
+            final long now = System.currentTimeMillis();
+            final CachedVisitorData cached = VISITOR_DATA_CACHE.get(key);
+            if (cached != null && now - cached.fetchedAt < VISITOR_DATA_TTL_MILLIS) {
+                return cached.value;
+            }
+            final String visitorData = getVisitorDataFromInnertube(innertubeClientRequestInfo,
+                    localization, contentCountry, httpHeaders, innertubeDomainAndVersionEndpoint,
+                    embedUrl, useGuideEndpoint);
+            VISITOR_DATA_CACHE.put(key, new CachedVisitorData(visitorData, now));
+            return visitorData;
+        }
+    }
+
+    /** Forgets all reused visitorData, e.g. after YouTube answered with a bot check. */
+    public static void clearVisitorDataCache() {
+        VISITOR_DATA_CACHE.clear();
     }
 
     @Nonnull
