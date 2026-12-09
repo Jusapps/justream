@@ -220,6 +220,9 @@ public final class ShortsActivity extends AppCompatActivity {
         pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(final int position) {
+                if (currentPosition != RecyclerView.NO_POSITION && position != currentPosition) {
+                    pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                }
                 playAt(position);
                 if (position >= items.size() - LOAD_AHEAD) {
                     loadMore();

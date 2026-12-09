@@ -123,6 +123,7 @@ public final class MenuPanel {
                 com.google.android.material.R.attr.colorSurfaceContainerHigh)));
         card.setBackground(bg);
         card.setClipToOutline(true);
+        card.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
 
         // the card starts exactly where the search field is
         final int[] anchorPos = new int[2];
