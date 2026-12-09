@@ -18,6 +18,7 @@ import com.grack.nanojson.JsonWriter;
 import org.schabi.newpipe.extractor.downloader.Downloader;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.extractor.exceptions.ParsingException;
+import org.schabi.newpipe.extractor.exceptions.SearchUnavailableException;
 import org.schabi.newpipe.extractor.linkhandler.SearchQueryHandler;
 import org.schabi.newpipe.extractor.localization.Localization;
 import org.schabi.newpipe.extractor.localization.TimeAgoParser;
@@ -168,14 +169,26 @@ public class YoutubeSearchExtractor extends YoutubeBaseSearchExtractor {
 
     private void collectStreamsFrom(final MultiInfoItemsCollector collector,
                                     final JsonArray contents) throws NothingFoundException,
-            ParsingException {
+            ParsingException, SearchUnavailableException {
         final TimeAgoParser timeAgoParser = getTimeAgoParser();
 
         for (final Object content : contents) {
             final JsonObject item = (JsonObject) content;
             if (item.has("backgroundPromoRenderer")) {
-                throw new NothingFoundException(getTextFromObject(
-                        item.getObject("backgroundPromoRenderer").getObject("bodyText")));
+                // A notice box ("No results", "Something went wrong"). Only when it is the
+                // whole answer does it mean nothing was found; otherwise skip it and keep the
+                // real results around it.
+                if (contents.size() == 1) {
+                    final JsonObject promo = item.getObject("backgroundPromoRenderer");
+                    // "Something went wrong" comes with a "Try again" button; "No results"
+                    // has none.
+                    if (promo.has("ctaButton")) {
+                        throw new SearchUnavailableException(
+                                getTextFromObject(promo.getObject("title")));
+                    }
+                    throw new NothingFoundException(getTextFromObject(
+                            promo.getObject("bodyText")));
+                }
             } else if (item.has("videoRenderer")) {
                 collector.commit(new YoutubeStreamInfoItemExtractor(item
                         .getObject("videoRenderer"), timeAgoParser));

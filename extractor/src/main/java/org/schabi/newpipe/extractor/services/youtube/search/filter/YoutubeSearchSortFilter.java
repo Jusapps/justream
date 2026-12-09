@@ -22,7 +22,7 @@ import static org.schabi.newpipe.extractor.NewPipe.getDownloader;
 
 public final class YoutubeSearchSortFilter {
 
-    private static final String UTF_8 = "UTF_8";
+    private static final String UTF_8 = "UTF-8";
     private String searchParameter = "";
 
     public YoutubeSearchSortFilter() {
