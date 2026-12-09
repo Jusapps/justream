@@ -402,6 +402,12 @@ public final class ThemeHelper {
      */
     public static ItemViewMode getItemViewMode(final Context context) {
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        final boolean portrait = context.getResources().getConfiguration().orientation
+                != android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        if (portrait && preferences.getBoolean(
+                context.getString(R.string.playt_big_feed_key), true)) {
+            return ItemViewMode.CARD;
+        }
         if (preferences.getBoolean(context.getString(R.string.card_mode_enabled_key), false)) {
             return ItemViewMode.CARD;
         }

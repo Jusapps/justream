@@ -13,5 +13,7 @@ public class PlaylistCardInfoItemHolder extends PlaylistMiniInfoItemHolder {
     public PlaylistCardInfoItemHolder(final InfoItemBuilder infoItemBuilder,
                                       final ViewGroup parent) {
         super(infoItemBuilder, R.layout.list_playlist_card_item, parent);
+        // same corners as the big video feed; also clips the count overlay
+        org.schabi.newpipe.util.RoundedCorners.apply(itemThumbnailView, 14f);
     }
 }

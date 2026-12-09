@@ -2,4 +2,6 @@
 <resources>
     <item name="playt_spring_listener" type="id" />
     <item name="playt_last_title" type="id" />
+    <item name="playt_compact_nav_bar" type="id" />
+    <item name="playt_top_bar_mode" type="id" />
 </resources>

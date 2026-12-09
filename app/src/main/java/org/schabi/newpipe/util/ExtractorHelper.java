@@ -501,6 +501,7 @@ public final class ExtractorHelper {
                 }
             }
 
+            metaInfoTextView.setVisibility(View.VISIBLE);
             metaInfoSeparator.setVisibility(View.VISIBLE);
             TextLinkifier.createLinksFromHtmlBlock(metaInfoTextView, stringBuilder.toString(),
                     HtmlCompat.FROM_HTML_SEPARATOR_LINE_BREAK_HEADING, null, disposables);

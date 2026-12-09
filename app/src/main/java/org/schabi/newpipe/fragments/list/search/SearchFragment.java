@@ -373,6 +373,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             Log.d(TAG, "onResume() called");
         }
         super.onResume();
+        // the search text box sits inside the same rounded field as on the home page
+        org.schabi.newpipe.util.TopBar.searchPill(activity, null, null);
 
         if (suggestionDisposable == null || suggestionDisposable.isDisposed()) {
             initSuggestionObserver();

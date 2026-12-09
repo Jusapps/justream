@@ -1344,6 +1344,9 @@ Only add repositories you trust.</string>
     <string name="a11y_icon">Icon</string>
     <string name="a11y_unskip">Go back before the skipped segment</string>
     <string name="a11y_more_details">Show more details</string>
+    <string name="playt_big_feed_title">Big video feed</string>
+    <string name="playt_big_feed_summary">Full-width thumbnails with the channel picture, one video per row (portrait only)</string>
+    <string name="playt_search_hint">Search %1$s</string>
     <string name="a11y_likes_count">%1$s likes</string>
     <string name="a11y_expanded">Expanded</string>
     <string name="a11y_collapsed">Collapsed</string>
