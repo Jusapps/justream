@@ -3,7 +3,13 @@ package org.schabi.newpipe.ui.theme
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -18,6 +24,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -33,7 +43,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
+import kotlinx.coroutines.delay
 import kotlin.math.min
 
 /**
@@ -91,10 +103,11 @@ fun Modifier.polishedClickable(
     label: String? = null,
     role: Role = Role.Button,
     pressedScale: Float = 0.95f,
+    interactionSource: MutableInteractionSource? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) = composed {
-    val interaction = remember { MutableInteractionSource() }
+    val interaction = interactionSource ?: remember { MutableInteractionSource() }
     val view = LocalView.current
     this
         .springPress(interaction, pressedScale)
@@ -114,6 +127,58 @@ fun Modifier.polishedClickable(
                 onClick()
             }
         )
+}
+
+/**
+ * A rounded square that softens towards a capsule while pressed, then springs back: the
+ * "squish" of shape-morphing buttons.
+ */
+@Composable
+fun rememberMorphShape(
+    interactionSource: MutableInteractionSource,
+    rest: Dp,
+    pressed: Dp
+): Shape {
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val radius by animateDpAsState(
+        targetValue = if (isPressed) pressed else rest,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
+        label = "morphRadius"
+    )
+    return SmoothCornerShape(radius)
+}
+
+/**
+ * Pops its content in after [index] steps: fade, slide from [fromX]/[fromY] fractions of its
+ * size and a slight scale, on a spring. Plays once per item, not again when scrolled back.
+ */
+@Composable
+fun StaggeredEntrance(
+    index: Int,
+    fromX: Float = 0f,
+    fromY: Float = 0.25f,
+    stepMillis: Long = 45L,
+    content: @Composable () -> Unit
+) {
+    var shown by rememberSaveable { mutableStateOf(false) }
+    val state = remember { MutableTransitionState(shown) }
+    LaunchedEffect(Unit) {
+        if (!shown) {
+            delay(index * stepMillis)
+            state.targetState = true
+            shown = true
+        }
+    }
+    AnimatedVisibility(
+        visibleState = state,
+        enter = fadeIn(tween(220)) +
+            slideIn(spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessLow)) {
+                IntOffset((it.width * fromX).toInt(), (it.height * fromY).toInt())
+            } +
+            scaleIn(spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow), initialScale = 0.88f)
+    ) {
+        content()
+    }
 }
 
 /** Soft moving sheen for placeholders while content loads. */

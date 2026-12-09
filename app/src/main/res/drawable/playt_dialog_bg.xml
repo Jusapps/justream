@@ -6,7 +6,7 @@
     android:insetRight="20dp"
     android:insetBottom="24dp">
     <shape android:shape="rectangle">
-        <corners android:radius="28dp" />
+        <corners android:radius="22dp" />
         <solid android:color="?attr/colorSurfaceContainerHigh" />
     </shape>
 </inset>

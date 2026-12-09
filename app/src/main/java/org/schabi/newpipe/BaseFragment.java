@@ -102,6 +102,8 @@ public abstract class BaseFragment extends Fragment {
         if (!useAsFrontPage && activity != null && activity.getSupportActionBar() != null) {
             activity.getSupportActionBar().setDisplayShowTitleEnabled(true);
             activity.getSupportActionBar().setTitle(title);
+            org.schabi.newpipe.util.Motion.animateTitle(
+                    activity.findViewById(R.id.toolbar), title);
         }
     }
 

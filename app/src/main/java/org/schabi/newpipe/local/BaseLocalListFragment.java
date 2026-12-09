@@ -191,6 +191,7 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
         itemListAdapter.setFooter(footerRootBinding.getRoot());
 
         itemsList.setAdapter(itemListAdapter);
+        org.schabi.newpipe.util.Motion.cascadeOnLoad(itemsList, itemListAdapter);
 
         if (getSelectionMenu() != 0) {
             itemListAdapter.setSelectionState(item -> {

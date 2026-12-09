@@ -55,7 +55,8 @@ public final class FloatingBar {
         final boolean light = ThemeHelper.isLightThemeSelected(ctx);
 
         final MaterialShapeDrawable pill = new MaterialShapeDrawable(
-                ShapeAppearanceModel.builder().setAllCornerSizes(heightPx / 2f).build());
+                ShapeAppearanceModel.builder()
+                        .setAllCornerSizes(Math.min(heightPx / 2f, 22 * density)).build());
         final int surface = ThemeHelper.resolveColorFromAttr(ctx,
                 com.google.android.material.R.attr.colorSurfaceContainerHigh);
         // slightly see-through, so content scrolling underneath shows as a soft tint

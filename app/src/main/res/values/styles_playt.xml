@@ -67,9 +67,9 @@
     <style name="TextAppearance.PlaYt.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">20sp</item>
-        <item name="android:textFontWeight" tools:targetApi="28">600</item>
-        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textFontWeight" tools:targetApi="28">700</item>
+        <item name="android:letterSpacing">-0.02</item>
     </style>
 
     <style name="Widget.PlaYt.Toolbar" parent="Widget.Material3.Toolbar">

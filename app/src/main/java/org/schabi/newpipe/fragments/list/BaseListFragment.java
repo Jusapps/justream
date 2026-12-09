@@ -459,6 +459,7 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         }
 
         itemsList.setAdapter(infoListAdapter);
+        org.schabi.newpipe.util.Motion.cascadeOnLoad(itemsList, infoListAdapter);
 
         if (supportsMultiSelect()) {
             infoListAdapter.setSelectionState(item -> {

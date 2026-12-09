@@ -32,8 +32,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
@@ -85,6 +85,8 @@ import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.ui.theme.PlaYtTheme
 import org.schabi.newpipe.ui.theme.SkeletonBox
 import org.schabi.newpipe.ui.theme.SmoothCornerShape
+import org.schabi.newpipe.ui.theme.StaggeredEntrance
+import org.schabi.newpipe.ui.theme.rememberMorphShape
 import org.schabi.newpipe.ui.theme.polishedClickable
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.PicassoHelper
@@ -228,8 +230,10 @@ class VideoInfoHeaderController(
     }
 }
 
-private val CardShape = SmoothCornerShape(16.dp)
-private val PillShape = RoundedCornerShape(percent = 50)
+private val CardShape = SmoothCornerShape(14.dp)
+private val ChipShape = SmoothCornerShape(14.dp)
+private val BadgeShape = SmoothCornerShape(12.dp)
+private val AvatarShape = SmoothCornerShape(14.dp)
 
 @Composable
 fun VideoInfoHeader(
@@ -261,7 +265,7 @@ fun VideoInfoHeader(
         ) { loaded ->
             if (loaded) {
                 Column {
-                    ChannelCard(ui, onChannel, onChannelLong)
+                    StaggeredEntrance(index = 0) { ChannelCard(ui, onChannel, onChannelLong) }
                     Spacer(Modifier.height(12.dp))
                     ActionRow(ui.actions, onAction, onLongAction)
                 }
@@ -389,7 +393,7 @@ private fun RatingCapsule(likes: String?, dislikes: String?) {
     val likesLabel = stringResource(R.string.a11y_likes_count, likes ?: "")
     Row(
         Modifier
-            .clip(PillShape)
+            .clip(BadgeShape)
             .background(scheme.surfaceContainerHighest)
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) { contentDescription = likesLabel },
@@ -424,7 +428,7 @@ private fun Avatar(url: String?, name: String) {
     Box(
         Modifier
             .size(44.dp)
-            .clip(CircleShape)
+            .clip(AvatarShape)
             .background(scheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center
     ) {
@@ -442,7 +446,7 @@ private fun Avatar(url: String?, name: String) {
                     bitmap = it.asImageBitmap(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(44.dp).clip(CircleShape)
+                    modifier = Modifier.size(44.dp).clip(AvatarShape)
                 )
             }
         }
@@ -459,7 +463,8 @@ private fun ActionRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(actions, key = { it.name }) { action ->
+        itemsIndexed(actions, key = { _, it -> it.name }) { index, action ->
+            StaggeredEntrance(index = index + 2, fromX = 0.35f, fromY = 0f) {
             ActionChip(
                 action = action,
                 accent = action == HeaderAction.BACKGROUND,
@@ -471,6 +476,7 @@ private fun ActionRow(
                     null
                 }
             )
+            }
         }
     }
 }
@@ -486,12 +492,18 @@ private fun ActionChip(
     val container = if (accent) scheme.primaryContainer else scheme.surfaceContainerHigh
     val content = if (accent) scheme.onPrimaryContainer else scheme.onSurface
     val label = stringResource(action.labelRes)
+    val interaction = remember { MutableInteractionSource() }
+    val shape = rememberMorphShape(interaction, rest = 14.dp, pressed = 24.dp)
     Row(
         Modifier
             .height(48.dp)
-            .clip(PillShape)
+            .clip(shape)
             .background(container)
-            .polishedClickable(onLongClick = onLongClick, onClick = onClick)
+            .polishedClickable(
+                interactionSource = interaction,
+                onLongClick = onLongClick,
+                onClick = onClick
+            )
             .padding(start = 14.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -513,7 +525,7 @@ private fun HeaderSkeleton() {
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SkeletonBox(Modifier.size(44.dp), CircleShape)
+            SkeletonBox(Modifier.size(44.dp), AvatarShape)
             Spacer(Modifier.width(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SkeletonBox(Modifier.width(140.dp).height(13.dp), RoundedCornerShape(6.dp))
@@ -526,7 +538,7 @@ private fun HeaderSkeleton() {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             repeat(3) {
-                SkeletonBox(Modifier.width(118.dp).height(48.dp), PillShape)
+                SkeletonBox(Modifier.width(118.dp).height(48.dp), ChipShape)
             }
         }
     }
