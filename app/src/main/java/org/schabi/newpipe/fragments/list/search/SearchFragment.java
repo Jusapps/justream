@@ -187,6 +187,12 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     ArrayList<Integer> userSelectedSortFilterList = null;
 
+    @Nullable
+    @Override
+    protected String getShortsQuery() {
+        return searchString;
+    }
+
     public static SearchFragment getInstance(final int serviceId, final String searchString) {
         final SearchFragment searchFragment = new SearchFragment();
 

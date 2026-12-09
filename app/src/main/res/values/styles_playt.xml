@@ -143,4 +143,12 @@
         <item name="android:popupElevation">8dp</item>
         <item name="overlapAnchor">false</item>
     </style>
+
+    <!-- Full-screen black page for the Shorts player, drawn behind the system bars. -->
+    <style name="PlaYt.Shorts" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorPrimary">#FFFFFF</item>
+    </style>
 </resources>

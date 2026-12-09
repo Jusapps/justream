@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.shorts.ShortsActivity;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.Page;
@@ -680,9 +681,20 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
 
     private void onStreamSelected(final StreamInfoItem selectedItem) {
         onItemSelected(selectedItem);
+        if (ShortsActivity.handles(requireContext(), selectedItem)) {
+            ShortsActivity.open(requireContext(), infoListAdapter.getItemsList(), selectedItem,
+                    getShortsQuery());
+            return;
+        }
         NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
                 selectedItem.getServiceId(), selectedItem.getUrl(), selectedItem.getName(),
                 null, false);
+    }
+
+    /** Search that keeps the Shorts player going after a Short from this list; null = trending. */
+    @Nullable
+    protected String getShortsQuery() {
+        return null;
     }
 
     protected void onScrollToBottom() {

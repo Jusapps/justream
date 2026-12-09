@@ -122,6 +122,13 @@
             android:label="@string/settings" />
 
         <activity
+            android:name=".shorts.ShortsActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/PlaYt.Shorts" />
+
+        <activity
             android:name=".about.AboutActivity"
             android:label="@string/title_activity_about_new" />
 

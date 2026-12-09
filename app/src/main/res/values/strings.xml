@@ -1347,6 +1347,13 @@ Only add repositories you trust.</string>
     <string name="playt_big_feed_title">Big video feed</string>
     <string name="playt_big_feed_summary">Full-width thumbnails with the channel picture, one video per row (portrait only)</string>
     <string name="playt_search_hint">Search %1$s</string>
+    <string name="playt_filter_hint">Filter these results</string>
+    <string name="playt_shorts">Shorts</string>
+    <string name="playt_shorts_save">Save</string>
+    <string name="playt_shorts_open_full">Full video</string>
+    <string name="playt_shorts_empty">Couldn\'t load Shorts right now. Check your connection and try again.</string>
+    <string name="playt_shorts_player_title">Open Shorts in the Shorts player</string>
+    <string name="playt_shorts_player_summary">Full-screen vertical player: swipe up for the next Short</string>
     <string name="a11y_likes_count">%1$s likes</string>
     <string name="a11y_expanded">Expanded</string>
     <string name="a11y_collapsed">Collapsed</string>

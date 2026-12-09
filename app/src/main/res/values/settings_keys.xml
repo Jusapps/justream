@@ -1709,6 +1709,7 @@
     <string name="grid_columns_landscape_key">grid_columns_landscape_key</string>
     <string name="card_mode_enabled_key">card_mode_enabled_key</string>
     <string name="playt_big_feed_key">playt_big_feed</string>
+    <string name="playt_shorts_player_key">playt_shorts_player</string>
     <string name="list_view_mode_migrated_key">list_view_mode_migrated_key</string>
     <string-array name="grid_columns_entries">
         <item>1</item>

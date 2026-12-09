@@ -55,6 +55,8 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
+import org.schabi.newpipe.shorts.ShortsActivity;
+import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.databinding.ActivityMainBinding;
 import org.schabi.newpipe.databinding.DrawerHeaderBinding;
 import org.schabi.newpipe.databinding.DrawerLayoutBinding;
@@ -121,6 +123,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_BOOKMARKS = -3;
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
+    private static final int ITEM_ID_SHORTS = -6;
     private static final int ITEM_ID_SETTINGS = 0;
     private static final int ITEM_ID_ABOUT = 1;
 
@@ -321,6 +324,11 @@ public class MainActivity extends AppCompatActivity {
             kioskId++;
         }
 
+        if (currentServiceId == ServiceList.YouTube.getServiceId()) {
+            drawerLayoutBinding.navigation.getMenu()
+                    .add(R.id.menu_tabs_group, ITEM_ID_SHORTS, 0, R.string.playt_shorts)
+                    .setIcon(R.drawable.ic_shorts);
+        }
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_SUBSCRIPTIONS, ORDER,
                         R.string.tab_subscriptions)
@@ -386,6 +394,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void tabSelected(final MenuItem item) throws ExtractionException {
         switch (item.getItemId()) {
+            case ITEM_ID_SHORTS:
+                ShortsActivity.openFeed(this);
+                break;
             case ITEM_ID_SUBSCRIPTIONS:
                 NavigationHelper.openSubscriptionFragment(getSupportFragmentManager());
                 break;
