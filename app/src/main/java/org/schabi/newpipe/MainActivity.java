@@ -42,6 +42,7 @@ import android.view.ViewGroup;
 import android.widget.*;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -107,6 +108,9 @@ public class MainActivity extends AppCompatActivity {
     private ToolbarLayoutBinding toolbarLayoutBinding;
 
     private ActionBarDrawerToggle toggle;
+    /** Pull-down menu that replaces the side drawer on phones. */
+    @Nullable
+    private org.schabi.newpipe.views.MenuPanel menuPanel;
 
     private boolean servicesShown = false;
 
@@ -631,6 +635,11 @@ public class MainActivity extends AppCompatActivity {
             Log.d(TAG, "onBackPressed() called");
         }
 
+        if (menuPanel != null && menuPanel.isShowing()) {
+            menuPanel.dismiss(null);
+            return;
+        }
+
         if (DeviceUtils.isTv(this)) {
             if (mainBinding.getRoot().isDrawerOpen(drawerLayoutBinding.navigation)) {
                 mainBinding.getRoot().closeDrawers();
@@ -812,6 +821,45 @@ public class MainActivity extends AppCompatActivity {
     // Utils
     //////////////////////////////////////////////////////////////////////////*/
 
+    private void showMenuPanel() {
+        if (menuPanel == null) {
+            menuPanel = new org.schabi.newpipe.views.MenuPanel(this, mainBinding.getRoot(),
+                    toolbarLayoutBinding.toolbar);
+        }
+        final int selectedServiceId = ServiceHelper.getSelectedServiceId(this);
+        final List<org.schabi.newpipe.views.MenuPanel.ServiceChoice> services =
+                new ArrayList<>();
+        String selectedName = "";
+        for (final StreamingService s : NewPipe.getServices()) {
+            final String name = s.getServiceInfo().getName();
+            if (s.getServiceId() == selectedServiceId) {
+                selectedName = name;
+            }
+            services.add(new org.schabi.newpipe.views.MenuPanel.ServiceChoice(s.getServiceId(),
+                    name, ServiceHelper.getIconDrawable(this, s.getServiceId()),
+                    s.getServiceId() == selectedServiceId));
+        }
+        final String hint = selectedName.isEmpty() ? getString(R.string.search)
+                : getString(R.string.playt_search_hint, selectedName);
+        menuPanel.show(drawerLayoutBinding.navigation.getMenu(), R.id.menu_tabs_group,
+                R.id.menu_options_about_group, services, hint,
+                this::drawerItemSelected,
+                serviceId -> {
+                    ServiceHelper.setSelectedServiceId(this, serviceId);
+                    SearchFragment.setPersistedSearchServiceId(this, serviceId);
+                    ActivityCompat.recreate(this);
+                },
+                () -> {
+                    try {
+                        NavigationHelper.openSearchFragment(getSupportFragmentManager(),
+                                SearchFragment.getPersistedSearchServiceId(this,
+                                        ServiceHelper.getSelectedServiceId(this)), "");
+                    } catch (final Exception e) {
+                        ErrorUtil.showUiErrorSnackbar(this, "Opening search fragment", e);
+                    }
+                });
+    }
+
     private void updateDrawerNavigation() {
         if (getSupportActionBar() == null) {
             return;
@@ -823,11 +871,23 @@ public class MainActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(false);
             if (toggle != null) {
                 toggle.syncState();
-                toolbarLayoutBinding.toolbar.setNavigationOnClickListener(v -> mainBinding.getRoot()
-                        .open());
-                mainBinding.getRoot().setDrawerLockMode(DrawerLayout.LOCK_MODE_UNDEFINED);
+                if (DeviceUtils.isTv(this)) {
+                    toolbarLayoutBinding.toolbar.setNavigationOnClickListener(v -> mainBinding
+                            .getRoot().open());
+                    mainBinding.getRoot().setDrawerLockMode(DrawerLayout.LOCK_MODE_UNDEFINED);
+                } else {
+                    // the menu drops down from the search field instead of sliding in
+                    toolbarLayoutBinding.toolbar.setNavigationOnClickListener(v ->
+                            showMenuPanel());
+                    mainBinding.getRoot().setDrawerLockMode(
+                            DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+                }
             }
         } else {
+            if (!(fragment instanceof SearchFragment)) {
+                // pages other than home and search have a plain title bar
+                org.schabi.newpipe.util.TopBar.plain(this);
+            }
             mainBinding.getRoot().setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             toolbarLayoutBinding.toolbar.setNavigationOnClickListener(v -> onHomeButtonPressed());

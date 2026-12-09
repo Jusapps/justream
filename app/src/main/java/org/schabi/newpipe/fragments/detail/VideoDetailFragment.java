@@ -138,6 +138,10 @@ public final class VideoDetailFragment
     public static final String KEY_FORCE_PLAY_FULLSCREEN = "force_play_fullscreen";
 
     private static final float MAX_OVERLAY_ALPHA = 1f;
+    /** The window for the video in the mini player card (card margin + inner offset). */
+    private static final float MINI_VIDEO_WIDTH_DP = 96f;
+    private static final float MINI_VIDEO_LEFT_DP = 12f;
+    private static final float MINI_VIDEO_TOP_DP = 7f;
     private static final float MAX_PLAYER_HEIGHT = 0.7f;
 
     public static final String ACTION_SHOW_MAIN_PLAYER =
@@ -739,6 +743,17 @@ public final class VideoDetailFragment
         super.initViews(rootView, savedInstanceState);
 
         infoHeader = new VideoInfoHeaderController(binding.detailInfoCompose, binding);
+
+        // mini player card with a window the shrunken video shows through
+        final float d = getResources().getDisplayMetrics().density;
+        binding.overlayLayout.setBackground(new org.schabi.newpipe.views.CutoutCardDrawable(
+                ThemeHelper.resolveColorFromAttr(requireContext(),
+                        com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                ThemeHelper.resolveColorFromAttr(requireContext(),
+                        com.google.android.material.R.attr.colorOutlineVariant),
+                Math.max(1f, 0.5f * d), 16 * d,
+                new android.graphics.RectF(4 * d, 3 * d, (4 + MINI_VIDEO_WIDTH_DP) * d,
+                        (3 + MINI_VIDEO_WIDTH_DP * 9 / 16) * d), 10 * d));
 
         pageAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(pageAdapter);
@@ -2938,9 +2953,8 @@ public final class VideoDetailFragment
                                    @Nullable final String thumbnailUrl) {
         binding.overlayTitleTextView.setText(isEmpty(overlayTitle) ? "" : overlayTitle);
         binding.overlayChannelTextView.setText(isEmpty(uploader) ? "" : uploader);
-        binding.overlayThumbnail.setImageResource(R.drawable.dummy_thumbnail_dark);
-        PicassoHelper.loadScaledDownThumbnail(getContext(), thumbnailUrl).tag(PICASSO_VIDEO_DETAILS_TAG)
-                .into(binding.overlayThumbnail);
+        // the mini player shows the video (or its thumbnail) itself through the card's window
+        binding.overlayThumbnail.setImageDrawable(null);
     }
 
     private void setOverlayPlayPauseImage(final boolean playerIsPlaying) {
@@ -2965,18 +2979,72 @@ public final class VideoDetailFragment
         // Floating mini player: as the sheet collapses, the page and its background fade away
         // so only the rounded card is left, floating above the app.
         final float pageAlpha = Math.max(0f, Math.min(1f, slideOffset * 1.6f));
-        binding.detailMainContent.setAlpha(pageAlpha);
+        // everything but the video fades; the video shrinks into the card's window
+        fadeAllExcept(binding.detailThumbnailRootLayout, binding.getRoot(),
+                binding.overlayLayout, pageAlpha);
         final android.graphics.drawable.Drawable rootBackground =
                 binding.getRoot().getBackground();
         if (rootBackground != null) {
             rootBackground.mutate().setAlpha(Math.round(pageAlpha * 255));
         }
-        // These numbers are not special. They just do a cool transition
-        behavior.setTopAndBottomOffset(
-                (int) (-binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3));
+        behavior.setTopAndBottomOffset(0);
         appBar.requestLayout();
+        shrinkVideoIntoMiniPlayer(1 - slideOffset);
         if (slideOffset >= 1) {
             binding.overlayLayout.setVisibility(View.INVISIBLE);
+        }
+    }
+
+    /**
+     * Shrink the video area towards the window in the mini player card.
+     *
+     * @param f 0 = full size in place, 1 = fitted into the card's window
+     */
+    private void shrinkVideoIntoMiniPlayer(final float f) {
+        final View video = binding.detailThumbnailRootLayout;
+        final int width = video.getWidth();
+        if (width == 0) {
+            return;
+        }
+        final float density = getResources().getDisplayMetrics().density;
+        // where the video sits in the sheet, ignoring any earlier transform
+        float left = 0;
+        float top = 0;
+        View v = video;
+        while (v != null && v != binding.getRoot()) {
+            left += v.getLeft();
+            top += v.getTop();
+            v = v.getParent() instanceof View ? (View) v.getParent() : null;
+        }
+        final float target = MINI_VIDEO_WIDTH_DP * density / width;
+        final float scale = 1f - f * (1f - target);
+        video.setPivotX(0f);
+        video.setPivotY(0f);
+        video.setScaleX(scale);
+        video.setScaleY(scale);
+        video.setTranslationX(f * (MINI_VIDEO_LEFT_DP * density - left));
+        video.setTranslationY(f * (MINI_VIDEO_TOP_DP * density - top));
+    }
+
+    /**
+     * Set the alpha of everything inside {@code root} except the branch holding {@code keep}
+     * (the video, wherever it is placed) and {@code alsoKeep} (the mini player card).
+     */
+    private static void fadeAllExcept(final View keep, final View root, final View alsoKeep,
+                                      final float alpha) {
+        View child = keep;
+        while (child != root && child.getParent() instanceof ViewGroup) {
+            final ViewGroup parent = (ViewGroup) child.getParent();
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                final View sibling = parent.getChildAt(i);
+                if (sibling != child && sibling != alsoKeep) {
+                    sibling.setAlpha(alpha);
+                }
+            }
+            if (parent == root) {
+                break;
+            }
+            child = parent;
         }
     }
 

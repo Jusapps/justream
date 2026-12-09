@@ -14,6 +14,9 @@ import androidx.appcompat.widget.Toolbar;
 public class PlaytToolbar extends Toolbar {
     @Nullable
     private CharSequence lockedTitle;
+    /** The title pages asked for most recently, shown again once the lock is released. */
+    @Nullable
+    private CharSequence requestedTitle;
 
     public PlaytToolbar(@NonNull final Context context) {
         super(context);
@@ -30,19 +33,13 @@ public class PlaytToolbar extends Toolbar {
 
     /** Show this text and ignore other titles; null releases the lock. */
     public void lockTitle(@Nullable final CharSequence title) {
-        lockedTitle = null;
-        if (title != null) {
-            setTitle(title);
-        }
         lockedTitle = title;
+        super.setTitle(title != null ? title : requestedTitle);
     }
 
     @Override
     public void setTitle(final CharSequence title) {
-        if (lockedTitle != null) {
-            super.setTitle(lockedTitle);
-            return;
-        }
-        super.setTitle(title);
+        requestedTitle = title;
+        super.setTitle(lockedTitle != null ? lockedTitle : title);
     }
 }
