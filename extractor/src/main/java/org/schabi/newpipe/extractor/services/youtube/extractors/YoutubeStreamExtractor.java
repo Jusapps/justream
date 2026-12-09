@@ -124,6 +124,32 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         }
     }
 
+    /**
+     * The player client whose response is in use. It differs from the one in the settings when
+     * that client failed and {@link YoutubePlayerClientFallback} moved on to another.
+     */
+    @Nullable
+    private volatile String effectivePlayerClient;
+    /** Errors of the current player request only, kept apart so a failed client can be retried. */
+    private final List<Throwable> playerErrors = new ArrayList<>();
+    /** Incremented per player attempt; callbacks of an abandoned attempt are ignored. */
+    private volatile int playerAttempt;
+
+    private void addPlayerError(final int attempt, final Throwable error) {
+        if (attempt != playerAttempt) {
+            return;
+        }
+        synchronized (playerErrors) {
+            playerErrors.add(error);
+        }
+    }
+
+    @Nonnull
+    private String getEffectivePlayerClient() {
+        final String client = effectivePlayerClient;
+        return client != null ? client : NewPipe.getYoutubePlayerClient();
+    }
+
     public YoutubeStreamExtractor(final StreamingService service, final LinkHandler linkHandler, WatchDataCache watchDataCache) {
         super(service, linkHandler);
         this.watchDataCache = watchDataCache;
@@ -847,7 +873,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         cachedVideoOnlyStreams = new ArrayList<>();
         Exception extractionError = primaryPlayerError;
         try {
-            final String selectedClient = NewPipe.getYoutubePlayerClient();
+            final String selectedClient = getEffectivePlayerClient();
             // SABR carries the post-live DVR window directly, so an ended livestream no longer
             // needs its finite HLS manifest (which can contain thousands of segments) or the
             // OTF DASH fallback. Active livestreams keep their existing path.
@@ -1118,9 +1144,13 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 .end()
                 .value("disablePlayerResponse", false)
                 .done()).getBytes(StandardCharsets.UTF_8);
+        final int attempt = playerAttempt;
         final Downloader.AsyncCallback callback = new Downloader.AsyncCallback() {
             @Override
             public void onSuccess(final Response response) {
+                if (attempt != playerAttempt) {
+                    return;
+                }
                 try {
                     final JsonObject responseBody = JsonUtils.toJsonObject(
                             getValidJsonResponseBody(response));
@@ -1139,6 +1169,9 @@ public class YoutubeStreamExtractor extends StreamExtractor {
 
             @Override
             public void onError(final Exception error) {
+                if (attempt != playerAttempt) {
+                    return;
+                }
                 // Reel errors do not affect the primary player result.
             }
         };
@@ -2002,7 +2035,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         } else if (playabilityStatus.has("liveStreamability")) {
             if (StringUtils.isBlank(ServiceList.YouTube.getTokens())
                     && !playerResponse.getObject(STREAMING_DATA).has("hlsManifestUrl")
-                    && !isTvClient(NewPipe.getYoutubePlayerClient())) {
+                    && !isTvClient(getEffectivePlayerClient())) {
                 streamType = StreamType.VIDEO_STREAM;
             } else {
                 streamType = StreamType.LIVE_STREAM;
@@ -2249,38 +2282,79 @@ public class YoutubeStreamExtractor extends StreamExtractor {
             logPerformance(videoId, "schedule.dislike", stageStartedAt);
         }
 
-        final CancellableCall jsonPlayerCall;
-        stageStartedAt = System.nanoTime();
-        switch (NewPipe.getYoutubePlayerClient()) {
-            case "visionos":
-            case "tv_samsung":
-                jsonPlayerCall = fetchConfiguredJsonPlayer(
-                        contentCountry, localization, videoId,
-                        NewPipe.getYoutubePlayerClient());
-                break;
-            default:
-                jsonPlayerCall = fetchMwebJsonPlayer(
-                        contentCountry, localization, videoId);
-                break;
-        }
-        logPerformance(videoId, "schedule.jsonPlayer", stageStartedAt);
-
+        // Try the chosen player client first; if YouTube blocks it or it returns no usable
+        // streams, retry with the next client while the next/web page requests keep running.
+        final List<String> attemptOrder = YoutubePlayerClientFallback.getAttemptOrder(
+                NewPipe.getYoutubePlayerClient(),
+                !StringUtils.isBlank(ServiceList.YouTube.getTokens()));
+        CancellableCall jsonPlayerCall = null;
         CancellableCall androidReelCall = null;
-        if ("visionos".equals(NewPipe.getYoutubePlayerClient())) {
+        for (int i = 0; i < attemptOrder.size(); i++) {
+            final String client = attemptOrder.get(i);
+            final boolean isLastAttempt = i == attemptOrder.size() - 1;
+            startPlayerAttempt(client);
+
+            stageStartedAt = System.nanoTime();
             try {
-                androidReelCall = fetchAndroidReelMuxedFormats(
-                        contentCountry, localization, videoId);
-            } catch (final Exception ignored) {
-                // Reel errors do not affect the primary player result.
+                jsonPlayerCall = "mweb".equals(client)
+                        ? fetchMwebJsonPlayer(contentCountry, localization, videoId)
+                        : fetchConfiguredJsonPlayer(contentCountry, localization, videoId,
+                                client);
+            } catch (final IOException | ExtractionException e) {
+                if (isLastAttempt || !YoutubePlayerClientFallback.isRetryable(e)) {
+                    cancelCalls(new CancellableCall[]{webPageCall, nextDataCall});
+                    throw e;
+                }
+                logFallback(videoId, client, e);
+                continue;
             }
+            logPerformance(videoId, "schedule.jsonPlayer." + client, stageStartedAt);
+
+            androidReelCall = null;
+            if ("visionos".equals(client)) {
+                try {
+                    androidReelCall = fetchAndroidReelMuxedFormats(
+                            contentCountry, localization, videoId);
+                } catch (final Exception ignored) {
+                    // Reel errors do not affect the primary player result.
+                }
+            }
+
+            stageStartedAt = System.nanoTime();
+            final CancellableCall[] playerCalls = androidReelCall == null
+                    ? new CancellableCall[]{jsonPlayerCall}
+                    : new CancellableCall[]{jsonPlayerCall, androidReelCall};
+            final boolean finished = awaitCalls(playerCalls,
+                    ServiceList.YouTube.getLoadingTimeout());
+            logPerformance(videoId, "await.jsonPlayer." + client, stageStartedAt);
+            final Throwable failure = finished
+                    ? getPlayerAttemptFailure(videoId)
+                    : new ExtractionException(client + " player request timed out");
+            System.out.println("YT_PLAYER videoId=" + videoId + " client=" + client
+                    + " result=" + (failure == null ? "ok" : failure.getClass().getSimpleName()
+                    + ": " + failure.getMessage()
+                    + " retryable=" + YoutubePlayerClientFallback.isRetryable(failure)));
+            if (failure == null) {
+                break;
+            }
+            if (isLastAttempt || !YoutubePlayerClientFallback.isRetryable(failure)) {
+                if (!finished) {
+                    cancelCalls(new CancellableCall[]{webPageCall, nextDataCall});
+                    throwIfErrors();
+                    throw (ExtractionException) failure;
+                }
+                // Hand the errors to the normal handling below, as before the fallback.
+                synchronized (playerErrors) {
+                    for (final Throwable error : playerErrors) {
+                        addError(error);
+                    }
+                }
+                break;
+            }
+            logFallback(videoId, client, failure);
         }
-        final List<CancellableCall> requiredCallList = new ArrayList<>(
-                Arrays.asList(jsonPlayerCall, webPageCall, nextDataCall));
-        if (androidReelCall != null) {
-            requiredCallList.add(androidReelCall);
-        }
-        final CancellableCall[] requiredCalls =
-                requiredCallList.toArray(new CancellableCall[0]);
+
+        final CancellableCall[] requiredCalls = new CancellableCall[]{webPageCall, nextDataCall};
         stageStartedAt = System.nanoTime();
         awaitRequiredCalls(requiredCalls, ServiceList.YouTube.getLoadingTimeout());
         logPerformance(videoId, "await.required", stageStartedAt);
@@ -2303,7 +2377,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         }
         setStreamType();
         resolvePrimaryPlayerErrorWithAndroidReel(videoId);
-        final String selectedClient = NewPipe.getYoutubePlayerClient();
+        final String selectedClient = getEffectivePlayerClient();
         if (streamType == StreamType.LIVE_STREAM
                 && isTvClient(selectedClient)) {
             final CancellableCall mwebHlsCall = fetchMwebHlsManifest(
@@ -2340,6 +2414,85 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         System.out.println("YT_PERF videoId=" + videoId + " stage=" + stage
                 + " durationMs="
                 + TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAtNanos));
+    }
+
+    /** Clears everything a previous player attempt may have set and starts a new attempt. */
+    private void startPlayerAttempt(@Nonnull final String client) {
+        playerAttempt++;
+        synchronized (playerErrors) {
+            playerErrors.clear();
+        }
+        effectivePlayerClient = client;
+        playerResponse = null;
+        configuredStreamingData = null;
+        mwebStreamingData = null;
+        primaryPlayerError = null;
+        playerResponseVisitorData = null;
+        playerResponseClientVersion = null;
+        playerResponsePoToken = null;
+        androidReelFormats = null;
+        androidReelCpn = null;
+        playerCaptionsTracklistRenderer = null;
+    }
+
+    /**
+     * @return why the finished player attempt is unusable, or null if it can be used
+     */
+    @Nullable
+    private Throwable getPlayerAttemptFailure(@Nonnull final String videoId) {
+        synchronized (playerErrors) {
+            for (final Throwable error : playerErrors) {
+                if (error instanceof AntiBotException) {
+                    return error;
+                }
+            }
+            if (!playerErrors.isEmpty()) {
+                return playerErrors.get(0);
+            }
+        }
+        if (playerResponse == null) {
+            return new ExtractionException("YouTube player response is missing");
+        }
+        if (primaryPlayerError != null) {
+            // The Android reel formats can still play some videos the main client refused.
+            return androidReelFormats != null ? null : primaryPlayerError;
+        }
+        try {
+            checkPlayabilityStatus(playerResponse.getObject("playabilityStatus"), videoId);
+        } catch (final ExtractionException e) {
+            return e;
+        }
+        if (configuredStreamingData == null && mwebStreamingData == null) {
+            return new ExtractionException("YouTube streaming data is missing");
+        }
+        return null;
+    }
+
+    private static void logFallback(@Nonnull final String videoId,
+                                    @Nonnull final String client,
+                                    @Nonnull final Throwable failure) {
+        System.out.println("YT_FALLBACK videoId=" + videoId + " client=" + client
+                + " failed, trying next client: " + failure);
+    }
+
+    /** @return false if the calls did not all finish in time; they are then cancelled */
+    private static boolean awaitCalls(@Nonnull final CancellableCall[] calls,
+                                      final long timeoutSeconds) throws ExtractionException {
+        final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
+        try {
+            for (final CancellableCall call : calls) {
+                final long remaining = deadline - System.nanoTime();
+                if (remaining <= 0 || !call.await(remaining, TimeUnit.NANOSECONDS)) {
+                    cancelCalls(calls);
+                    return false;
+                }
+            }
+            return true;
+        } catch (final InterruptedException e) {
+            cancelCalls(calls);
+            Thread.currentThread().interrupt();
+            throw new ExtractionException("YouTube extraction interrupted", e);
+        }
     }
 
     private void awaitRequiredCalls(@Nonnull final CancellableCall[] calls,
@@ -2510,9 +2663,13 @@ public class YoutubeStreamExtractor extends StreamExtractor {
             body = preparedRequest.getBody();
         }
 
+        final int attempt = playerAttempt;
         final Downloader.AsyncCallback callback = new Downloader.AsyncCallback() {
             @Override
             public void onSuccess(Response response) {
+                if (attempt != playerAttempt) {
+                    return;
+                }
                 try {
                     final JsonObject mwebPlayerResponse = JsonUtils.toJsonObject(getValidJsonResponseBody(response));
                     if (isPlayerResponseNotValid(mwebPlayerResponse, videoId)) {
@@ -2539,13 +2696,16 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
-                    addError(e);
+                    addPlayerError(attempt, e);
                 }
             }
 
             @Override
             public void onError(final Exception error) {
-                addError(error);
+                if (attempt != playerAttempt) {
+                    return;
+                }
+                addPlayerError(attempt, error);
             }
         };
 
@@ -2631,9 +2791,13 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 .value(RACY_CHECK_OK, true);
         final byte[] body = JsonWriter.string(bodyBuilder.done())
                 .getBytes(StandardCharsets.UTF_8);
+        final int attempt = playerAttempt;
         final Downloader.AsyncCallback callback = new Downloader.AsyncCallback() {
             @Override
             public void onSuccess(final Response response) {
+                if (attempt != playerAttempt) {
+                    return;
+                }
                 try {
                     final JsonObject configuredResponse = JsonUtils.toJsonObject(
                             getValidJsonResponseBody(response));
@@ -2655,13 +2819,16 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                                 .getObject("playerCaptionsTracklistRenderer");
                     }
                 } catch (final Exception e) {
-                    addError(e);
+                    addPlayerError(attempt, e);
                 }
             }
 
             @Override
             public void onError(final Exception error) {
-                addError(error);
+                if (attempt != playerAttempt) {
+                    return;
+                }
+                addPlayerError(attempt, error);
             }
         };
         return getJsonPlayerResponseAsync(PLAYER, body, localization,
@@ -2695,9 +2862,13 @@ public class YoutubeStreamExtractor extends StreamExtractor {
 
         final byte[] body = JsonWriter.string(bodyBuilder.done())
                 .getBytes(StandardCharsets.UTF_8);
+        final int attempt = playerAttempt;
         final Downloader.AsyncCallback callback = new Downloader.AsyncCallback() {
             @Override
             public void onSuccess(final Response response) {
+                if (attempt != playerAttempt) {
+                    return;
+                }
                 try {
                     final JsonObject responseBody = JsonUtils.toJsonObject(
                             getValidJsonResponseBody(response));
@@ -2721,13 +2892,16 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 } catch (final ContentNotAvailableException e) {
                     primaryPlayerError = e;
                 } catch (final Exception e) {
-                    addError(e);
+                    addPlayerError(attempt, e);
                 }
             }
 
             @Override
             public void onError(final Exception error) {
-                addError(error);
+                if (attempt != playerAttempt) {
+                    return;
+                }
+                addPlayerError(attempt, error);
             }
         };
         return getJsonMobilePostResponseAsync(PLAYER, body, localization, userAgent,
