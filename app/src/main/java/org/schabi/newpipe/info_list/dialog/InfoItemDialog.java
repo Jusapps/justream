@@ -46,46 +46,140 @@ public final class InfoItemDialog {
      * To circumvent this, an {@link AlertDialog.Builder} is used in the constructor.
      * Its result is stored in this class variable to allow access via the {@link #show()} method.
      */
-    private final AlertDialog dialog;
+    private final android.app.Dialog dialog;
+
+    /** Actions shown as tiles at the top of the sheet, in this order, when available. */
+    private static final int[] TILE_ORDER = {
+            R.string.start_here_on_background,
+            R.string.start_here_on_popup,
+            R.string.add_to_playlist,
+            R.string.share,
+            R.string.download,
+    };
+
+    /** Short names for tiles, which have little room. */
+    private static String tileLabel(final Context context, final StreamDialogEntry entry) {
+        if (entry.resource == R.string.start_here_on_background) {
+            return context.getString(R.string.controls_background_title);
+        } else if (entry.resource == R.string.start_here_on_popup) {
+            return context.getString(R.string.controls_popup_title);
+        }
+        return entry.getString(context);
+    }
+
+    @androidx.annotation.DrawableRes
+    private static int iconFor(final int labelRes) {
+        if (labelRes == R.string.start_here_on_background) {
+            return R.drawable.ic_headset;
+        } else if (labelRes == R.string.start_here_on_popup) {
+            return R.drawable.ic_picture_in_picture;
+        } else if (labelRes == R.string.add_to_playlist) {
+            return R.drawable.ic_playlist_add;
+        } else if (labelRes == R.string.share) {
+            return R.drawable.ic_share;
+        } else if (labelRes == R.string.download) {
+            return R.drawable.ic_file_download;
+        } else if (labelRes == R.string.enqueue_stream) {
+            return R.drawable.ic_playlist_play;
+        } else if (labelRes == R.string.enqueue_next_stream) {
+            return R.drawable.ic_next;
+        } else if (labelRes == R.string.open_in_browser) {
+            return R.drawable.ic_language;
+        } else if (labelRes == R.string.mark_as_watched) {
+            return R.drawable.ic_visibility_on;
+        } else if (labelRes == R.string.show_channel_details) {
+            return R.drawable.ic_person;
+        } else if (labelRes == R.string.subscribe_to_channel) {
+            return R.drawable.ic_subscriptions;
+        } else if (labelRes == R.string.add_to_filter_list) {
+            return R.drawable.ic_filter_alt;
+        } else if (labelRes == R.string.delete) {
+            return R.drawable.ic_delete;
+        } else if (labelRes == R.string.set_as_playlist_thumbnail) {
+            return R.drawable.ic_crop_portrait;
+        } else if (labelRes == R.string.navigate_to) {
+            return R.drawable.ic_explore;
+        } else if (labelRes == R.string.show_stream_details) {
+            return R.drawable.ic_info_outline;
+        }
+        return R.drawable.ic_more_vert;
+    }
 
     private InfoItemDialog(@NonNull final Activity activity,
                            @NonNull final Fragment fragment,
                            @NonNull final StreamInfoItem info,
                            @NonNull final List<StreamDialogEntry> entries) {
 
-        // Create the dialog's title
-        final View bannerView = View.inflate(activity, R.layout.dialog_title, null);
-        bannerView.setSelected(true);
+        dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(activity);
+        final View sheet = View.inflate(activity, R.layout.playt_item_sheet, null);
 
-        final TextView titleView = bannerView.findViewById(R.id.itemTitleView);
-        titleView.setText(info.getName());
-
-        final TextView detailsView = bannerView.findViewById(R.id.itemAdditionalDetails);
-        if (info.getUploaderName() != null) {
-            detailsView.setText(info.getUploaderName());
-            detailsView.setVisibility(View.VISIBLE);
+        ((TextView) sheet.findViewById(R.id.sheetTitle)).setText(info.getName());
+        final TextView subtitle = sheet.findViewById(R.id.sheetSubtitle);
+        if (info.getUploaderName() != null && !info.getUploaderName().isEmpty()) {
+            subtitle.setText(info.getUploaderName());
         } else {
-            detailsView.setVisibility(View.GONE);
+            subtitle.setVisibility(View.GONE);
+        }
+        final android.widget.ImageView thumbnail = sheet.findViewById(R.id.sheetThumbnail);
+        if (info.getThumbnailUrl() != null && !info.getThumbnailUrl().isEmpty()) {
+            org.schabi.newpipe.util.PicassoHelper.loadThumbnail(info.getThumbnailUrl())
+                    .into(thumbnail);
         }
 
-        // Get the entry's descriptions which are displayed in the dialog
-        final String[] items = entries.stream()
-                .map(entry -> entry.getString(activity)).toArray(String[]::new);
-
-        // Call an entry's action / onClick method when the entry is selected.
-        final DialogInterface.OnClickListener action = (d, index) -> {
+        // Run an entry's action, if the screen that opened the menu is still there.
+        final java.util.function.Consumer<StreamDialogEntry> run = entry -> {
+            dialog.dismiss();
             if (fragment.getView() == null
                     || !fragment.getViewLifecycleOwner().getLifecycle().getCurrentState()
                     .isAtLeast(Lifecycle.State.STARTED)) {
                 return;
             }
-            entries.get(index).action.onClick(fragment, info);
+            entry.action.onClick(fragment, info);
         };
 
-        dialog = new AlertDialog.Builder(activity)
-                .setCustomTitle(bannerView)
-                .setItems(items, action)
-                .create();
+        // The most used actions become big tiles; the rest are rows, in their usual order.
+        final List<StreamDialogEntry> tiles = new ArrayList<>();
+        for (final int res : TILE_ORDER) {
+            for (final StreamDialogEntry e : entries) {
+                if (e.resource == res && tiles.size() < 4) {
+                    tiles.add(e);
+                }
+            }
+        }
+        final android.widget.LinearLayout tileRow = sheet.findViewById(R.id.sheetTiles);
+        if (tiles.size() < 2) {
+            tiles.clear();
+            tileRow.setVisibility(View.GONE);
+        }
+        for (final StreamDialogEntry entry : tiles) {
+            final View tile = android.view.LayoutInflater.from(activity)
+                    .inflate(R.layout.playt_item_sheet_tile, tileRow, false);
+            ((android.widget.ImageView) tile.findViewById(R.id.tileIcon))
+                    .setImageResource(iconFor(entry.resource));
+            ((TextView) tile.findViewById(R.id.tileLabel)).setText(tileLabel(activity, entry));
+            tile.setContentDescription(entry.getString(activity));
+            org.schabi.newpipe.util.FloatingBar.attachPressFeedback(tile);
+            tile.setOnClickListener(v -> run.accept(entry));
+            tileRow.addView(tile);
+        }
+        final android.widget.LinearLayout rows = sheet.findViewById(R.id.sheetRows);
+        for (final StreamDialogEntry entry : entries) {
+            if (tiles.contains(entry)) {
+                continue;
+            }
+            final View row = android.view.LayoutInflater.from(activity)
+                    .inflate(R.layout.playt_item_sheet_row, rows, false);
+            ((android.widget.ImageView) row.findViewById(R.id.rowIcon))
+                    .setImageResource(iconFor(entry.resource));
+            ((TextView) row.findViewById(R.id.rowLabel)).setText(entry.getString(activity));
+            row.setOnClickListener(v -> run.accept(entry));
+            rows.addView(row);
+        }
+
+        dialog.setContentView(sheet);
+        ((com.google.android.material.bottomsheet.BottomSheetDialog) dialog).getBehavior()
+                .setState(com.google.android.material.bottomsheet.BottomSheetBehavior
+                        .STATE_EXPANDED);
 
         final Lifecycle viewLifecycle = fragment.getViewLifecycleOwner().getLifecycle();
         viewLifecycle.addObserver(new DefaultLifecycleObserver() {

@@ -1,6 +1,6 @@
 package org.schabi.newpipe.player
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.text.InputType
 import android.util.Log
 import android.view.Menu

@@ -98,4 +98,49 @@
         <item name="android:activityCloseExitAnimation">@anim/playt_activity_close_exit</item>
     </style>
 
+
+    <!-- Every AlertDialog: raised rounded sheet, Inter title, pill text buttons. -->
+    <style name="PlaYt.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/playt_dialog_bg</item>
+        <item name="android:windowTitleStyle">@style/PlaYt.AlertDialog.Title</item>
+        <item name="buttonBarPositiveButtonStyle">@style/PlaYt.AlertDialog.Button</item>
+        <item name="buttonBarNegativeButtonStyle">@style/PlaYt.AlertDialog.Button</item>
+        <item name="buttonBarNeutralButtonStyle">@style/PlaYt.AlertDialog.Button</item>
+    </style>
+
+    <style name="PlaYt.AlertDialog.Title" parent="RtlOverlay.DialogWindowTitle.AppCompat">
+        <item name="android:textAppearance">@style/PlaYt.AlertDialog.TitleText</item>
+    </style>
+
+    <style name="PlaYt.AlertDialog.TitleText" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="PlaYt.AlertDialog.Button" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <!-- Overflow (⋮) and pop-up menus -->
+    <style name="PlaYt.PopupOverlay" parent="ThemeOverlay.Material3">
+        <item name="popupMenuStyle">@style/PlaYt.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/PlaYt.PopupMenu.Overflow</item>
+        <item name="android:popupMenuStyle">@style/PlaYt.PopupMenu</item>
+    </style>
+
+    <style name="PlaYt.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/playt_popup_bg</item>
+        <item name="android:popupElevation">8dp</item>
+    </style>
+
+    <style name="PlaYt.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/playt_popup_bg</item>
+        <item name="android:popupElevation">8dp</item>
+        <item name="overlapAnchor">false</item>
+    </style>
 </resources>

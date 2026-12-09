@@ -69,7 +69,7 @@
     <style name="DarkPopupMenu" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <style name="ToolbarTheme" parent="ThemeOverlay.Material3.Toolbar.Surface">
-        <item name="popupTheme">@style/ThemeOverlay.Material3</item>
+        <item name="popupTheme">@style/PlaYt.PopupOverlay</item>
         <item name="colorControlNormal">?attr/actionColor</item>
         <item name="android:textColorPrimary">?attr/actionColor</item>
         <item name="android:textColorSecondary">?attr/actionColor</item>
