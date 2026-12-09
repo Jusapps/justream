@@ -39,6 +39,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.extractor.exceptions.SearchUnavailableException;
 import org.schabi.newpipe.databinding.FragmentSearchBinding;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
@@ -1487,6 +1488,17 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     @Override
     public void handleResult(@NonNull final SearchInfo result) {
         final List<Throwable> exceptions = result.getErrors();
+        if (result.getRelatedItems().isEmpty()) {
+            for (final Throwable e : exceptions) {
+                if (e instanceof SearchUnavailableException) {
+                    // YouTube refused the search ("Something went wrong"): say so and offer
+                    // a retry, rather than claiming there are no results.
+                    hideLoading();
+                    showError(new ErrorInfo(e, UserAction.SEARCHED, searchString, serviceId));
+                    return;
+                }
+            }
+        }
         if (!exceptions.isEmpty()
                 && !(exceptions.size() == 1
                 && exceptions.get(0) instanceof SearchExtractor.NothingFoundException)) {
@@ -1574,6 +1586,16 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         super.handleError();
         hideSuggestionsPanel();
         hideKeyboardSearch();
+        // Showing the error panel moves focus to the search box for a moment, which opens the
+        // suggestions again over the error; close them once that has settled.
+        if (searchBinding != null) {
+            searchBinding.getRoot().post(() -> {
+                if (searchBinding != null && searchEditText != null
+                        && !searchEditText.hasFocus()) {
+                    hideSuggestionsPanel();
+                }
+            });
+        }
     }
 
     /*//////////////////////////////////////////////////////////////////////////
