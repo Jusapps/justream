@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded 4dp seek track: dim rail, lighter buffered part, accent played part. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background" android:gravity="center_vertical|fill_horizontal"
+        android:height="4dp">
+        <shape>
+            <corners android:radius="2dp" />
+            <solid android:color="#59FFFFFF" />
+        </shape>
+    </item>
+    <item android:id="@android:id/secondaryProgress"
+        android:gravity="center_vertical|fill_horizontal" android:height="4dp">
+        <scale android:scaleWidth="100%">
+            <shape>
+                <corners android:radius="2dp" />
+                <solid android:color="#8CFFFFFF" />
+            </shape>
+        </scale>
+    </item>
+    <item android:id="@android:id/progress" android:gravity="center_vertical|fill_horizontal"
+        android:height="4dp">
+        <scale android:scaleWidth="100%">
+            <shape>
+                <corners android:radius="2dp" />
+                <solid android:color="?attr/colorPrimary" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

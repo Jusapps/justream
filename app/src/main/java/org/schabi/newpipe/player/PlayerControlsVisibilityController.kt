@@ -67,6 +67,7 @@ class PlayerControlsVisibilityController(private val player: Player) {
             Player.DPAD_CONTROLS_HIDE_TIME
         }
 
+        PlayerPolish.settleIn(binding)
         showHideShadow(true, Player.DEFAULT_CONTROLS_DURATION.toLong())
         binding.playbackControlRoot.animate(
             true,
@@ -84,6 +85,7 @@ class PlayerControlsVisibilityController(private val player: Player) {
         showOrHideButtons()
         showSystemUIPartially()
         controlsVisibilityHandler.removeCallbacksAndMessages(null)
+        PlayerPolish.settleIn(player.binding)
         showHideShadow(true, duration)
         player.binding.playbackControlRoot.animate(true, duration)
     }

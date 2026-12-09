@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translucent rounded chip for quality, speed and audio track in the player's top bar. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
+    <item>
+        <inset android:insetTop="3dp" android:insetBottom="3dp">
+            <shape android:shape="rectangle">
+                <corners android:radius="10dp" />
+                <solid android:color="#40000000" />
+                <stroke android:width="0.5dp" android:color="#33FFFFFF" />
+            </shape>
+        </inset>
+    </item>
+</ripple>

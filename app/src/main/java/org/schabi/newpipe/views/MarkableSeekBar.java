@@ -1,15 +1,13 @@
 package org.schabi.newpipe.views;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.view.Gravity;
 import android.util.AttributeSet;
 
 import androidx.appcompat.widget.AppCompatSeekBar;
-import androidx.core.content.ContextCompat;
 
 import org.schabi.newpipe.R;
 
@@ -73,19 +71,13 @@ public class MarkableSeekBar extends AppCompatSeekBar {
         final ArrayList<Drawable> markerDrawables = new ArrayList<>();
         markerDrawables.add(layerDrawable);
 
+        // Plain bars in each segment's colour, as tall as the track and centred on it.
+        final float density = getResources().getDisplayMetrics().density;
         for (final SeekBarMarker seekBarMarker : seekBarMarkers) {
-            @SuppressLint("PrivateResource")
-            final Drawable markerDrawable =
-                    ContextCompat.getDrawable(
-                            getContext(),
-                            R.drawable.abc_scrubber_primary_mtrl_alpha);
-
-            final PorterDuffColorFilter colorFilter =
-                    new PorterDuffColorFilter(seekBarMarker.color, PorterDuff.Mode.SRC_IN);
-
-            assert markerDrawable != null;
-            markerDrawable.setColorFilter(colorFilter);
-
+            final GradientDrawable markerDrawable = new GradientDrawable();
+            markerDrawable.setShape(GradientDrawable.RECTANGLE);
+            markerDrawable.setCornerRadius(2 * density);
+            markerDrawable.setColor(seekBarMarker.color);
             markerDrawables.add(markerDrawable);
         }
 
@@ -94,9 +86,16 @@ public class MarkableSeekBar extends AppCompatSeekBar {
         for (int i = 1; i < layerDrawable.getNumberOfLayers(); i++) {
             final SeekBarMarker seekBarMarker = seekBarMarkers.get(i - 1);
             final int l = (int) (width * seekBarMarker.percentStart);
-            final int r = (int) (width * (1.0 - seekBarMarker.percentEnd));
+            int r = (int) (width * (1.0 - seekBarMarker.percentEnd));
+            // keep very short segments visible: at least 3dp wide
+            final int minWidth = Math.round(3 * density);
+            if (width - l - r < minWidth) {
+                r = Math.max(0, width - l - minWidth);
+            }
 
             layerDrawable.setLayerInset(i, l, 0, r, 0);
+            layerDrawable.setLayerGravity(i, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL);
+            layerDrawable.setLayerHeight(i, Math.round(4 * density));
         }
 
         super.setProgressDrawable(layerDrawable);

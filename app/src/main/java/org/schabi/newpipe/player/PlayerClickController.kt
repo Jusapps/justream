@@ -46,6 +46,15 @@ class PlayerClickController(private val player: Player) :
         }
 
         binding.playbackSeekBar.setOnSeekBarChangeListener(player.progressController)
+        // The track drawable carries its own colours; theme tints would also recolour the
+        // SponsorBlock segment marks layered into it.
+        binding.playbackSeekBar.progressTintList = null
+        binding.playbackSeekBar.progressBackgroundTintList = null
+        binding.playbackSeekBar.secondaryProgressTintList = null
+        binding.playbackSeekBar.thumbTintList = null
+        PlayerPolish.attachRoundPress(binding.playPauseButton)
+        PlayerPolish.attachRoundPress(binding.playPreviousButton)
+        PlayerPolish.attachRoundPress(binding.playNextButton)
         binding.captionTextView.setOnClickListener(this)
         binding.audioTrackTextView.setOnClickListener(this)
         binding.resizeTextView.setOnClickListener(this)

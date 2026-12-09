@@ -18,7 +18,16 @@ public final class A11y {
      * @param icon   R.drawable.ic_play_arrow, ic_pause or ic_replay
      */
     public static void setPlayPauseIcon(@NonNull final ImageView button, @DrawableRes final int icon) {
+        final Object shown = button.getTag(R.id.playt_last_title);
         button.setImageResource(icon);
+        if (shown != null && !shown.equals(icon) && button.isShown()) {
+            // the icon changed while visible: pop it in so the state change reads clearly
+            button.setScaleX(0.8f);
+            button.setScaleY(0.8f);
+            button.animate().scaleX(1f).scaleY(1f).setDuration(380)
+                    .setInterpolator(new FloatingBar.SpringInterpolator(0.6f)).start();
+        }
+        button.setTag(R.id.playt_last_title, icon);
         final int label;
         if (icon == R.drawable.ic_pause) {
             label = R.string.a11y_pause;
