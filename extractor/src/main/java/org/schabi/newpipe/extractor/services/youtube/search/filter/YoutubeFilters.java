@@ -26,6 +26,7 @@ public final class YoutubeFilters extends SearchFiltersBase {
      */
     public static final String ALL = "all";
     public static final String VIDEOS = "videos";
+    public static final String SHORTS = "shorts";
     public static final String CHANNELS = "channels";
     public static final String PLAYLISTS = "playlists";
     public static final String MOVIES = "movies";
@@ -151,6 +152,8 @@ public final class YoutubeFilters extends SearchFiltersBase {
                 new YoutubeContentFilterItem(CHANNELS), TypeFilter.channel);
         final int contentFilterPlaylists = addFilterItem(
                 new YoutubeContentFilterItem(PLAYLISTS), TypeFilter.playlist);
+        final int contentFilterShorts = addFilterItem(
+                new YoutubeContentFilterItem(SHORTS), TypeFilter.shorts);
         /* movies are only available for logged in users
         final int contentFilterMovies = addFilterItem(
                 new YoutubeContentFilterItem(MOVIES), TypeFilter.movie);
@@ -162,6 +165,7 @@ public final class YoutubeFilters extends SearchFiltersBase {
         addContentFilter(builder.createSortGroup(null, true, new FilterItem[]{
                 builder.getFilterForId(contentFilterAllId),
                 builder.getFilterForId(contentFilterVideos),
+                builder.getFilterForId(contentFilterShorts),
                 builder.getFilterForId(contentFilterChannels),
                 builder.getFilterForId(contentFilterPlaylists),
                 //builder.getFilterForId(contentFilterMovies)

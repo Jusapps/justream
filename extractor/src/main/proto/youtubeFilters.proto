@@ -50,5 +50,5 @@ message SearchRequest {
 
 enum SortOrder { relevance=0; rating=1; date=2; views=3; }
 enum DateFilter { hour=1; day=2; week=3; month=4; year=5; }
-enum TypeFilter { video=1; channel=2; playlist=3; movie=4; show=5; }
+enum TypeFilter { video=1; channel=2; playlist=3; movie=4; show=5; shorts=9; }
 enum LenFilter { duration_short=1; duration_long=2; }
