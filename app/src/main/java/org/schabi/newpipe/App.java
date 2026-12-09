@@ -154,6 +154,11 @@ public class App extends MultiDexApplication {
         // Initialize image loader
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         reconcileYoutubePlayerClient(this);
+        // Fetch the YouTube client version and visitor IDs now, off the main thread, so the
+        // first video opened does not wait for them.
+        io.reactivex.rxjava3.schedulers.Schedulers.io().scheduleDirect(
+                org.schabi.newpipe.extractor.services.youtube.extractors
+                        .YoutubeStreamExtractor::prewarm);
         PicassoHelper.init(this);
         // Lets the system reclaim DeArrow's decoded images under pressure; without it they are
         // process-lifetime and the only way to get the memory back is to kill the app.

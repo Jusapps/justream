@@ -195,7 +195,7 @@ public class MainActivity extends AppCompatActivity {
         long lastShowDonationTime = prefs.getLong("last_show_donation_time", 0);
         long currentTime = System.currentTimeMillis();
 
-        if (currentVersionCode > storedVersionCode + 90) {
+        if (PlaYtConfig.UPSTREAM_PROMPTS && currentVersionCode > storedVersionCode + 90) {
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle(R.string.fragment_feed_title);
             builder.setMessage(R.string.update_log);
@@ -229,7 +229,7 @@ public class MainActivity extends AppCompatActivity {
         }
         MissingPluginHelper.checkOnStart(this);
         String lastAnnouncementId = prefs.getString("last_announcement_id", null);
-        try {
+        if (PlaYtConfig.UPSTREAM_PROMPTS) try {
             NewPipe.getDownloader().getAsync("https://github.com/InfinityLoop1308/PipePipe/wiki/Announcement", resp -> {
                 AnnouncementParser.ParsedResult result = parseContentsBeforeId(resp.responseBody(), lastAnnouncementId);
                 if(result.latestId != null) {
@@ -259,7 +259,9 @@ public class MainActivity extends AppCompatActivity {
                 NewVersionWorker.enqueueNewVersionCheckingWork(app, true);
             });
             builder.setNegativeButton(R.string.no, (dialog, which) -> prefs.edit().putBoolean(app.getString(R.string.update_app_key), false).apply());
-            builder.show();
+            if (PlaYtConfig.UPSTREAM_PROMPTS) {
+                builder.show();
+            }
             prefs.edit().putInt("isFirstRun", 1).apply();
             PermissionChecker.checkNotificationPermission(this);
         }
