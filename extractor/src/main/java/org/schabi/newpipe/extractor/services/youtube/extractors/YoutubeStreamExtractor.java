@@ -85,7 +85,13 @@ public class YoutubeStreamExtractor extends StreamExtractor {
     private String playerResponseClientVersion;
     @Nullable
     private byte[] playerResponsePoToken;
-    private JsonObject nextResponse;
+    /** Set when the "next" request (related, likes, description...) has arrived. */
+    private volatile JsonObject nextResponse;
+    /** The pending "next" request: playback never waits for it, only getters needing it do. */
+    @Nullable
+    private volatile CancellableCall nextCall;
+    @Nullable
+    private volatile Throwable nextError;
 
     @Nullable
     private JsonObject mwebStreamingData;
@@ -122,6 +128,33 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         synchronized (errors) {
             errors.add(error);
         }
+    }
+
+    /**
+     * The "next" response, waiting for it if it is still loading. Returns an empty object if it
+     * failed or timed out, so the details that need it are simply missing.
+     */
+    @Nonnull
+    private JsonObject getNextResponse() {
+        final JsonObject response = nextResponse;
+        if (response != null) {
+            return response;
+        }
+        final CancellableCall call = nextCall;
+        if (call != null) {
+            final long startedAt = System.nanoTime();
+            try {
+                if (!call.await(ServiceList.YouTube.getLoadingTimeout(), TimeUnit.SECONDS)) {
+                    call.cancel();
+                    nextError = new ExtractionException("YouTube next request timed out");
+                }
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            logPerformance(getLinkHandler().getId(), "await.next", startedAt);
+        }
+        final JsonObject arrived = nextResponse;
+        return arrived != null ? arrived : new JsonObject();
     }
 
     /** Errors of requests that only add details (the WEB microformat): logged, never fatal. */
@@ -572,6 +605,12 @@ public class YoutubeStreamExtractor extends StreamExtractor {
     @Override
     public String getUploaderName() throws ParsingException {
         assertPageFetched();
+
+        // Fast path: the player response usually has it, so the "next" request is not awaited.
+        final String author = playerResponse.getObject("videoDetails").getString("author");
+        if (!isNullOrEmpty(author)) {
+            return author;
+        }
 
         final JsonObject videoOwnerRenderer = getVideoSecondaryInfoRenderer()
                 .getObject("owner")
@@ -2056,7 +2095,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         try {
             final MultiInfoItemsCollector collector = new MultiInfoItemsCollector(getServiceId());
 
-            final JsonArray results = nextResponse
+            final JsonArray results = getNextResponse()
                     .getObject("contents")
                     .getObject("twoColumnWatchNextResults")
                     .getObject("secondaryResults")
@@ -2247,17 +2286,20 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                             nextResponse = JsonUtils.toJsonObject(
                                     getValidJsonResponseBody(response));
                         } catch (final Exception e) {
-                            e.printStackTrace();
-                            addError(e);
+                            // Only details depend on it; playback must not fail because of it.
+                            nextError = e;
+                            addMetadataError(e);
                         }
                     }
 
                     @Override
                     public void onError(final Exception error) {
-                        addError(error);
+                        nextError = error;
+                        addMetadataError(error);
                     }
                 }
         );
+        nextCall = nextDataCall;
         logPerformance(videoId, "schedule.next", stageStartedAt);
 
         CancellableCall dislikeCall = null;
@@ -2355,9 +2397,9 @@ public class YoutubeStreamExtractor extends StreamExtractor {
             logFallback(videoId, client, failure);
         }
 
-        final CancellableCall[] requiredCalls = new CancellableCall[]{nextDataCall};
         stageStartedAt = System.nanoTime();
-        awaitRequiredCalls(requiredCalls, ServiceList.YouTube.getLoadingTimeout());
+        // The "next" request is not awaited here: getNextResponse() waits for it only when a
+        // detail that needs it is read, so streams are available as soon as the player is.
         // The WEB request only adds details; a slow or blocked one must not fail the video.
         if (!awaitCalls(new CancellableCall[]{webPageCall}, 2)) {
             addMetadataError(new ExtractionException("WEB player request timed out"));
@@ -2395,9 +2437,6 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 && mwebStreamingData == null
                 && primaryPlayerError == null) {
             throw new ExtractionException("YouTube streaming data is missing");
-        }
-        if (nextResponse == null) {
-            throw new ExtractionException("YouTube next response is missing");
         }
         logPerformance(videoId, "fetchPage.total", fetchStartedAt);
 
@@ -3082,7 +3121,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
 
     @Nonnull
     private JsonObject getVideoInfoRenderer(@Nonnull final String videoRendererName) {
-        return nextResponse.getObject("contents")
+        return getNextResponse().getObject("contents")
                 .getObject("twoColumnWatchNextResults")
                 .getObject("results")
                 .getObject("results")
@@ -3205,11 +3244,12 @@ public class YoutubeStreamExtractor extends StreamExtractor {
     @Override
     public List<StreamSegment> getStreamSegments() throws ParsingException {
 
-        if (!nextResponse.has("engagementPanels")) {
+        final JsonObject next = getNextResponse();
+        if (!next.has("engagementPanels")) {
             return Collections.emptyList();
         }
 
-        final JsonArray segmentsArray = nextResponse.getArray("engagementPanels")
+        final JsonArray segmentsArray = next.getArray("engagementPanels")
                 .stream()
                 // Check if object is a JsonObject
                 .filter(JsonObject.class::isInstance)
@@ -3278,7 +3318,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
     @Nonnull
     @Override
     public List<MetaInfo> getMetaInfo() throws ParsingException {
-        return YoutubeParsingHelper.getMetaInfo(nextResponse
+        return YoutubeParsingHelper.getMetaInfo(getNextResponse()
                 .getObject("contents")
                 .getObject("twoColumnWatchNextResults")
                 .getObject("results")

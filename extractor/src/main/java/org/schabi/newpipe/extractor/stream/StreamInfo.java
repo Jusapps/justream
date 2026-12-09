@@ -89,7 +89,32 @@ public class StreamInfo extends Info {
         return getInfo(service.getStreamExtractor(url));
     }
 
+    /**
+     * Receives a {@link StreamInfo} as soon as it can be played: streams, name, uploader,
+     * thumbnails, duration and subtitles are set, while details (description, likes, related
+     * items, SponsorBlock segments...) are still being filled into the same object.
+     * {@link StreamInfo#isComplete()} turns true once {@link #getInfo} has returned it.
+     * Called on the extracting thread: hand it off, do not block.
+     */
+    @FunctionalInterface
+    public interface PlayableListener {
+        void onPlayable(@Nonnull StreamInfo playableInfo);
+    }
+
+    public static StreamInfo getInfo(@Nonnull final StreamingService service,
+                                     final String url,
+                                     @Nullable final PlayableListener playableListener)
+            throws IOException, ExtractionException {
+        return getInfo(service.getStreamExtractor(url), playableListener);
+    }
+
     public static StreamInfo getInfo(@Nonnull final StreamExtractor extractor)
+            throws ExtractionException, IOException {
+        return getInfo(extractor, null);
+    }
+
+    public static StreamInfo getInfo(@Nonnull final StreamExtractor extractor,
+                                     @Nullable final PlayableListener playableListener)
             throws ExtractionException, IOException {
         final String performanceId = extractor.getLinkHandler().getId();
         final long totalStartedAt = System.nanoTime();
@@ -124,6 +149,12 @@ public class StreamInfo extends Info {
             stageStartedAt = System.nanoTime();
             extractStreams(streamInfo, extractor);
             logPerformance(performanceId, "streamInfo.streams", stageStartedAt);
+            if (playableListener != null) {
+                extractPlayerEssentials(streamInfo, extractor);
+                streamInfo.complete = false;
+                logPerformance(performanceId, "streamInfo.playable", totalStartedAt);
+                playableListener.onPlayable(streamInfo);
+            }
             stageStartedAt = System.nanoTime();
             extractOptionalData(streamInfo, extractor);
             logPerformance(performanceId, "streamInfo.optional", stageStartedAt);
@@ -140,6 +171,7 @@ public class StreamInfo extends Info {
                 }
                 logPerformance(performanceId, "sponsorBlock.wait", startTime);
             }
+            streamInfo.complete = true;
             logPerformance(performanceId, "streamInfo.total", totalStartedAt);
             return streamInfo;
 
@@ -190,6 +222,35 @@ public class StreamInfo extends Info {
                 streamType, id, name, ageLimit);
     }
 
+
+    /**
+     * What a player needs besides streams. Errors are ignored here: the same fields are
+     * extracted again, with errors recorded, by {@link #extractOptionalData}.
+     */
+    private static void extractPlayerEssentials(final StreamInfo streamInfo,
+                                                final StreamExtractor extractor) {
+        try {
+            streamInfo.setThumbnailUrl(extractor.getThumbnailUrl());
+        } catch (final Exception ignored) { }
+        try {
+            streamInfo.setThumbnails(extractor.getThumbnails());
+        } catch (final Exception ignored) { }
+        try {
+            streamInfo.setDuration(extractor.getLength());
+        } catch (final Exception ignored) { }
+        try {
+            streamInfo.setUploaderName(extractor.getUploaderName());
+        } catch (final Exception ignored) { }
+        try {
+            streamInfo.setUploaderUrl(extractor.getUploaderUrl());
+        } catch (final Exception ignored) { }
+        try {
+            streamInfo.setSubtitles(extractor.getSubtitlesDefault());
+        } catch (final Exception ignored) { }
+        try {
+            streamInfo.setStartPosition(extractor.getTimeStamp());
+        } catch (final Exception ignored) { }
+    }
 
     private static void extractStreams(final StreamInfo streamInfo,
                                        final StreamExtractor extractor)
@@ -535,6 +596,15 @@ public class StreamInfo extends Info {
     private DateWrapper uploadDate;
     private long duration = -1;
     private int ageLimit;
+    /**
+     * False while {@link #getInfo(StreamExtractor, PlayableListener)} is still filling in details
+     * after handing this object to the listener; true otherwise.
+     */
+    private volatile boolean complete = true;
+
+    public boolean isComplete() {
+        return complete;
+    }
     private Description description;
 
     private long viewCount = -1;
