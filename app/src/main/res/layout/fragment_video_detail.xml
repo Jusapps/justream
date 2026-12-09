@@ -161,6 +161,11 @@
                 app:layout_scrollFlags="scroll">
 
                 <!-- TITLE -->
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/detail_info_compose"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
                 <FrameLayout
                     android:id="@+id/detail_title_root_layout"
                     android:layout_width="match_parent"
@@ -170,7 +175,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:paddingStart="12dp"
-                    tools:ignore="RtlSymmetry">
+                    tools:ignore="RtlSymmetry"
+                    android:visibility="gone">
 
                     <org.schabi.newpipe.views.NewPipeTextView
                         android:id="@+id/detail_video_title_view"
@@ -208,7 +214,7 @@
                     style="@style/Widget.AppCompat.ProgressBar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_below="@id/detail_title_root_layout"
+                    android:layout_below="@id/detail_info_compose"
                     android:layout_marginTop="@dimen/video_item_detail_error_panel_margin"
                     android:indeterminate="true"
                     android:visibility="gone"
@@ -220,7 +226,7 @@
                     layout="@layout/error_panel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_below="@id/detail_title_root_layout"
+                    android:layout_below="@id/detail_info_compose"
                     android:layout_marginTop="@dimen/video_item_detail_error_panel_margin"
                     android:visibility="gone"
                     tools:visibility="gone" />
@@ -230,7 +236,7 @@
                     android:id="@+id/detail_content_root_hiding"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_below="@+id/detail_title_root_layout"
+                    android:layout_below="@id/detail_info_compose"
                     android:orientation="vertical"
                     android:paddingBottom="10dp"
                     android:visibility="gone"
@@ -246,7 +252,8 @@
                         android:layout_marginTop="6dp"
                         android:layout_marginRight="12dp"
                         android:baselineAligned="false"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                    android:visibility="gone">
 
                         <!--UPLOADER-->
                         <LinearLayout
@@ -435,7 +442,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:padding="@dimen/detail_control_padding">
+                        android:padding="@dimen/detail_control_padding"
+                    android:visibility="gone">
 
                         <org.schabi.newpipe.views.NewPipeTextView
                             android:id="@+id/detail_controls_playlist_append"
@@ -647,7 +655,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
-            android:paddingBottom="48dp"/>
+            android:clipToPadding="false"
+            android:paddingBottom="76dp"/>
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
@@ -657,7 +666,8 @@
             app:tabIndicatorGravity="top"
             app:tabIconTint="@color/playt_tab_icon_tint"
             app:tabIndicatorColor="?attr/colorPrimary"
-            app:tabBackground="?attr/windowBackground"
+            app:tabBackground="@android:color/transparent"
+                android:background="?attr/colorSurface"
             app:tabGravity="fill"
             app:elevation="16dp"/>
 
@@ -672,9 +682,14 @@
     <RelativeLayout
         android:id="@+id/overlay_layout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="0.9"
-        android:background="?attr/windowBackground">
+        android:layout_height="@dimen/mini_player_card_height"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="8dp"
+        android:elevation="6dp"
+        android:alpha="1"
+        android:background="@drawable/playt_mini_player_card"
+        android:clipToOutline="true">
 
         <ImageButton
             android:id="@+id/overlay_thumbnail"

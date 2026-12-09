@@ -192,6 +192,7 @@
         <item name="android:textColorSecondary">@color/playt_light_on_surface_variant</item>
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
+        <item name="android:windowBackground">@drawable/playt_dialog_bg</item>
     </style>
 
     <style name="DarkDialogTheme" parent="Theme.Material3.Dark.Dialog">
@@ -216,6 +217,7 @@
         <item name="android:textColorSecondary">@color/playt_dark_on_surface_variant</item>
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
+        <item name="android:windowBackground">@drawable/playt_dialog_bg</item>
     </style>
 
     <style name="LightDialogMinWidthTheme" parent="Theme.Material3.Light.Dialog.MinWidth">
@@ -240,6 +242,7 @@
         <item name="android:textColorSecondary">@color/playt_light_on_surface_variant</item>
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
+        <item name="android:windowBackground">@drawable/playt_dialog_bg</item>
     </style>
 
     <style name="DarkDialogMinWidthTheme" parent="Theme.Material3.Dark.Dialog.MinWidth">
@@ -264,6 +267,7 @@
         <item name="android:textColorSecondary">@color/playt_dark_on_surface_variant</item>
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
+        <item name="android:windowBackground">@drawable/playt_dialog_bg</item>
     </style>
 
     <!-- Settings -->

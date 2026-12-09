@@ -137,7 +137,7 @@ public final class VideoDetailFragment
     public static final String KEY_SWITCHING_PLAYERS = "switching_players";
     public static final String KEY_FORCE_PLAY_FULLSCREEN = "force_play_fullscreen";
 
-    private static final float MAX_OVERLAY_ALPHA = 0.9f;
+    private static final float MAX_OVERLAY_ALPHA = 1f;
     private static final float MAX_PLAYER_HEIGHT = 0.7f;
 
     public static final String ACTION_SHOW_MAIN_PLAYER =
@@ -247,6 +247,9 @@ public final class VideoDetailFragment
     //////////////////////////////////////////////////////////////////////////*/
 
     private FragmentVideoDetailBinding binding;
+    /** Compose header (title, channel, actions) shown in place of the old views. */
+    @Nullable
+    private VideoInfoHeaderController infoHeader;
 
     private TabAdapter pageAdapter;
 
@@ -479,6 +482,7 @@ public final class VideoDetailFragment
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+        infoHeader = null;
     }
 
     @Override
@@ -734,9 +738,25 @@ public final class VideoDetailFragment
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
 
+        infoHeader = new VideoInfoHeaderController(binding.detailInfoCompose, binding);
+
         pageAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(pageAdapter);
         binding.tabLayout.setupWithViewPager(binding.viewPager);
+        if (binding.tabLayout.getLayoutParams()
+                instanceof androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) {
+            // phone layout: the tab bar floats over the pages as a pill
+            final float density = getResources().getDisplayMetrics().density;
+            final int barHeight = Math.round(56 * density);
+            final androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams tabParams =
+                    (androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
+                            binding.tabLayout.getLayoutParams();
+            tabParams.height = barHeight;
+            tabParams.setMargins(Math.round(16 * density), 0, Math.round(16 * density),
+                    Math.round(10 * density));
+            binding.tabLayout.setLayoutParams(tabParams);
+            org.schabi.newpipe.util.FloatingBar.stylePill(binding.tabLayout, barHeight);
+        }
         binding.viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
             public void onPageSelected(final int position) {
@@ -1410,9 +1430,9 @@ public final class VideoDetailFragment
                             WindowManager.class)).getDefaultDisplay().getSize(displaySize);
 
                     final int viewPagerVisibleHeight = displaySize.y - pagerHitRect.top;
-                    // see TabLayout.DEFAULT_HEIGHT, which is equal to 48dp
+                    // the floating bar is 56dp tall plus a 10dp gap below it
                     final float tabLayoutHeight = TypedValue.applyDimension(
-                            TypedValue.COMPLEX_UNIT_DIP, 48, getResources().getDisplayMetrics());
+                            TypedValue.COMPLEX_UNIT_DIP, 66, getResources().getDisplayMetrics());
 
                     if (viewPagerVisibleHeight > tabLayoutHeight * 2) {
                         // no translation at all when viewPagerVisibleHeight > tabLayout.height * 3
@@ -2025,6 +2045,9 @@ public final class VideoDetailFragment
         binding.detailVideoTitleView.setText(title);
         binding.detailVideoTitleView.setMaxLines(shouldEllipsize? 1: 10);
         animate(binding.detailVideoTitleView, true, 0);
+        if (infoHeader != null) {
+            infoHeader.showLoading();
+        }
 
         binding.detailToggleSecondaryControlsView.setVisibility(View.GONE);
         binding.detailTitleRootLayout.setClickable(false);
@@ -2186,6 +2209,9 @@ public final class VideoDetailFragment
         binding.detailControlsPopup.setVisibility(noVideoStreams ? View.GONE : View.VISIBLE);
         binding.detailThumbnailPlayButton.setImageResource(
                 noVideoStreams ? R.drawable.ic_headset_shadow : R.drawable.ic_play_arrow_shadow);
+        if (infoHeader != null) {
+            infoHeader.bind(info);
+        }
     }
 
     private void displayUploaderAsSubChannel(final StreamInfo info, final Context context) {
@@ -2936,6 +2962,15 @@ public final class VideoDetailFragment
             binding.overlayLayout.setVisibility(View.VISIBLE);
         }
         binding.overlayLayout.setAlpha(Math.min(MAX_OVERLAY_ALPHA, 1 - slideOffset));
+        // Floating mini player: as the sheet collapses, the page and its background fade away
+        // so only the rounded card is left, floating above the app.
+        final float pageAlpha = Math.max(0f, Math.min(1f, slideOffset * 1.6f));
+        binding.detailMainContent.setAlpha(pageAlpha);
+        final android.graphics.drawable.Drawable rootBackground =
+                binding.getRoot().getBackground();
+        if (rootBackground != null) {
+            rootBackground.mutate().setAlpha(Math.round(pageAlpha * 255));
+        }
         // These numbers are not special. They just do a cool transition
         behavior.setTopAndBottomOffset(
                 (int) (-binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3));

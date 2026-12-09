@@ -20,11 +20,8 @@ import android.view.Gravity;
 import android.widget.RelativeLayout;
 
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.behavior.HideBottomViewOnScrollBehavior;
-import com.google.android.material.shape.MaterialShapeDrawable;
-import com.google.android.material.shape.ShapeAppearanceModel;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -261,23 +258,10 @@ public class MainFragment extends BaseFragment
             lp.setBehavior(new HideBottomViewOnScrollBehavior<ScrollableTabLayout>());
             binding.mainRoot.addView(tabLayout, lp);
 
-            final MaterialShapeDrawable pill = new MaterialShapeDrawable(
-                    ShapeAppearanceModel.builder().setAllCornerSizes(barHeight / 2f).build());
-            pill.setFillColor(ColorStateList.valueOf(ThemeHelper.resolveColorFromAttr(ctx,
-                    com.google.android.material.R.attr.colorSurfaceContainerHigh)));
-            pill.initializeElevationOverlay(ctx);
-            tabLayout.setBackground(pill);
-            tabLayout.setElevation(6 * density);
-            tabLayout.setClipToOutline(true);
-            tabLayout.setPadding(Math.round(6 * density), 0, Math.round(6 * density), 0);
-
-            tabLayout.setSelectedTabIndicator(R.drawable.playt_nav_pill_indicator);
-            tabLayout.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH);
-            tabLayout.setTabIndicatorFullWidth(false);
-            tabLayout.setSelectedTabIndicatorColor(ColorUtils.setAlphaComponent(selectedColor, 0x33));
-            tabLayout.setTabRippleColor(null);
+            org.schabi.newpipe.util.FloatingBar.stylePill(tabLayout, barHeight);
         } else {
             // Classic strip under the toolbar
+            org.schabi.newpipe.util.FloatingBar.removeSpring(tabLayout);
             final RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.addRule(ALIGN_PARENT_TOP);

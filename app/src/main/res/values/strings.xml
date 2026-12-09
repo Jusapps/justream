@@ -1344,5 +1344,8 @@ Only add repositories you trust.</string>
     <string name="a11y_icon">Icon</string>
     <string name="a11y_unskip">Go back before the skipped segment</string>
     <string name="a11y_more_details">Show more details</string>
+    <string name="a11y_likes_count">%1$s likes</string>
+    <string name="a11y_expanded">Expanded</string>
+    <string name="a11y_collapsed">Collapsed</string>
     <string name="a11y_skip">Skip segment</string>
 </resources>
