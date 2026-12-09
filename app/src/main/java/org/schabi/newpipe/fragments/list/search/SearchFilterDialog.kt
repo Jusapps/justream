@@ -13,6 +13,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -249,7 +261,7 @@ private fun resetSortSelection(sortGroups: List<FilterGroup>): Set<Int> {
     return reset
 }
 
-@OptIn(ExperimentalAnimationApi::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FilterCard(
     serviceIds: List<Int>,
@@ -271,101 +283,101 @@ private fun FilterCard(
         )
     }
 
-    androidx.compose.ui.window.Dialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    // Slide the sheet away first, then act, so closing is animated like opening.
+    val closeThen: (() -> Unit) -> Unit = { action ->
+        scope.launch { sheetState.hide() }.invokeOnCompletion { action() }
+    }
+
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true
-        )
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.8f)
-                .padding(horizontal = 16.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+        Column(modifier = Modifier.fillMaxWidth()) {
+            IntegratedServiceHeader(
+                serviceIds = serviceIds,
+                selectedServiceId = state.serviceId,
+                onServiceChange = { serviceId ->
+                    val persistedSelection = getPersistedFilterSelection(context, serviceId)
+                    state = createState(
+                        serviceId,
+                        persistedSelection.contentFilterId,
+                        persistedSelection.sortFilterIds
+                    )
+                }
             )
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                IntegratedServiceHeader(
-                    serviceIds = serviceIds,
-                    selectedServiceId = state.serviceId,
-                    onServiceChange = { serviceId ->
-                        val persistedSelection = getPersistedFilterSelection(context, serviceId)
-                        state = createState(
-                            serviceId,
-                            persistedSelection.contentFilterId,
-                            persistedSelection.sortFilterIds
+
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 8.dp)
+            ) {
+                FilterContent(
+                    state = state,
+                    context = context,
+                    onContentFilterChange = { filterId ->
+                        state = createState(state.serviceId, filterId, emptySet())
+                    },
+                    onSortFilterToggle = { filterGroup, filterItem ->
+                        val selected = state.selectedSortFilterIds.toMutableSet()
+                        if (filterGroup.onlyOneCheckable) {
+                            filterGroup.filterItems.forEach { selected.remove(it.identifier) }
+                            selected.add(filterItem.identifier)
+                        } else if (selected.contains(filterItem.identifier)) {
+                            selected.remove(filterItem.identifier)
+                        } else {
+                            selected.add(filterItem.identifier)
+                        }
+                        state = state.copy(
+                            selectedSortFilterIds = normalizeSortSelection(
+                                state.sortGroups,
+                                selected
+                            )
                         )
                     }
                 )
+            }
 
-                androidx.compose.material3.Divider()
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp)
-                ) {
-                    FilterContent(
-                        state = state,
-                        context = context,
-                        onContentFilterChange = { filterId ->
-                            state = createState(state.serviceId, filterId, emptySet())
-                        },
-                        onSortFilterToggle = { filterGroup, filterItem ->
-                            val selected = state.selectedSortFilterIds.toMutableSet()
-                            if (filterGroup.onlyOneCheckable) {
-                                filterGroup.filterItems.forEach { selected.remove(it.identifier) }
-                                selected.add(filterItem.identifier)
-                            } else if (selected.contains(filterItem.identifier)) {
-                                selected.remove(filterItem.identifier)
-                            } else {
-                                selected.add(filterItem.identifier)
-                            }
-                            state = state.copy(
-                                selectedSortFilterIds = normalizeSortSelection(
-                                    state.sortGroups,
-                                    selected
-                                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = {
+                    state = state.copy(
+                        selectedSortFilterIds = resetSortSelection(state.sortGroups)
+                    )
+                }) {
+                    Text(stringResource(R.string.playback_reset))
+                }
+                Button(
+                    onClick = {
+                        closeThen {
+                            onApply(
+                                state.serviceId,
+                                state.selectedContentFilterId,
+                                state.selectedSortFilterIds
                             )
                         }
-                    )
-                }
-
-                androidx.compose.material3.Divider()
-
-                Row(
+                    },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)
+                        .weight(1f)
+                        .height(52.dp)
                 ) {
-                    OutlinedButton(onClick = {
-                        state = state.copy(
-                            selectedSortFilterIds = resetSortSelection(state.sortGroups)
-                        )
-                    }) {
-                        Text(stringResource(R.string.playback_reset))
-                    }
-                    FilledTonalButton(onClick = {
-                        onApply(
-                            state.serviceId,
-                            state.selectedContentFilterId,
-                            state.selectedSortFilterIds
-                        )
-                    }) {
-                        Text(
-                            stringResource(
-                                if (searchQuery.isEmpty()) R.string.done else R.string.perform_search
-                            )
-                        )
-                    }
+                    Text(
+                        stringResource(
+                            if (searchQuery.isEmpty()) R.string.done else R.string.perform_search
+                        ),
+                        style = MaterialTheme.typography.titleSmall
+                    )
                 }
             }
         }
@@ -397,7 +409,7 @@ private fun IntegratedServiceHeader(
                     .fillMaxWidth()
                     .onGloballyPositioned { headerWidthPx = it.size.width }
                     .clickable { expanded = !expanded },
-                color = MaterialTheme.colorScheme.surface
+                color = Color.Transparent
             ) {
                 Box(
                     modifier = Modifier
@@ -478,7 +490,7 @@ private fun isYouTubeMusicFilter(filterItem: FilterItem): Boolean {
     return filterItem.name.startsWith("music_")
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilterContent(
     state: FilterUiState,
@@ -486,136 +498,76 @@ private fun FilterContent(
     onContentFilterChange: (Int) -> Unit,
     onSortFilterToggle: (FilterGroup, FilterItem) -> Unit
 ) {
-    val initialExpandedGroups = remember(state.selectedSortFilterIds, state.sortGroups) {
-        state.sortGroups.filter { group ->
-            group.filterItems.any { filterItem ->
-                state.selectedSortFilterIds.contains(filterItem.identifier)
-                        && (!group.onlyOneCheckable
-                        || filterItem.identifier != group.filterItems.firstOrNull()?.identifier)
-            }
-        }.mapNotNull { it.groupName }.toSet()
-    }
-    var expandedGroups by remember(state.serviceId, state.selectedContentFilterId) {
-        mutableStateOf(initialExpandedGroups)
-    }
-
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.search_type),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-
-        state.contentFilters.forEach { contentFilter ->
-            val isSelected = state.selectedContentFilterId == contentFilter.identifier
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onContentFilterChange(contentFilter.identifier) },
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surface
-                }
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = isSelected,
-                        onClick = { onContentFilterChange(contentFilter.identifier) }
-                    )
-                    Text(
-                        text = ServiceHelper.getTranslatedFilterString(contentFilter.name, context),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
+        FilterSectionTitle(stringResource(R.string.search_type))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            state.contentFilters.forEach { contentFilter ->
+                PlaytChip(
+                    label = ServiceHelper.getTranslatedFilterString(contentFilter.name, context),
+                    selected = state.selectedContentFilterId == contentFilter.identifier,
+                    onClick = { onContentFilterChange(contentFilter.identifier) }
+                )
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         state.sortGroups.forEach { filterGroup ->
             val groupName = filterGroup.groupName ?: return@forEach
-            val isExpanded = expandedGroups.contains(groupName)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    expandedGroups = if (isExpanded) {
-                        expandedGroups - groupName
-                    } else {
-                        expandedGroups + groupName
-                    }
-                }
+            Spacer(modifier = Modifier.height(20.dp))
+            FilterSectionTitle(ServiceHelper.getTranslatedFilterString(groupName, context))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = ServiceHelper.getTranslatedFilterString(groupName, context),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Icon(
-                        imageVector = Icons.Default.ArrowDropDown,
-                        contentDescription = stringResource(
-                            if (isExpanded) R.string.collapse else R.string.expand
-                        ),
-                        modifier = Modifier.rotate(if (isExpanded) 180f else 0f),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                filterGroup.filterItems.forEach { filterItem ->
+                    PlaytChip(
+                        label = ServiceHelper.getTranslatedFilterString(filterItem.name, context),
+                        selected = state.selectedSortFilterIds.contains(filterItem.identifier),
+                        onClick = { onSortFilterToggle(filterGroup, filterItem) }
                     )
                 }
             }
-
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    filterGroup.filterItems.toList().chunked(2).forEach { rowItems ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            rowItems.forEach { filterItem ->
-                                FilterChip(
-                                    selected = state.selectedSortFilterIds.contains(filterItem.identifier),
-                                    onClick = { onSortFilterToggle(filterGroup, filterItem) },
-                                    label = {
-                                        Text(
-                                            text = ServiceHelper.getTranslatedFilterString(
-                                                filterItem.name,
-                                                context
-                                            ),
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            repeat(2 - rowItems.size) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
         }
+        Spacer(modifier = Modifier.height(8.dp))
     }
+}
+
+@Composable
+private fun FilterSectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 10.dp, start = 2.dp)
+    )
+}
+
+/** Rounded-square chip; selected ones fill with the accent and show a check. */
+@Composable
+private fun PlaytChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text = label, style = MaterialTheme.typography.bodyMedium) },
+        leadingIcon = if (selected) {
+            {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize)
+                )
+            }
+        } else {
+            null
+        },
+        shape = RoundedCornerShape(12.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ),
+        modifier = Modifier.height(40.dp)
+    )
 }

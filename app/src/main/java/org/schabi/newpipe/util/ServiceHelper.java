@@ -179,6 +179,15 @@ public final class ServiceHelper {
                 return c.getString(R.string.yes);
             case "no":
                 return c.getString(R.string.no);
+            // YouTube's feature filters are named in shorthand
+            case "Ccommons":
+                return "Creative Commons";
+            case "3d":
+                return "3D";
+            case "4k":
+                return "4K";
+            case "Hdr":
+                return "HDR";
             default:
                 return filter;
         }
