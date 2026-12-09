@@ -59,8 +59,13 @@ import org.schabi.newpipe.util.external_communication.TextLinkifier;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.reactivex.rxjava3.core.Maybe;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+import io.reactivex.rxjava3.subjects.ReplaySubject;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
@@ -123,9 +128,65 @@ public final class ExtractorHelper {
 
     public static Single<StreamInfo> getStreamInfo(final int serviceId, final String url,
                                                    final boolean forceLoad) {
+        // The same object is emitted when playable and when complete; a late subscriber may
+        // see it already complete on its first emission.
+        return getStreamInfoProgressive(serviceId, url, forceLoad)
+                .filter(StreamInfo::isComplete)
+                .firstOrError();
+    }
+
+    /**
+     * The {@link StreamInfo} as soon as it can be played (streams, title, uploader, thumbnail,
+     * duration, subtitles), while description, likes, related items and SponsorBlock segments
+     * may still be loading into the same object. For players.
+     */
+    public static Single<StreamInfo> getPlayableStreamInfo(final int serviceId, final String url) {
+        return getStreamInfoProgressive(serviceId, url, false).firstOrError();
+    }
+
+    /** Loads in progress, so that callers asking for the same stream share one extraction. */
+    private static final Map<String, ReplaySubject<StreamInfo>> STREAM_LOADS =
+            new ConcurrentHashMap<>();
+
+    /**
+     * Emits the {@link StreamInfo} once it is playable and then the same object again once it is
+     * complete ({@link StreamInfo#isComplete()}), or a single complete object from the cache.
+     * Concurrent callers share one extraction; its result is cached when complete.
+     */
+    public static Observable<StreamInfo> getStreamInfoProgressive(final int serviceId,
+                                                                  final String url,
+                                                                  final boolean forceLoad) {
         checkServiceId(serviceId);
-        return checkCache(forceLoad, serviceId, url, InfoItem.InfoType.STREAM,
-                Single.fromCallable(() -> getNewStreamInfo(serviceId, url)));
+        final String key = serviceId + ":" + url;
+        if (forceLoad) {
+            CACHE.removeInfo(serviceId, url, InfoItem.InfoType.STREAM);
+        } else {
+            final Info cached = CACHE.getFromKey(serviceId, url, InfoItem.InfoType.STREAM);
+            if (cached instanceof StreamInfo) {
+                return Observable.just((StreamInfo) cached);
+            }
+            final ReplaySubject<StreamInfo> running = STREAM_LOADS.get(key);
+            if (running != null) {
+                return running;
+            }
+        }
+
+        final ReplaySubject<StreamInfo> load = ReplaySubject.createWithSize(2);
+        STREAM_LOADS.put(key, load);
+        Schedulers.io().scheduleDirect(() -> {
+            try {
+                final StreamInfo info = StreamInfo.getInfo(NewPipe.getService(serviceId), url,
+                        load::onNext);
+                cacheInfo(serviceId, url, info, InfoItem.InfoType.STREAM);
+                load.onNext(info);
+                load.onComplete();
+            } catch (final Throwable e) {
+                load.onError(e);
+            } finally {
+                STREAM_LOADS.remove(key, load);
+            }
+        });
+        return load;
     }
 
     public static StreamInfo getNewStreamInfo(final int serviceId, final String url) throws ExtractionException, IOException {

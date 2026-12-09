@@ -737,7 +737,8 @@ public class RouterActivity extends AppCompatActivity {
 
             switch (choice.linkType) {
                 case STREAM:
-                    single = ExtractorHelper.getStreamInfo(choice.serviceId, choice.url, false);
+                    // Players only need the playable part; the rest keeps loading.
+                    single = ExtractorHelper.getPlayableStreamInfo(choice.serviceId, choice.url);
                     userAction = UserAction.REQUESTED_STREAM;
                     break;
                 case CHANNEL:

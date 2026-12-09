@@ -1068,14 +1068,37 @@ public final class VideoDetailFragment
 
     private void runWorker(final boolean forceLoad, final boolean addToBackStack) {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
-        currentWorker = ExtractorHelper.getStreamInfo(serviceId, url, forceLoad
+        // The info arrives twice (same object): once playable, to start the player without
+        // waiting for details such as related items and comments, and once complete.
+        final boolean[] playerStartedEarly = {false};
+        final boolean[] completeHandled = {false};
+        currentWorker = ExtractorHelper.getStreamInfoProgressive(serviceId, url, forceLoad
                         || url.contains("live.bilibili.com"))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(result -> {
+                    if (completeHandled[0]) {
+                        return;
+                    }
+                    if (!result.isComplete()) {
+                        if (!playerStartedEarly[0] && isAutoplayEnabled()) {
+                            playerStartedEarly[0] = true;
+                            hideMainPlayerOnLoadingNewStream();
+                            currentInfo = result;
+                            openVideoPlayerAutoFullscreen();
+                        }
+                        return;
+                    }
+                    completeHandled[0] = true;
                     isLoading.set(false);
-                    hideMainPlayerOnLoadingNewStream();
+                    if (!playerStartedEarly[0]) {
+                        hideMainPlayerOnLoadingNewStream();
+                    }
                     handleResult(result);
+                    if (playerStartedEarly[0] && isPlayerAvailable()) {
+                        // SponsorBlock segments arrive with the complete info.
+                        player.onMarkSeekbarRequested(result);
+                    }
                     showContent();
                     if (addToBackStack) {
                         if (playQueue == null) {
@@ -1086,7 +1109,7 @@ public final class VideoDetailFragment
                         }
                     }
 
-                    if (isAutoplayEnabled()) {
+                    if (!playerStartedEarly[0] && isAutoplayEnabled()) {
                         openVideoPlayerAutoFullscreen();
                     }
                 }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,

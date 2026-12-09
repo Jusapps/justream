@@ -22,7 +22,8 @@ fun interface StreamInfoResolver {
  */
 object ExtractorStreamInfoResolver : StreamInfoResolver {
     override fun streamOf(item: PlayerMediaItem): Single<StreamInfo> =
-        ExtractorHelper.getStreamInfo(item.serviceId, item.url, false)
+        // Start as soon as the streams are known; details keep loading into the same object.
+        ExtractorHelper.getPlayableStreamInfo(item.serviceId, item.url)
             .subscribeOn(Schedulers.io())
             .doOnSubscribe {
                 PlaybackStartupTrace.markForUrl(item.url, "stream_info_requested")
