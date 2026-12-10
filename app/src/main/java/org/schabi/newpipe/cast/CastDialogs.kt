@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -73,12 +74,93 @@ object CastDialogs {
 
     /** Lets the user pick a receiver, then plays [url] on it and opens the remote panel. */
     fun showPicker(activity: AppCompatActivity, serviceId: Int, url: String, posMs: Long) {
-        CastController.init(activity)
         val host = Host(activity)
+        // first: a TV (Google Cast) or another device running PlaYt
+        host.show(TargetScreen(host, serviceId, url, posMs))
+    }
+
+    /** The PlaYt-to-PlaYt flow: pick (or resume) a receiver and play [url] on it. */
+    private fun showPlaytPicker(host: Host, serviceId: Int, url: String, posMs: Long) {
+        CastController.init(host.activity)
         val play = CastController.playMessage(serviceId, url, posMs)
         val paired = CastController.connectedDevice ?: CastController.lastDevice()
         // A receiver is already paired: let the user choose between controlling it and casting anew.
         host.show(if (paired != null) ChoiceScreen(host, paired, play) else PickerScreen(host, play))
+    }
+
+    private class TargetScreen(
+        private val host: Host,
+        private val serviceId: Int,
+        private val url: String,
+        private val posMs: Long
+    ) : Screen() {
+        @Composable
+        override fun Content() {
+            val activity = host.activity
+            val tv = remember { Chromecast.connectedDeviceName(activity) }
+            Card(
+                title = stringResource(R.string.playt_cast_to),
+                buttons = { TextButton({ host.dismiss() }) { Text(stringResource(android.R.string.cancel)) } }
+            ) {
+                Column {
+                    TargetRow(
+                        androidx.compose.ui.res.painterResource(R.drawable.ic_cast),
+                        stringResource(R.string.playt_cast_tv),
+                        tv?.let { stringResource(R.string.playt_casting_to, it) }
+                            ?: stringResource(R.string.playt_cast_tv_hint)
+                    ) {
+                        host.dismiss()
+                        Chromecast.pickAndCast(activity, serviceId, url, posMs)
+                    }
+                    TargetRow(
+                        androidx.compose.ui.res.painterResource(R.drawable.ic_smartphone),
+                        stringResource(R.string.playt_cast_phone),
+                        null
+                    ) { showPlaytPicker(host, serviceId, url, posMs) }
+                    if (tv != null) {
+                        TargetRow(
+                            androidx.compose.ui.res.painterResource(R.drawable.playt_np_close),
+                            stringResource(R.string.playt_cast_stop, tv),
+                            null
+                        ) {
+                            host.dismiss()
+                            Chromecast.stop(activity)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun TargetRow(
+        icon: androidx.compose.ui.graphics.painter.Painter,
+        title: String,
+        hint: String?,
+        onClick: () -> Unit
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Icon(
+                icon, null, tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
+            androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
+            Column {
+                Text(title, style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface)
+                if (hint != null) {
+                    Text(hint, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     }
 
     /**

@@ -230,6 +230,9 @@ dependencies {
     implementation "androidx.work:work-runtime-ktx:${androidxWorkVersion}"
     implementation "androidx.work:work-rxjava3:${androidxWorkVersion}"
     implementation "androidx.car.app:app:1.7.0"
+    // Google Cast: play on a TV or Chromecast
+    implementation "com.google.android.gms:play-services-cast-framework:23.0.0"
+    implementation "androidx.mediarouter:mediarouter:1.9.0"
 
 /** Third-party libraries **/
     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
