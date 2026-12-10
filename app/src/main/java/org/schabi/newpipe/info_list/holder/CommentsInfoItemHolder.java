@@ -4,17 +4,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.schabi.newpipe.R;
-import org.schabi.newpipe.extractor.Image;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.comments.CommentsInfoItem;
 import org.schabi.newpipe.info_list.InfoItemBuilder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
-import org.schabi.newpipe.util.ImageViewerActivity;
-
-import java.util.Collection;
 
 /*
  * Created by Christian Schabesberger on 12.02.17.
@@ -41,6 +38,7 @@ public class CommentsInfoItemHolder extends CommentsMiniInfoItemHolder {
     private final ImageView itemHeartView;
     private final ImageView itemPinnedView;
     private final Button itemViewImageView;
+    private final LinearLayout itemPicturesView;
 
     public CommentsInfoItemHolder(final InfoItemBuilder infoItemBuilder, final ViewGroup parent) {
         super(infoItemBuilder, R.layout.list_comments_item, parent);
@@ -49,6 +47,7 @@ public class CommentsInfoItemHolder extends CommentsMiniInfoItemHolder {
         itemHeartView = itemView.findViewById(R.id.detail_heart_image_view);
         itemPinnedView = itemView.findViewById(R.id.detail_pinned_view);
         itemViewImageView = itemView.findViewById(R.id.itemContentPictureButton);
+        itemPicturesView = itemView.findViewById(R.id.itemCommentPictures);
     }
 
     @Override
@@ -67,17 +66,8 @@ public class CommentsInfoItemHolder extends CommentsMiniInfoItemHolder {
 
         itemPinnedView.setVisibility(item.isPinned() ? View.VISIBLE : View.GONE);
 
-        Collection<Image> pictures = item.getPictures();
-        if (!pictures.isEmpty()) {
-            itemViewImageView.setVisibility(View.VISIBLE);
-            itemViewImageView.setText(
-                    itemViewImageView.getContext().getString(R.string.button_view_pictures, pictures.size())
-            );
-            itemViewImageView.setOnClickListener(v -> {
-                v.getContext().startActivity(ImageViewerActivity.intent(v.getContext(), pictures));
-            });
-        } else {
-            itemViewImageView.setVisibility(View.GONE);
-        }
+        // pictures show inside the comment; the old "View N pictures" button is not used
+        itemViewImageView.setVisibility(View.GONE);
+        CommentPictures.bind(itemPicturesView, item.getPictures());
     }
 }

@@ -4,6 +4,8 @@ import static org.schabi.newpipe.extractor.utils.Utils.isBlank;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+
+import androidx.annotation.Nullable;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 
@@ -142,6 +144,12 @@ public final class PicassoHelper {
             return chain.proceed(builder.build());
         }
         return chain.proceed(request);
+    }
+
+    /** The image client: disk cache plus the headers each service needs for its images. */
+    @Nullable
+    public static OkHttpClient getImageClient() {
+        return picassoDownloaderClient;
     }
 
     public static void terminate() {
