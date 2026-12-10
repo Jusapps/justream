@@ -262,6 +262,8 @@ public final class VideoDetailFragment
     /** Phone layout: the compact floating bar shown in place of the (hidden) tab layout. */
     @Nullable
     private CompactNavBar navBar;
+    @Nullable
+    private org.schabi.newpipe.ui.theme.GlassHalo miniHalo;
 
     private ContentObserver settingsContentObserver;
     @Nullable
@@ -495,6 +497,7 @@ public final class VideoDetailFragment
             navBar.unbind();
             navBar = null;
         }
+        removeMiniPlayerHalo();
         binding = null;
         infoHeader = null;
     }
@@ -767,6 +770,7 @@ public final class VideoDetailFragment
                         new android.graphics.RectF(), Surfaces.radius(ctx, R.dimen.radius_s));
         card.setShadow(12 * d, 3 * d, Surfaces.cardShadow(ctx));
         binding.overlayLayout.setBackground(card);
+        addMiniPlayerHalo();
         miniTile = new MiniPlayerTile(PreferenceManager.getDefaultSharedPreferences(
                 requireContext()), binding.overlayLayout, binding.overlayThumbnail,
                 binding.overlayMetadataLayout, binding.overlayButtonsLayout,
@@ -783,6 +787,7 @@ public final class VideoDetailFragment
                     binding.tabLayout, true);
             navBar.setVisibility(View.GONE);
             CompactNavBar.makeRoomInPages(binding.viewPager);
+            navBar.addHalo(binding.viewPager);
         }
         binding.viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
@@ -1476,6 +1481,27 @@ public final class VideoDetailFragment
                 }
             });
         }
+    }
+
+    /** Frosted depth band around the collapsed (mini) player, over the page behind it. */
+    private void addMiniPlayerHalo() {
+        final View sheet = requireActivity().findViewById(R.id.fragment_player_holder);
+        final View page = requireActivity().findViewById(R.id.fragment_holder);
+        if (sheet == null || page == null || !(sheet.getParent() instanceof ViewGroup)) {
+            return;
+        }
+        final ViewGroup parent = (ViewGroup) sheet.getParent();
+        removeMiniPlayerHalo();
+        miniHalo = org.schabi.newpipe.ui.theme.GlassHalo.attach(parent,
+                parent.indexOfChild(sheet), page, binding.overlayLayout,
+                Surfaces.radius(requireContext(), R.dimen.radius_m));
+    }
+
+    private void removeMiniPlayerHalo() {
+        if (miniHalo != null && miniHalo.getParent() instanceof ViewGroup) {
+            ((ViewGroup) miniHalo.getParent()).removeView(miniHalo);
+        }
+        miniHalo = null;
     }
 
     /** The bar the user sees: the compact floating bar on phones, else the tab layout. */
@@ -3120,9 +3146,21 @@ public final class VideoDetailFragment
         }
 
         @Override
-        public void onTileDragEnd() {
+        public void onTileDragEnd(final float velocityX) {
             if (miniTile != null && playerSheet != null) {
-                miniTile.settle(playerSheet, () -> positionPlayerSheet(0f));
+                miniTile.settle(playerSheet, () -> positionPlayerSheet(0f), velocityX);
+            }
+        }
+
+        @Override
+        public boolean isTileStashed() {
+            return miniTile != null && miniTile.isStashed();
+        }
+
+        @Override
+        public void onStashedTap() {
+            if (miniTile != null && playerSheet != null) {
+                miniTile.unstash(playerSheet, () -> positionPlayerSheet(0f));
             }
         }
 
@@ -3207,6 +3245,9 @@ public final class VideoDetailFragment
                 setOverlayLook(binding.appBarLayout, appBarBehavior, 0);
                 break;
             case BottomSheetBehavior.STATE_EXPANDED:
+                if (miniTile != null) {
+                    miniTile.clearStash(); // collapsing again brings the tile back in view
+                }
                 binding.overlayLayout.setAlpha(0);
                 binding.overlayLayout.setVisibility(View.INVISIBLE);
                 setOverlayElementsClickable(false);

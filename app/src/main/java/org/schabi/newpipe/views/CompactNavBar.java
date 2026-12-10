@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -17,7 +16,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.widget.NestedScrollView;
@@ -31,6 +29,7 @@ import com.google.android.material.behavior.HideBottomViewOnScrollBehavior;
 import com.google.android.material.tabs.TabLayout;
 
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.ui.theme.GlassHalo;
 import org.schabi.newpipe.ui.theme.Surfaces;
 import org.schabi.newpipe.util.Motion;
 
@@ -73,10 +72,10 @@ public class CompactNavBar extends LinearLayout {
 
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        final int pad = Surfaces.px(context, R.dimen.nav_padding);
+        final int pad = Surfaces.px(context, R.dimen.pill_padding);
         setPadding(pad, pad, pad, pad);
         setClipToPadding(false);
-        Surfaces.applyFloating(this, Surfaces.radius(context, R.dimen.radius_l));
+        Surfaces.applyFloating(this, Surfaces.radius(context, R.dimen.pill_radius));
     }
 
     /**
@@ -94,7 +93,7 @@ public class CompactNavBar extends LinearLayout {
         final CoordinatorLayout.LayoutParams lp = new CoordinatorLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        lp.bottomMargin = Surfaces.px(parent.getContext(), R.dimen.nav_gap);
+        lp.bottomMargin = Surfaces.px(parent.getContext(), R.dimen.pill_gap);
         if (hideOnScroll) {
             lp.setBehavior(new HideBottomViewOnScrollBehavior<View>());
         }
@@ -109,28 +108,33 @@ public class CompactNavBar extends LinearLayout {
      * end (scrolling content, not a fixed gap), so its last item can scroll clear of the bar.
      */
     public static void makeRoomInPages(@NonNull final ViewGroup pager) {
-        final int room = Surfaces.px(pager.getContext(), R.dimen.nav_item_height)
-                + 2 * Surfaces.px(pager.getContext(), R.dimen.nav_padding)
-                + Surfaces.px(pager.getContext(), R.dimen.nav_gap);
+        makeRoomInPages(pager, 0);
+    }
+
+    /** As {@link #makeRoomInPages(ViewGroup)}, plus {@code top} room for a floating top bar. */
+    public static void makeRoomInPages(@NonNull final ViewGroup pager, final int top) {
+        final int room = Surfaces.px(pager.getContext(), R.dimen.pill_item_height)
+                + 2 * Surfaces.px(pager.getContext(), R.dimen.pill_padding)
+                + Surfaces.px(pager.getContext(), R.dimen.pill_gap);
         pager.setOnHierarchyChangeListener(new OnHierarchyChangeListener() {
             @Override
             public void onChildViewAdded(final View parent, final View page) {
-                addRoom(page, room);
+                addRoom(page, top, room);
             }
 
             @Override
             public void onChildViewRemoved(final View parent, final View child) { }
         });
         for (int i = 0; i < pager.getChildCount(); i++) {
-            addRoom(pager.getChildAt(i), room);
+            addRoom(pager.getChildAt(i), top, room);
         }
     }
 
-    private static void addRoom(@NonNull final View page, final int room) {
+    private static void addRoom(@NonNull final View page, final int top, final int room) {
         final View list = firstScrollable(page);
         if (list != null && list.getTag(R.id.compact_nav_bar) == null) {
             list.setTag(R.id.compact_nav_bar, Boolean.TRUE);
-            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(),
+            list.setPadding(list.getPaddingLeft(), list.getPaddingTop() + top,
                     list.getPaddingRight(), list.getPaddingBottom() + room);
             ((ViewGroup) list).setClipToPadding(false);
         }
@@ -157,6 +161,13 @@ public class CompactNavBar extends LinearLayout {
             }
         }
         return null;
+    }
+
+    /** Frosted depth band around the bar, showing {@code content} (what's behind it). */
+    public void addHalo(@NonNull final View content) {
+        final ViewGroup parent = (ViewGroup) getParent();
+        GlassHalo.attach(parent, parent.indexOfChild(this), content, this,
+                Surfaces.radius(getContext(), R.dimen.pill_radius));
     }
 
     /** Bring the bar back if it was scrolled away, e.g. after switching pages. */
@@ -205,10 +216,10 @@ public class CompactNavBar extends LinearLayout {
         final LinearLayout item = new LinearLayout(ctx);
         item.setOrientation(HORIZONTAL);
         item.setGravity(Gravity.CENTER);
-        item.setMinimumWidth(Surfaces.px(ctx, R.dimen.nav_item_min_width));
+        item.setMinimumWidth(Surfaces.px(ctx, R.dimen.pill_item_min_width));
         item.setPadding(dp(16), 0, dp(16), 0);
         final LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT,
-                Surfaces.px(ctx, R.dimen.nav_item_height));
+                Surfaces.px(ctx, R.dimen.pill_item_height));
         item.setLayoutParams(lp);
 
         final ImageView icon = new ImageView(ctx);
@@ -216,7 +227,7 @@ public class CompactNavBar extends LinearLayout {
                 ? tab.getIcon().getConstantState().newDrawable().mutate() : null;
         icon.setImageDrawable(drawable);
         icon.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        item.addView(icon, new LayoutParams(dp(24), dp(24)));
+        item.addView(icon, new LayoutParams(dp(20), dp(20)));
 
         final TextView label = new TextView(ctx);
         final CharSequence name = tab != null ? tab.getContentDescription() : null;
@@ -224,13 +235,11 @@ public class CompactNavBar extends LinearLayout {
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setMaxWidth(dp(150));
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        label.setTypeface(ResourcesCompat.getFont(ctx, R.font.inter),
-                android.graphics.Typeface.BOLD);
+        org.schabi.newpipe.ui.theme.TypeScale.style(label, R.dimen.type_s, 600);
         label.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         final LayoutParams labelLp = new LayoutParams(LayoutParams.WRAP_CONTENT,
                 LayoutParams.WRAP_CONTENT);
-        labelLp.setMarginStart(dp(8));
+        labelLp.setMarginStart(dp(6));
         item.addView(label, labelLp);
 
         item.setContentDescription(name);

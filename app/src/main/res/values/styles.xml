@@ -13,6 +13,7 @@
 
     <!-- Base Theme: Material 3, "Clean" direction -->
     <style name="Base.V19" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="floatingActionButtonStyle">@style/FloatingActionButtonTheme</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
         <item name="android:fontFamily">@font/inter</item>
@@ -173,6 +174,8 @@
 
     <!-- Dialogs -->
     <style name="LightDialogTheme" parent="Theme.Material3.Light.Dialog">
+        <item name="android:windowClipToOutline">false</item> <!-- fork: glass band shows outside the card -->
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="colorPrimary">@color/palette_light_primary</item>
         <item name="colorPrimaryDark">@color/palette_light_surface</item>
         <item name="colorAccent">@color/palette_light_primary</item>
@@ -198,6 +201,8 @@
     </style>
 
     <style name="DarkDialogTheme" parent="Theme.Material3.Dark.Dialog">
+        <item name="android:windowClipToOutline">false</item> <!-- fork: glass band shows outside the card -->
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="colorPrimary">@color/palette_dark_primary</item>
         <item name="colorPrimaryDark">@color/palette_dark_surface</item>
         <item name="colorAccent">@color/palette_dark_primary</item>
@@ -223,6 +228,8 @@
     </style>
 
     <style name="LightDialogMinWidthTheme" parent="Theme.Material3.Light.Dialog.MinWidth">
+        <item name="android:windowClipToOutline">false</item> <!-- fork: glass band shows outside the card -->
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="colorPrimary">@color/palette_light_primary</item>
         <item name="colorPrimaryDark">@color/palette_light_surface</item>
         <item name="colorAccent">@color/palette_light_primary</item>
@@ -248,6 +255,8 @@
     </style>
 
     <style name="DarkDialogMinWidthTheme" parent="Theme.Material3.Dark.Dialog.MinWidth">
+        <item name="android:windowClipToOutline">false</item> <!-- fork: glass band shows outside the card -->
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="colorPrimary">@color/palette_dark_primary</item>
         <item name="colorPrimaryDark">@color/palette_dark_surface</item>
         <item name="colorAccent">@color/palette_dark_primary</item>
@@ -303,6 +312,8 @@
 
 
     <style name="BottomSheetDialogTheme.Light.V19" parent="Theme.Material3.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/App.BottomSheet</item> <!-- fork -->
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="colorPrimary">@color/palette_light_primary</item>
         <item name="colorPrimaryDark">@color/palette_light_surface</item>
         <item name="colorAccent">@color/palette_light_primary</item>
@@ -332,6 +343,8 @@
     <style name="BottomSheetDialogTheme.Light.Base" parent="BottomSheetDialogTheme.Light.V19"/>
 
     <style name="BottomSheetDialogTheme.Dark.V19" parent="Theme.Material3.Dark.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/App.BottomSheet</item> <!-- fork -->
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="colorPrimary">@color/palette_dark_primary</item>
         <item name="colorPrimaryDark">@color/palette_dark_surface</item>
         <item name="colorAccent">@color/palette_dark_primary</item>

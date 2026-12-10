@@ -139,7 +139,7 @@ public final class Surfaces {
     @NonNull
     public static Drawable selectedTile(@NonNull final Context ctx) {
         final GradientDrawable tile = new GradientDrawable();
-        tile.setCornerRadius(radius(ctx, R.dimen.radius_m));
+        tile.setCornerRadius(radius(ctx, R.dimen.pill_item_radius));
         tile.setColor(withAlpha(ctx, accent(ctx), R.integer.alpha_selected_tile));
         return tile;
     }

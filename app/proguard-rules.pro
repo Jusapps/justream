@@ -61,3 +61,7 @@
 -dontwarn org.jsoup.**
 -keep class org.apache.commons.lang3.** { *; }
 -dontwarn org.apache.commons.lang3.**
+
+# fork: classes named only from XML (themes' viewInflaterClass, <drawable class="...">)
+-keep class org.schabi.newpipe.ui.theme.AppViewInflater { <init>(); }
+-keep class org.schabi.newpipe.ui.theme.GlassCardDrawable$* { <init>(); }

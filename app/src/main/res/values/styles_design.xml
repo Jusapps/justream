@@ -7,7 +7,7 @@
     <style name="TextAppearance.App.Large" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">20sp</item>
+        <item name="android:textSize">@dimen/type_l</item>
         <item name="android:lineHeight" tools:targetApi="28">26sp</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
         <item name="android:letterSpacing">-0.01</item>
@@ -16,7 +16,7 @@
     <style name="TextAppearance.App.Medium" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">@dimen/type_m</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
         <item name="android:letterSpacing">0</item>
     </style>
@@ -24,7 +24,7 @@
     <style name="TextAppearance.App.Small" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">@dimen/type_s</item>
         <item name="android:textColor">?android:attr/textColorSecondary</item>
         <item name="android:letterSpacing">0</item>
     </style>
@@ -32,7 +32,7 @@
     <style name="TextAppearance.App.ListItem" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">@dimen/type_m</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
         <item name="android:letterSpacing">0</item>
     </style>
@@ -40,7 +40,7 @@
     <style name="TextAppearance.App.Label" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">@dimen/type_s</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textAllCaps">false</item>
@@ -74,14 +74,14 @@
     <style name="TextAppearance.App.SearchPillHint" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">@dimen/type_m</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="TextAppearance.App.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">@dimen/type_l</item>
         <item name="android:textFontWeight" tools:targetApi="28">700</item>
         <item name="android:letterSpacing">-0.02</item>
     </style>
@@ -101,6 +101,7 @@
 
     <!-- Every AlertDialog: raised rounded sheet, Inter title, pill text buttons. -->
     <style name="App.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowClipToOutline">false</item> <!-- fork: glass band shows outside the card -->
         <item name="android:windowBackground">@drawable/dialog_bg</item>
         <item name="android:windowTitleStyle">@style/App.AlertDialog.Title</item>
         <item name="buttonBarPositiveButtonStyle">@style/App.AlertDialog.Button</item>
@@ -115,7 +116,7 @@
     <style name="App.AlertDialog.TitleText" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
-        <item name="android:textSize">20sp</item>
+        <item name="android:textSize">@dimen/type_l</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
@@ -124,6 +125,14 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:minHeight">48dp</item>
+    </style>
+
+    <!-- Bottom sheets: the sheet itself is see-through; its content draws the floating card
+         (ui/theme/GlassCardDrawable), like every dialog -->
+    <style name="App.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
+        <item name="elevation">0dp</item>
     </style>
 
     <!-- Overflow (⋮) and pop-up menus -->
@@ -146,6 +155,7 @@
 
     <!-- Full-screen black page for the Shorts player, drawn behind the system bars. -->
     <style name="App.Shorts" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="viewInflaterClass">org.schabi.newpipe.ui.theme.AppViewInflater</item> <!-- fork: type scale -->
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -166,7 +176,7 @@
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
         <item name="android:fontFamily">@font/inter</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">@dimen/type_s</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/on_video</item>
         <item name="android:shadowColor">@color/on_video_chip</item>

@@ -35,7 +35,14 @@ public class MiniPlayerFrame extends FrameLayout {
 
         void onTileDrag(float dx, float dy);
 
-        void onTileDragEnd();
+        /** @param velocityX sideways speed when let go, px/s */
+        void onTileDragEnd(float velocityX);
+
+        /** The tile is tucked away at a side, showing only a tab. */
+        boolean isTileStashed();
+
+        /** A tap on the tucked-away tile's tab. */
+        void onStashedTap();
 
         void onMiniPinch(float scaleFactor);
 
@@ -50,6 +57,10 @@ public class MiniPlayerFrame extends FrameLayout {
     private boolean passThrough;
     private boolean onCard;
     private boolean dragging;
+    /** this touch started on a tucked-away tile: taps bring it back, nothing else gets it */
+    private boolean stashedTouch;
+    @Nullable
+    private android.view.VelocityTracker velocity;
     private boolean pinching;
     private float downRawX;
     private float downRawY;
@@ -120,9 +131,20 @@ public class MiniPlayerFrame extends FrameLayout {
             downRawY = ev.getRawY();
             lastRawX = downRawX;
             lastRawY = downRawY;
+            stashedTouch = onCard && host.isTileStashed();
+            if (velocity != null) {
+                velocity.recycle();
+            }
+            velocity = android.view.VelocityTracker.obtain();
         }
         if (passThrough) {
             return false;
+        }
+        if (velocity != null) {
+            final MotionEvent raw = MotionEvent.obtain(ev);
+            raw.setLocation(ev.getRawX(), ev.getRawY());
+            velocity.addMovement(raw);
+            raw.recycle();
         }
 
         current = ev;
@@ -155,7 +177,20 @@ public class MiniPlayerFrame extends FrameLayout {
                 lastRawY = ev.getRawY();
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 dragging = false;
-                host.onTileDragEnd();
+                float vx = 0f;
+                if (velocity != null && action == MotionEvent.ACTION_UP) {
+                    velocity.computeCurrentVelocity(1000);
+                    vx = velocity.getXVelocity();
+                }
+                host.onTileDragEnd(vx);
+            }
+            current = null;
+            return true;
+        }
+
+        if (stashedTouch) {
+            if (action == MotionEvent.ACTION_UP) {
+                host.onStashedTap();
             }
             current = null;
             return true;
@@ -178,6 +213,7 @@ public class MiniPlayerFrame extends FrameLayout {
     }
 
     private void reset() {
+        stashedTouch = false;
         passThrough = false;
         onCard = false;
         dragging = false;

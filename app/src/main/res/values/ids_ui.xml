@@ -3,4 +3,5 @@
     <item name="toolbar_last_title" type="id" />
     <item name="compact_nav_bar" type="id" />
     <item name="top_bar_mode" type="id" />
+    <item name="glass_halo" type="id" />
 </resources>

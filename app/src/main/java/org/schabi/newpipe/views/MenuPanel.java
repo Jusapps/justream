@@ -117,6 +117,9 @@ public final class MenuPanel {
         // card: raised rounded surface
         card.setBackground(Surfaces.card(activity,
                 Surfaces.radius(activity, R.dimen.radius_xl)));
+        // frosted band around the card, under the dimming so it stays part of the page
+        org.schabi.newpipe.ui.theme.GlassHalo.attach(overlay, overlay.indexOfChild(scrim),
+                blurTarget, card, Surfaces.radius(activity, R.dimen.radius_xl));
         card.setClipToOutline(true);
         card.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
 

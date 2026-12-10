@@ -19,7 +19,9 @@ import org.schabi.newpipe.views.CutoutCardDrawable;
 
 /**
  * Geometry of the mini player: either the docked bar at the bottom, or a floating video tile
- * that can be dragged anywhere and pinched to resize, within limits.
+ * that can be dragged and pinched to resize, within limits. The tile stays between the top
+ * search bar and the bottom navigation bar. Dragged or flung past a side it tucks away there,
+ * leaving a small tab (it keeps playing); a tap on the tab or a drag brings it back.
  *
  * <p>Positions are in px in the coordinates of the player sheet's parent (the activity's
  * coordinator). The tile's card sits at ({@link #SHADOW_DP}, {@link #SHADOW_DP}) inside the
@@ -42,7 +44,13 @@ final class MiniPlayerTile {
     private static final float PAD_DP = 4f;
     private static final float ROW_DP = 44f;
     private static final float SHADOW_DP = 14f;
-    private static final float EDGE_DP = 8f;
+    private static final float EDGE_DP = 10f;
+    /** how much of a tucked-away tile stays on screen, as a tab */
+    private static final float STASH_PEEK_DP = 26f;
+    /** share of the tile past a side, when let go, that tucks it away */
+    private static final float STASH_SHARE = 0.35f;
+    /** sideways speed (dp/s) of a fling that tucks the tile away */
+    private static final float STASH_FLING_DP = 900f;
     /** default distance above the bottom, so the tile clears the floating tab bar */
     private static final float ABOVE_NAV_DP = 72f;
 
@@ -80,6 +88,10 @@ final class MiniPlayerTile {
     private float barPinch = 1f;
     /** a finger is moving or resizing the tile: don't pull it back inside the edges yet */
     private boolean interacting;
+    /** tucked away at the {@link #right} side; temporary, not remembered */
+    private boolean stashed;
+    @Nullable
+    private android.widget.ImageView stashTab;
     @Nullable
     private ValueAnimator settling;
 
@@ -115,6 +127,19 @@ final class MiniPlayerTile {
 
     boolean isTile() {
         return tile;
+    }
+
+    boolean isStashed() {
+        return tile && stashed;
+    }
+
+    /** Forget a tuck-away, e.g. when the player was opened full screen. */
+    void clearStash() {
+        if (stashed) {
+            stashed = false;
+            x = Float.NaN;
+            showStashTab();
+        }
     }
 
     // ---------------------------------------------------------------- geometry
@@ -176,12 +201,37 @@ final class MiniPlayerTile {
             bottom = Math.max(0, loc[1] + parent.getHeight()
                     - (root.getHeight() - bars.bottom));
         }
+        // between the top bar and the bottom navigation bar, where they are shown
+        if (parent instanceof android.view.ViewGroup) {
+            final View topBar = parent.findViewById(org.schabi.newpipe.R.id.toolbar_layout);
+            if (topBar != null && topBar.isShown()) {
+                top = Math.max(top, Math.round(topBar.getBottom()));
+            }
+            final View page = parent.findViewById(org.schabi.newpipe.R.id.fragment_holder);
+            final View nav = page == null ? null
+                    : page.findViewById(org.schabi.newpipe.R.id.compact_nav_bar);
+            if (nav != null && nav.isShown()) {
+                // where the bar rests, even while it is scrolled away
+                final int[] p = new int[2];
+                final int[] n = new int[2];
+                parent.getLocationInWindow(p);
+                nav.getLocationInWindow(n);
+                final float navTop = n[1] - p[1] - nav.getTranslationY();
+                bottom = Math.max(bottom, Math.round(parent.getHeight() - navTop));
+            }
+        }
         final float e = EDGE_DP * d;
         final float minX = left + e;
         final float minY = top + e;
         final float maxX = Math.max(minX, parent.getWidth() - rightInset - cardWidth() - e);
         final float maxY = Math.max(minY, parent.getHeight() - bottom - cardHeight() - e);
         return new float[] {minX, maxX, minY, maxY};
+    }
+
+    /** x of the tile tucked away at the {@link #right} side. */
+    private float stashX(@NonNull final View parent) {
+        final float peek = STASH_PEEK_DP * d;
+        return right ? parent.getWidth() - peek : peek - cardWidth();
     }
 
     private void placeIfNeeded(@NonNull final View parent) {
@@ -208,7 +258,7 @@ final class MiniPlayerTile {
         if (settling == null && !interacting) {
             // keep it on screen, e.g. after a rotation or a resize
             final float[] b = bounds(parent);
-            x = clamp(x, b[0], b[1]);
+            x = stashed ? stashX(parent) : clamp(x, b[0], b[1]);
             y = clamp(y, b[2], b[3]);
         }
         final float s = SHADOW_DP * d;
@@ -281,9 +331,11 @@ final class MiniPlayerTile {
         interacting = true;
         placeIfNeeded(parent);
         final float[] b = bounds(parent);
-        // a little give past the edges, taken back when it settles
+        // a little give past the top and bottom, taken back when it settles; sideways it can
+        // go most of the way out, to be tucked away
         final float give = 24 * d;
-        x = clamp(x + dx, b[0] - give, b[1] + give);
+        final float out = cardWidth() * 0.85f;
+        x = clamp(x + dx, b[0] - out, b[1] + out);
         y = clamp(y + dy, b[2] - give, b[3] + give);
     }
 
@@ -344,12 +396,19 @@ final class MiniPlayerTile {
         return false;
     }
 
-    /**
-     * Spring the tile to the nearest side, inside the screen, and remember where it went.
-     *
-     * @param onFrame called on every animation frame to move the sheet
-     */
     void settle(@NonNull final View sheet, @NonNull final Runnable onFrame) {
+        settle(sheet, onFrame, 0f);
+    }
+
+    /**
+     * Spring the tile to the nearest side, inside the screen, and remember where it went; or,
+     * if it was let go mostly past a side or flung at it, tuck it away there.
+     *
+     * @param velocityX sideways speed when let go, px/s
+     * @param onFrame   called on every animation frame to move the sheet
+     */
+    void settle(@NonNull final View sheet, @NonNull final Runnable onFrame,
+                final float velocityX) {
         interacting = false;
         final View parent = (View) sheet.getParent();
         if (!tile || parent == null) {
@@ -358,11 +417,26 @@ final class MiniPlayerTile {
         cancelSettle();
         placeIfNeeded(parent);
         final float[] b = bounds(parent);
-        right = x + cardWidth() / 2f > parent.getWidth() / 2f;
-        final float toX = right ? b[1] : b[0];
+        final float w = cardWidth();
+        final float fling = STASH_FLING_DP * d;
+        final boolean pastRight = x - b[1] > w * STASH_SHARE;
+        final boolean pastLeft = b[0] - x > w * STASH_SHARE;
+        final boolean onRight = x + w / 2f > parent.getWidth() / 2f;
+        if (pastRight || (onRight && velocityX > fling)) {
+            stashed = true;
+            right = true;
+        } else if (pastLeft || (!onRight && velocityX < -fling)) {
+            stashed = true;
+            right = false;
+        } else {
+            stashed = false;
+            right = velocityX > fling || (velocityX >= -fling && onRight);
+        }
+        final float toX = stashed ? stashX(parent) : (right ? b[1] : b[0]);
         final float toY = clamp(y, b[2], b[3]);
         yFraction = b[3] > b[2] ? (toY - b[2]) / (b[3] - b[2]) : 1f;
         save();
+        showStashTab();
 
         final float fromX = x;
         final float fromY = y;
@@ -385,6 +459,58 @@ final class MiniPlayerTile {
         });
         settling = a;
         a.start();
+    }
+
+    /** Bring a tucked-away tile back in, at its side. */
+    void unstash(@NonNull final View sheet, @NonNull final Runnable onFrame) {
+        if (!stashed) {
+            return;
+        }
+        final View parent = (View) sheet.getParent();
+        if (parent == null) {
+            return;
+        }
+        stashed = false;
+        // let go just inside the side it was tucked at
+        final float[] b = bounds(parent);
+        x = right ? Math.min(x, b[1]) : Math.max(x, b[0]);
+        settle(sheet, onFrame, 0f);
+    }
+
+    /** The tab on a tucked-away tile: a frosted strip with an arrow pointing back in. */
+    private void showStashTab() {
+        if (!(card instanceof RelativeLayout)) {
+            return;
+        }
+        if (stashTab == null && stashed) {
+            stashTab = new android.widget.ImageView(card.getContext());
+            stashTab.setImageResource(org.schabi.newpipe.R.drawable.pl_chevron);
+            stashTab.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+            // the card's own rounded corners on the side left on screen; the other side is
+            // past the screen edge (the view is turned round for the left side)
+            final float r = card.getResources().getDimension(org.schabi.newpipe.R.dimen.radius_m);
+            final android.graphics.drawable.GradientDrawable tabBg =
+                    new android.graphics.drawable.GradientDrawable();
+            tabBg.setCornerRadii(new float[] {r, r, 0, 0, 0, 0, r, r});
+            tabBg.setColor(androidx.core.content.ContextCompat.getColor(
+                    card.getContext(), org.schabi.newpipe.R.color.on_video_badge));
+            stashTab.setBackground(tabBg);
+            stashTab.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            ((RelativeLayout) card).addView(stashTab);
+        }
+        if (stashTab == null) {
+            return;
+        }
+        stashTab.setVisibility(stashed ? View.VISIBLE : View.GONE);
+        if (stashed) {
+            final RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
+                    Math.round(STASH_PEEK_DP * d), RelativeLayout.LayoutParams.MATCH_PARENT);
+            // the strip left on screen: the card's inner side
+            lp.addRule(right ? RelativeLayout.ALIGN_PARENT_LEFT : RelativeLayout.ALIGN_PARENT_RIGHT);
+            stashTab.setLayoutParams(lp);
+            stashTab.setRotation(right ? 0f : 180f);
+            stashTab.bringToFront();
+        }
     }
 
     void cancelSettle() {

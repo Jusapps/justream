@@ -24,10 +24,14 @@ Conflicts should stay small, because of the rules below.
 - **Theming has one home.** See the map at the top of `res/values/design_tokens.xml`:
   - `colors_palette.xml`: the light, dark and black palettes.
   - `styles_design.xml`: type, shapes and component styles.
-  - `design_tokens.xml`: radii, elevation, spacing, alphas, scrims, and colours drawn over video.
+  - `design_tokens.xml`: the golden scale (16 x sqrt(phi)^n: 6, 8, 10, 13, 16, 20, 26, 33, 42, 54, 68) for type, radii, spacing and pill sizes; also alphas, scrims, and colours drawn over video.
   - `ui/theme/Surfaces.java`: backgrounds for views built in code.
+  - `ui/theme/TypeScale.java` with `AppViewInflater.java`: every inflated text view snaps to the type scale and is set in Inter, keeping its weight; monospace is kept. The themes install it through `viewInflaterClass`, so upstream layouts need no edits.
+  - `ui/theme/GlassHalo.java`: the frosted band around floating elements (search pill, bottom pills, mini player, menu card). It blurs the live content behind on Android 12+, and draws a tint alone on older versions.
+  - `ui/theme/GlassCardDrawable.java`: the background of every dialog, pop-up menu and sheet (`dialog_bg`, `popup_bg`). It shows a rounded card on a band of the screen behind, captured once and blurred. Dialog themes set `windowClipToOutline=false` so the band can show.
   - `ui/theme/ThemeOverlays.java`: the accent. Each service has one hue (YouTube coral, BiliBili pink, NicoNico violet; unknown services get coral), and every coloured part is built from it. Settings always win, in this order: eye protection (monochrome), then plugin themes, then wallpaper colours.
   - `ui/theme/AppTheme.kt`: the same palette for Compose.
   - `util/Motion.java`: springs and press feedback.
 
   Components ask `Surfaces` for a role (floating, card, selected) instead of hard-coding numbers.
+  Classes that only XML names (the inflater, the glass drawables) are kept from R8 in `app/proguard-rules.pro`.

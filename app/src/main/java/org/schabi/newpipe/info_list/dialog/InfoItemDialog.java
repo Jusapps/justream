@@ -176,6 +176,9 @@ public final class InfoItemDialog {
             rows.addView(row);
         }
 
+        // the same floating card as every dialog (the sheet's own surface is see-through)
+        sheet.setBackground(org.schabi.newpipe.ui.theme.GlassCardDrawable.forView(
+                dialog.getContext(), R.dimen.space_m, R.dimen.radius_l, true));
         dialog.setContentView(sheet);
         ((com.google.android.material.bottomsheet.BottomSheetDialog) dialog).getBehavior()
                 .setState(com.google.android.material.bottomsheet.BottomSheetBehavior

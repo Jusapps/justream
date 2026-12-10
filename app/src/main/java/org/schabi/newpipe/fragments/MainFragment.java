@@ -242,7 +242,7 @@ public class MainFragment extends BaseFragment
         }
         final String hint = serviceName.isEmpty() ? getString(R.string.search)
                 : getString(R.string.search_hint, serviceName);
-        org.schabi.newpipe.util.TopBar.searchPill(activity, hint, this::openSearch);
+        org.schabi.newpipe.util.TopBar.searchPill(activity, hint, this::openSearch, true);
     }
 
     private void openSearch() {
@@ -290,7 +290,9 @@ public class MainFragment extends BaseFragment
             binding.mainContent.addView(tabLayout, 0, hiddenLp);
             if (navBar == null) {
                 navBar = CompactNavBar.attachTo(binding.mainRoot, tabLayout, true);
-                CompactNavBar.makeRoomInPages(binding.pager);
+                CompactNavBar.makeRoomInPages(binding.pager,
+                        org.schabi.newpipe.util.TopBar.height(requireContext()));
+                navBar.addHalo(binding.pager);
             } else {
                 tabLayout.setVisibility(View.GONE);
                 navBar.bindTo(tabLayout);

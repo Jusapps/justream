@@ -32,34 +32,39 @@ val Inter = FontFamily(
     Font(R.font.inter_bold, FontWeight.Bold)
 )
 
-/** "Clean" type scale. Sizes in sp follow the system font size setting. */
+/**
+ * The golden type scale (design_tokens.xml): sizes 10 . 13 . 16 . 20 . 26 . 33 . 42, each
+ * sqrt(phi) apart. Body text gets line height = size x phi (16 -> 26), titles one step
+ * (20 -> 26). Sizes in sp follow the system font size setting.
+ */
 val AppTypography: Typography = Typography().let { base ->
     fun TextStyle.inter(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = copy(
         fontFamily = Inter, fontSize = size.sp, lineHeight = line.sp,
         fontWeight = weight, letterSpacing = tracking.em
     )
     Typography(
-        displaySmall = base.displaySmall.inter(32, 40, FontWeight.Bold, -0.02),
-        headlineMedium = base.headlineMedium.inter(26, 32, FontWeight.Bold, -0.02),
-        headlineSmall = base.headlineSmall.inter(22, 28, FontWeight.SemiBold, -0.01),
+        displaySmall = base.displaySmall.inter(42, 54, FontWeight.Bold, -0.02),
+        headlineMedium = base.headlineMedium.inter(33, 42, FontWeight.Bold, -0.02),
+        headlineSmall = base.headlineSmall.inter(26, 33, FontWeight.SemiBold, -0.01),
         titleLarge = base.titleLarge.inter(20, 26, FontWeight.SemiBold, -0.01),
-        titleMedium = base.titleMedium.inter(18, 24, FontWeight.SemiBold, -0.01),
-        titleSmall = base.titleSmall.inter(15, 20, FontWeight.SemiBold),
-        bodyLarge = base.bodyLarge.inter(16, 24, FontWeight.Normal),
-        bodyMedium = base.bodyMedium.inter(14, 20, FontWeight.Normal),
-        bodySmall = base.bodySmall.inter(13, 18, FontWeight.Normal),
-        labelLarge = base.labelLarge.inter(14, 20, FontWeight.SemiBold),
-        labelMedium = base.labelMedium.inter(12, 16, FontWeight.SemiBold),
-        labelSmall = base.labelSmall.inter(12, 16, FontWeight.Medium, 0.02)
+        titleMedium = base.titleMedium.inter(16, 20, FontWeight.SemiBold, -0.01),
+        titleSmall = base.titleSmall.inter(13, 16, FontWeight.SemiBold),
+        bodyLarge = base.bodyLarge.inter(16, 26, FontWeight.Normal),
+        bodyMedium = base.bodyMedium.inter(13, 20, FontWeight.Normal),
+        bodySmall = base.bodySmall.inter(10, 16, FontWeight.Normal),
+        labelLarge = base.labelLarge.inter(13, 16, FontWeight.SemiBold),
+        labelMedium = base.labelMedium.inter(10, 13, FontWeight.SemiBold),
+        labelSmall = base.labelSmall.inter(10, 13, FontWeight.Medium, 0.02)
     )
 }
 
+/** Radii from the golden scale (design_tokens.xml radius_xs ... radius_xl). */
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(26.dp)
 )
 
 /**
