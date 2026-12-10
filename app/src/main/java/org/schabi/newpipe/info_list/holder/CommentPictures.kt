@@ -68,6 +68,10 @@ object CommentPictures {
         return known.firstOrNull { it.width >= targetPx } ?: known.lastOrNull() ?: sizes.last()
     }
 
+    /** Some services (Bilibili) give plain http addresses, which Android refuses to fetch. */
+    private fun secure(url: String) =
+        if (url.startsWith("http://")) "https://" + url.removePrefix("http://") else url
+
     private fun largest(sizes: List<Image>): Image =
         sizes.filter { it.width > 0 }.maxByOrNull { it.width } ?: sizes.last()
 
@@ -83,7 +87,7 @@ object CommentPictures {
         val context = row.context
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).roundToInt()
-        val fullUrls = groups.map { largest(it).url }
+        val fullUrls = groups.map { secure(largest(it).url) }
         val label = context.getString(R.string.button_view_pictures, groups.size)
 
         if (groups.size == 1) {
@@ -97,7 +101,7 @@ object CommentPictures {
             }
             val image = picture(row, label) { open(row, fullUrls, 0) }
             row.addView(image, LinearLayout.LayoutParams(width, height))
-            load(image, pick(sizes, width).url, width)
+            load(image, secure(pick(sizes, width).url), width)
             return
         }
 
@@ -121,7 +125,7 @@ object CommentPictures {
             row.addView(cell, LinearLayout.LayoutParams(side, side).apply {
                 if (index > 0) marginStart = dp(6)
             })
-            load(image, pick(sizes, side).url, side)
+            load(image, secure(pick(sizes, side).url), side)
         }
     }
 

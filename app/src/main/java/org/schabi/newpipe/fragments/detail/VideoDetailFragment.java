@@ -21,6 +21,7 @@ import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -257,6 +258,9 @@ public final class VideoDetailFragment
     private VideoInfoHeaderController infoHeader;
 
     private TabAdapter pageAdapter;
+    /** Phone layout: the compact floating bar shown in place of the (hidden) tab layout. */
+    @Nullable
+    private org.schabi.newpipe.views.CompactNavBar navBar;
 
     private ContentObserver settingsContentObserver;
     @Nullable
@@ -486,6 +490,10 @@ public final class VideoDetailFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (navBar != null) {
+            navBar.unbind();
+            navBar = null;
+        }
         binding = null;
         infoHeader = null;
     }
@@ -769,17 +777,20 @@ public final class VideoDetailFragment
         binding.tabLayout.setupWithViewPager(binding.viewPager);
         if (binding.tabLayout.getLayoutParams()
                 instanceof androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) {
-            // phone layout: the tab bar floats over the pages as a pill
+            // phone layout: the same compact floating bar as the home screen, centred and
+            // only as wide as its items; the tab layout stays hidden as the source of truth
             final float density = getResources().getDisplayMetrics().density;
-            final int barHeight = Math.round(56 * density);
-            final androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams tabParams =
-                    (androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
-                            binding.tabLayout.getLayoutParams();
-            tabParams.height = barHeight;
-            tabParams.setMargins(Math.round(16 * density), 0, Math.round(16 * density),
-                    Math.round(10 * density));
-            binding.tabLayout.setLayoutParams(tabParams);
-            org.schabi.newpipe.util.FloatingBar.stylePill(binding.tabLayout, barHeight);
+            binding.tabLayout.setVisibility(View.GONE);
+            navBar = new org.schabi.newpipe.views.CompactNavBar(requireContext());
+            final androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams barParams =
+                    new androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT);
+            barParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            barParams.setMargins(0, 0, 0, Math.round(14 * density));
+            ((ViewGroup) binding.tabLayout.getParent()).addView(navBar, barParams);
+            navBar.setVisibility(View.GONE);
+            navBar.bindTo(binding.tabLayout);
         }
         binding.viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
@@ -1245,6 +1256,9 @@ public final class VideoDetailFragment
                 tab.setContentDescription(tabContentDescriptions.get(i));
             }
         }
+        if (navBar != null) {
+            navBar.rebuild();
+        }
     }
 
     private void updateTabs(@NonNull final StreamInfo info) {
@@ -1440,11 +1454,11 @@ public final class VideoDetailFragment
 
         if (pageAdapter.getCount() < 2 || binding.viewPager.getVisibility() != View.VISIBLE) {
             // hide tab layout if there is only one tab or if the view pager is also hidden
-            binding.tabLayout.setVisibility(View.GONE);
+            tabBar().setVisibility(View.GONE);
         } else {
             // call `post()` to be sure `viewPager.getHitRect()`
             // is up to date and not being currently recomputed
-            binding.tabLayout.post(() -> {
+            tabBar().post(() -> {
                 if (getContext() != null) {
                     final Rect pagerHitRect = new Rect();
                     binding.viewPager.getHitRect(pagerHitRect);
@@ -1454,22 +1468,28 @@ public final class VideoDetailFragment
                             WindowManager.class)).getDefaultDisplay().getSize(displaySize);
 
                     final int viewPagerVisibleHeight = displaySize.y - pagerHitRect.top;
-                    // the floating bar is 56dp tall plus a 10dp gap below it
+                    // the floating bar is 60dp tall plus a 14dp gap below it
                     final float tabLayoutHeight = TypedValue.applyDimension(
-                            TypedValue.COMPLEX_UNIT_DIP, 66, getResources().getDisplayMetrics());
+                            TypedValue.COMPLEX_UNIT_DIP, 74, getResources().getDisplayMetrics());
 
                     if (viewPagerVisibleHeight > tabLayoutHeight * 2) {
                         // no translation at all when viewPagerVisibleHeight > tabLayout.height * 3
-                        binding.tabLayout.setTranslationY(
+                        tabBar().setTranslationY(
                                 Math.max(0, tabLayoutHeight * 3 - viewPagerVisibleHeight));
-                        binding.tabLayout.setVisibility(View.VISIBLE);
+                        tabBar().setVisibility(View.VISIBLE);
                     } else {
                         // view pager is not visible enough
-                        binding.tabLayout.setVisibility(View.GONE);
+                        tabBar().setVisibility(View.GONE);
                     }
                 }
             });
         }
+    }
+
+    /** The bar the user sees: the compact floating bar on phones, else the tab layout. */
+    @NonNull
+    private View tabBar() {
+        return navBar != null ? navBar : binding.tabLayout;
     }
 
     public void scrollToTop() {
@@ -1992,7 +2012,7 @@ public final class VideoDetailFragment
 
         // hide comments / related streams / description tabs
         binding.viewPager.setVisibility(View.GONE);
-        binding.tabLayout.setVisibility(View.GONE);
+        tabBar().setVisibility(View.GONE);
     }
 
     private void setupBroadcastReceiver() {
