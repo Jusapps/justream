@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Frosted round backing for the player's centre buttons, readable over any video. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/playt_on_video_ripple">
     <item>
         <shape android:shape="oval">
-            <solid android:color="#59000000" />
-            <stroke android:width="0.5dp" android:color="#26FFFFFF" />
+            <solid android:color="@color/playt_on_video_button" />
+            <stroke android:width="@dimen/playt_hairline" android:color="@color/playt_on_video_edge_soft" />
         </shape>
     </item>
 </ripple>

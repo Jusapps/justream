@@ -23,7 +23,7 @@ public class ChannelMiniInfoItemHolder extends InfoItemHolder {
 
         itemThumbnailView = itemView.findViewById(R.id.itemThumbnailView);
 
-        org.schabi.newpipe.util.FloatingBar.attachPressFeedback(itemView);
+        org.schabi.newpipe.util.Motion.attachPressFeedback(itemView);
         itemTitleView = itemView.findViewById(R.id.itemTitleView);
         itemAdditionalDetailView = itemView.findViewById(R.id.itemAdditionalDetails);
     }

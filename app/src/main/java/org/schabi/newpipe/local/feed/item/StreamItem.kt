@@ -1,7 +1,6 @@
 package org.schabi.newpipe.local.feed.item
 
 import android.content.Context
-import android.graphics.drawable.ColorDrawable
 import android.text.TextUtils
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -9,6 +8,7 @@ import androidx.preference.PreferenceManager
 import com.xwray.groupie.viewbinding.BindableItem
 import org.schabi.newpipe.MainActivity
 import org.schabi.newpipe.R
+import org.schabi.newpipe.ui.theme.Surfaces
 import org.schabi.newpipe.database.stream.StreamWithState
 import org.schabi.newpipe.database.stream.model.StreamEntity
 import org.schabi.newpipe.databinding.ListStreamItemBinding
@@ -20,7 +20,6 @@ import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.dearrow.DeArrowBinder
 import org.schabi.newpipe.util.dearrow.DeArrowRow
 import org.schabi.newpipe.util.StreamTypeUtil
-import org.schabi.newpipe.util.ThemeHelper
 import java.util.concurrent.TimeUnit
 import java.util.function.Consumer
 
@@ -74,13 +73,7 @@ data class StreamItem(
 
     private fun bindSelection(viewBinding: ListStreamItemBinding) {
         val root = viewBinding.root
-        if (isItemSelected) {
-            val accent = ThemeHelper.resolveColorFromAttr(root.context, android.R.attr.colorAccent)
-            // ~24% alpha overlay keeps the thumbnail and text readable
-            root.foreground = ColorDrawable((accent and 0x00FFFFFF) or 0x3D000000)
-        } else {
-            root.foreground = null
-        }
+        root.foreground = if (isItemSelected) Surfaces.selectionOverlay(root.context) else null
     }
 
     override fun bind(viewBinding: ListStreamItemBinding, position: Int) {

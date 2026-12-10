@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.view.MotionEvent
 import android.view.View
 import org.schabi.newpipe.databinding.PlayerBinding
-import org.schabi.newpipe.util.FloatingBar
+import org.schabi.newpipe.util.Motion
 
 /**
  * Small motion touches for the player: round buttons squash and spring back when pressed, and
@@ -12,7 +12,7 @@ import org.schabi.newpipe.util.FloatingBar
  * they appear, instead of only fading.
  */
 object PlayerPolish {
-    private val spring = FloatingBar.SpringInterpolator(0.55f)
+    private val spring = Motion.SpringInterpolator(0.55f)
 
     @SuppressLint("ClickableViewAccessibility")
     fun attachRoundPress(view: View) {

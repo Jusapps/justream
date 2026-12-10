@@ -21,7 +21,6 @@ import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -103,10 +102,12 @@ import org.schabi.newpipe.player.mediaitem.PlayerMediaItem;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.sleep.SleepTimerService;
+import org.schabi.newpipe.ui.theme.Surfaces;
 import org.schabi.newpipe.util.*;
 import org.schabi.newpipe.util.dearrow.DeArrowBinder;
 import org.schabi.newpipe.util.dearrow.DeArrowRow;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
+import org.schabi.newpipe.views.CompactNavBar;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -260,7 +261,7 @@ public final class VideoDetailFragment
     private TabAdapter pageAdapter;
     /** Phone layout: the compact floating bar shown in place of the (hidden) tab layout. */
     @Nullable
-    private org.schabi.newpipe.views.CompactNavBar navBar;
+    private CompactNavBar navBar;
 
     private ContentObserver settingsContentObserver;
     @Nullable
@@ -754,16 +755,17 @@ public final class VideoDetailFragment
         infoHeader = new VideoInfoHeaderController(binding.detailInfoCompose, binding);
 
         // mini player card with a window the shrunken video shows through
+        final Context ctx = requireContext();
         final float d = getResources().getDisplayMetrics().density;
         final org.schabi.newpipe.views.CutoutCardDrawable card =
                 new org.schabi.newpipe.views.CutoutCardDrawable(
-                        ThemeHelper.resolveColorFromAttr(requireContext(),
+                        Surfaces.attr(ctx,
                                 com.google.android.material.R.attr.colorSurfaceContainerHigh),
-                        ThemeHelper.resolveColorFromAttr(requireContext(),
+                        Surfaces.attr(ctx,
                                 com.google.android.material.R.attr.colorOutlineVariant),
-                        Math.max(1f, 0.5f * d), 16 * d, new android.graphics.RectF(), 10 * d);
-        card.setShadow(12 * d, 3 * d, android.graphics.Color.argb(
-                ThemeHelper.isLightThemeSelected(requireContext()) ? 0x38 : 0x90, 0, 0, 0));
+                        Surfaces.hairline(ctx), Surfaces.radius(ctx, R.dimen.playt_radius_m),
+                        new android.graphics.RectF(), Surfaces.radius(ctx, R.dimen.playt_radius_s));
+        card.setShadow(12 * d, 3 * d, Surfaces.cardShadow(ctx));
         binding.overlayLayout.setBackground(card);
         miniTile = new MiniPlayerTile(PreferenceManager.getDefaultSharedPreferences(
                 requireContext()), binding.overlayLayout, binding.overlayThumbnail,
@@ -775,22 +777,11 @@ public final class VideoDetailFragment
         pageAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(pageAdapter);
         binding.tabLayout.setupWithViewPager(binding.viewPager);
-        if (binding.tabLayout.getLayoutParams()
-                instanceof androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) {
-            // phone layout: the same compact floating bar as the home screen, centred and
-            // only as wide as its items; the tab layout stays hidden as the source of truth
-            final float density = getResources().getDisplayMetrics().density;
-            binding.tabLayout.setVisibility(View.GONE);
-            navBar = new org.schabi.newpipe.views.CompactNavBar(requireContext());
-            final androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams barParams =
-                    new androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT);
-            barParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-            barParams.setMargins(0, 0, 0, Math.round(14 * density));
-            ((ViewGroup) binding.tabLayout.getParent()).addView(navBar, barParams);
+        if (binding.tabLayout.getParent() instanceof CoordinatorLayout) {
+            // phone layout: the same compact floating bar as the home screen
+            navBar = CompactNavBar.attachTo((CoordinatorLayout) binding.tabLayout.getParent(),
+                    binding.tabLayout, true);
             navBar.setVisibility(View.GONE);
-            navBar.bindTo(binding.tabLayout);
         }
         binding.viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override

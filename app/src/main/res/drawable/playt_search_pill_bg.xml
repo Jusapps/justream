@@ -12,7 +12,7 @@
         android:right="12dp"
         android:top="5dp">
         <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
+            <corners android:radius="@dimen/playt_radius_field" />
             <solid android:color="?attr/colorSurfaceContainerHigh" />
         </shape>
     </item>

@@ -2,7 +2,6 @@ package org.schabi.newpipe.info_list.holder
 
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
-import android.graphics.Outline
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -13,14 +12,15 @@ import android.util.Log
 import android.util.LruCache
 import android.view.Gravity
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import okhttp3.Request
 import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.Image
+import org.schabi.newpipe.ui.theme.Surfaces
 import org.schabi.newpipe.util.ImageViewerActivity
 import org.schabi.newpipe.util.PicassoHelper
 import java.nio.ByteBuffer
@@ -115,11 +115,11 @@ object CommentPictures {
                 cell.addView(TextView(context).apply {
                     text = "+$more"
                     textSize = 20f
-                    setTextColor(0xFFFFFFFF.toInt())
+                    setTextColor(ContextCompat.getColor(context, R.color.playt_on_video))
                     gravity = Gravity.CENTER
-                    setBackgroundColor(0x80000000.toInt())
+                    setBackgroundColor(ContextCompat.getColor(context, R.color.playt_picture_cover))
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    rounded(this, dp(10))
+                    Surfaces.roundCorners(this, Surfaces.radius(context, R.dimen.playt_radius_s))
                 }, FrameLayout.LayoutParams(side, side))
             }
             row.addView(cell, LinearLayout.LayoutParams(side, side).apply {
@@ -132,19 +132,11 @@ object CommentPictures {
     private fun picture(parent: View, label: String, onTap: () -> Unit) =
         ImageView(parent.context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            setBackgroundColor(0x22808080)
+            setBackgroundColor(ContextCompat.getColor(context, R.color.playt_picture_placeholder))
             contentDescription = label
-            rounded(this, (10 * resources.displayMetrics.density).roundToInt())
+            Surfaces.roundCorners(this, Surfaces.radius(context, R.dimen.playt_radius_s))
             setOnClickListener { onTap() }
         }
-
-    private fun rounded(view: View, radius: Int) {
-        view.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(v: View, outline: Outline) =
-                outline.setRoundRect(0, 0, v.width, v.height, radius.toFloat())
-        }
-        view.clipToOutline = true
-    }
 
     private fun open(row: View, urls: List<String>, index: Int) =
         row.context.startActivity(ImageViewerActivity.intent(row.context, urls, index))

@@ -1,7 +1,6 @@
 package org.schabi.newpipe.local;
 
 import android.content.Context;
-import android.graphics.drawable.ColorDrawable;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +10,7 @@ import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.ui.theme.Surfaces;
 import org.schabi.newpipe.database.LocalItem;
 import org.schabi.newpipe.database.playlist.PlaylistStreamEntry;
 import org.schabi.newpipe.database.stream.StreamStatisticsEntry;
@@ -136,14 +136,8 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     private void bindSelection(final RecyclerView.ViewHolder holder, final LocalItem item) {
         final boolean selected = selectionState != null && selectionState.isSelected(item);
-        if (selected) {
-            final int accent = ThemeHelper.resolveColorFromAttr(holder.itemView.getContext(),
-                    android.R.attr.colorAccent);
-            // ~24% alpha overlay keeps the thumbnail and text readable
-            holder.itemView.setForeground(new ColorDrawable((accent & 0x00FFFFFF) | 0x3D000000));
-        } else {
-            holder.itemView.setForeground(null);
-        }
+        holder.itemView.setForeground(selected
+                ? Surfaces.selectionOverlay(holder.itemView.getContext()) : null);
     }
 
     public void addItems(@Nullable final List<? extends LocalItem> data) {

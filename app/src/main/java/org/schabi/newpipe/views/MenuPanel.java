@@ -5,7 +5,6 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
@@ -24,11 +23,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.shape.MaterialShapeDrawable;
-import com.google.android.material.shape.ShapeAppearanceModel;
 
 import org.schabi.newpipe.R;
-import org.schabi.newpipe.util.FloatingBar;
+import org.schabi.newpipe.ui.theme.Surfaces;
+import org.schabi.newpipe.util.Motion;
 import org.schabi.newpipe.util.ThemeHelper;
 
 import java.util.ArrayList;
@@ -113,15 +111,12 @@ public final class MenuPanel {
         overlay = (FrameLayout) LayoutInflater.from(activity)
                 .inflate(R.layout.playt_menu_panel, content, false);
         final View scrim = overlay.findViewById(R.id.panelScrim);
-        scrim.setBackgroundColor(scrimColor(ThemeHelper.isLightThemeSelected(activity)));
+        scrim.setBackgroundColor(Surfaces.scrim(activity));
         final LinearLayout card = overlay.findViewById(R.id.panelCard);
 
         // card: raised rounded surface
-        final MaterialShapeDrawable bg = new MaterialShapeDrawable(
-                ShapeAppearanceModel.builder().setAllCornerSizes(dp(26)).build());
-        bg.setFillColor(ColorStateList.valueOf(ThemeHelper.resolveColorFromAttr(activity,
-                com.google.android.material.R.attr.colorSurfaceContainerHigh)));
-        card.setBackground(bg);
+        card.setBackground(Surfaces.card(activity,
+                Surfaces.radius(activity, R.dimen.playt_radius_xl)));
         card.setClipToOutline(true);
         card.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
 
@@ -191,7 +186,7 @@ public final class MenuPanel {
             final int full = card.getHeight();
             apply(scrim, card, 0f, full);
             final ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(OPEN_MS);
-            a.setInterpolator(new FloatingBar.SpringInterpolator(0.7f));
+            a.setInterpolator(new Motion.SpringInterpolator(0.7f));
             a.addUpdateListener(v -> apply(scrim, card, (float) v.getAnimatedValue(), full));
             a.addListener(new AnimatorListenerAdapter() {
                 @Override
@@ -292,7 +287,7 @@ public final class MenuPanel {
                     && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 tile.setTooltipText(item.getTitle());
             }
-            FloatingBar.attachPressFeedback(tile);
+            Motion.attachPressFeedback(tile);
             tile.setOnClickListener(v -> dismiss(() -> onItem.accept(item)));
             row.addView(tile);
         }
@@ -360,7 +355,7 @@ public final class MenuPanel {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 button.setTooltipText(item.getTitle());
             }
-            FloatingBar.attachPressFeedback(button);
+            Motion.attachPressFeedback(button);
             button.setOnClickListener(v -> dismiss(() -> onItem.accept(item)));
             final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
             lp.setMarginStart(dp(8));
@@ -391,10 +386,5 @@ public final class MenuPanel {
 
     private int dp(final float v) {
         return Math.round(v * density);
-    }
-
-    /** Dim colour behind the card; a little lighter on light themes. */
-    public static int scrimColor(final boolean light) {
-        return light ? Color.argb(0x40, 0, 0, 0) : Color.argb(0x73, 0, 0, 0);
     }
 }

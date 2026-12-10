@@ -158,7 +158,7 @@ public final class InfoItemDialog {
                     .setImageResource(iconFor(entry.resource));
             ((TextView) tile.findViewById(R.id.tileLabel)).setText(tileLabel(activity, entry));
             tile.setContentDescription(entry.getString(activity));
-            org.schabi.newpipe.util.FloatingBar.attachPressFeedback(tile);
+            org.schabi.newpipe.util.Motion.attachPressFeedback(tile);
             tile.setOnClickListener(v -> run.accept(entry));
             tileRow.addView(tile);
         }

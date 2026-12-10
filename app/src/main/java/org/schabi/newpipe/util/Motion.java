@@ -1,8 +1,11 @@
 package org.schabi.newpipe.util;
 
+import android.annotation.SuppressLint;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AnimationUtils;
+import android.view.animation.Interpolator;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -12,9 +15,25 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.schabi.newpipe.R;
 
-/** Small motion touches for the View-based screens. */
+/** Motion for the View-based screens: springs, press feedback, list and title entrances. */
 public final class Motion {
     private Motion() { }
+
+    /** A damped spring: overshoots a little and settles, like iOS spring animations. */
+    public static final class SpringInterpolator implements Interpolator {
+        private final float bounciness;
+
+        /** @param bounciness 0.3 (stiff) to 0.7 (bouncy) */
+        public SpringInterpolator(final float bounciness) {
+            this.bounciness = bounciness;
+        }
+
+        @Override
+        public float getInterpolation(final float x) {
+            return (float) (Math.pow(2, -10 * x)
+                    * Math.sin((x - bounciness / 4) * (2 * Math.PI) / bounciness) + 1);
+        }
+    }
 
     /**
      * Let a list's items cascade in (fade + rise, one after another) whenever items arrive in
@@ -73,7 +92,7 @@ public final class Motion {
         titleView.setAlpha(0f);
         titleView.setTranslationY(rise);
         titleView.animate().alpha(1f).translationY(0f).setDuration(420)
-                .setInterpolator(new FloatingBar.SpringInterpolator(0.55f)).start();
+                .setInterpolator(new SpringInterpolator(0.55f)).start();
     }
 
     @Nullable
@@ -86,5 +105,39 @@ public final class Motion {
             }
         }
         return null;
+    }
+
+    /** A quick dip-and-bounce, used when something is selected. */
+    public static void springPop(@NonNull final View view) {
+        view.animate().cancel();
+        view.setScaleX(0.82f);
+        view.setScaleY(0.82f);
+        view.animate().scaleX(1f).scaleY(1f).setDuration(520)
+                .setInterpolator(new SpringInterpolator(0.45f)).start();
+    }
+
+    /**
+     * Make a tappable view dip slightly while pressed and spring back on release.
+     * The listener never consumes touches, so clicks, long presses and scrolling still work.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    public static void attachPressFeedback(@NonNull final View view) {
+        final Interpolator release = new SpringInterpolator(0.5f);
+        view.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(120)
+                            .setInterpolator(null).start();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(420)
+                            .setInterpolator(release).start();
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
     }
 }

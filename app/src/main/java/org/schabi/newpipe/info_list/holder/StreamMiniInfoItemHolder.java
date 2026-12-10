@@ -35,7 +35,7 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
 
         itemThumbnailView = itemView.findViewById(R.id.itemThumbnailView);
 
-        org.schabi.newpipe.util.FloatingBar.attachPressFeedback(itemView);
+        org.schabi.newpipe.util.Motion.attachPressFeedback(itemView);
 
         org.schabi.newpipe.util.RoundedCorners.thumbnail(itemThumbnailView);
         itemVideoTitleView = itemView.findViewById(R.id.itemVideoTitleView);

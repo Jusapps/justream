@@ -1,7 +1,6 @@
 package org.schabi.newpipe.info_list;
 
 import android.content.Context;
-import android.graphics.drawable.ColorDrawable;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,9 +33,9 @@ import org.schabi.newpipe.info_list.holder.StreamGridInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamMiniInfoItemHolder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.ui.theme.Surfaces;
 import org.schabi.newpipe.util.FallbackViewHolder;
 import org.schabi.newpipe.util.OnClickGesture;
-import org.schabi.newpipe.util.ThemeHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -127,14 +126,8 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     private void bindSelection(final RecyclerView.ViewHolder holder, final InfoItem item) {
         final boolean selected = selectionState != null && selectionState.isSelected(item);
-        if (selected) {
-            final int accent = ThemeHelper.resolveColorFromAttr(holder.itemView.getContext(),
-                    android.R.attr.colorAccent);
-            // ~24% alpha overlay keeps the thumbnail and text readable
-            holder.itemView.setForeground(new ColorDrawable((accent & 0x00FFFFFF) | 0x3D000000));
-        } else {
-            holder.itemView.setForeground(null);
-        }
+        holder.itemView.setForeground(selected
+                ? Surfaces.selectionOverlay(holder.itemView.getContext()) : null);
     }
 
     public void setFooterSupplier(@Nullable final Supplier<View> supplier) {

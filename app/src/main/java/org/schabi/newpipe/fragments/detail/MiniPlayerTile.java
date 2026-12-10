@@ -14,7 +14,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import org.schabi.newpipe.util.FloatingBar;
+import org.schabi.newpipe.util.Motion;
 import org.schabi.newpipe.views.CutoutCardDrawable;
 
 /**
@@ -368,7 +368,7 @@ final class MiniPlayerTile {
         final float fromY = y;
         final ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
         a.setDuration(420);
-        a.setInterpolator(new FloatingBar.SpringInterpolator(0.7f));
+        a.setInterpolator(new Motion.SpringInterpolator(0.7f));
         a.addUpdateListener(anim -> {
             final float f = (float) anim.getAnimatedValue();
             x = fromX + (toX - fromX) * f;

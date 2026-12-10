@@ -16,12 +16,9 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Gravity;
 import android.widget.RelativeLayout;
 
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
-import com.google.android.material.behavior.HideBottomViewOnScrollBehavior;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -44,7 +41,9 @@ import org.schabi.newpipe.settings.tabs.Tab;
 import org.schabi.newpipe.settings.tabs.TabsManager;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.ServiceHelper;
+import org.schabi.newpipe.ui.theme.Surfaces;
 import org.schabi.newpipe.util.ThemeHelper;
+import org.schabi.newpipe.views.CompactNavBar;
 import org.schabi.newpipe.views.ScrollableTabLayout;
 
 import java.util.ArrayList;
@@ -209,7 +208,7 @@ public class MainFragment extends BaseFragment
 
     /** Compact floating bar shown instead of the tab strip when tabs are at the bottom. */
     @Nullable
-    private org.schabi.newpipe.views.CompactNavBar navBar;
+    private CompactNavBar navBar;
 
     private void updateTabsIconAndDescription() {
         for (int i = 0; i < tabsList.size(); i++) {
@@ -261,7 +260,6 @@ public class MainFragment extends BaseFragment
         final ScrollableTabLayout tabLayout = binding.mainTabLayout;
         final ViewPager viewPager = binding.pager;
         final Context ctx = requireContext();
-        final float density = getResources().getDisplayMetrics().density;
 
         // the view may have been recreated: drop a bar that belonged to the old one
         if (navBar != null && navBar.getParent() != binding.mainRoot) {
@@ -280,13 +278,8 @@ public class MainFragment extends BaseFragment
         pagerParams.removeRule(BELOW);
         pagerParams.removeRule(ABOVE);
 
-        final int selectedColor = ThemeHelper.resolveColorFromAttr(ctx, R.attr.colorPrimary);
-        final int normalColor = ThemeHelper.resolveColorFromAttr(ctx,
-                com.google.android.material.R.attr.colorOnSurfaceVariant);
-        final ColorStateList iconTint = new ColorStateList(
-                new int[][]{{android.R.attr.state_selected}, {}},
-                new int[]{selectedColor, normalColor});
-        tabLayout.setTabIconTint(iconTint);
+        final int selectedColor = Surfaces.accent(ctx);
+        tabLayout.setTabIconTint(Surfaces.navTint(ctx));
 
         if (mainTabsPositionBottom) {
             // The strip stays (hidden) as the source of truth; a compact floating bar mirrors
@@ -295,19 +288,12 @@ public class MainFragment extends BaseFragment
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             hiddenLp.addRule(ALIGN_PARENT_TOP);
             binding.mainContent.addView(tabLayout, 0, hiddenLp);
-            tabLayout.setVisibility(View.GONE);
-
             if (navBar == null) {
-                navBar = new org.schabi.newpipe.views.CompactNavBar(ctx);
-                navBar.setId(R.id.playt_compact_nav_bar);
-                final CoordinatorLayout.LayoutParams lp = new CoordinatorLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-                lp.setMargins(0, 0, 0, Math.round(14 * density));
-                lp.setBehavior(new HideBottomViewOnScrollBehavior<View>());
-                binding.mainRoot.addView(navBar, lp);
+                navBar = CompactNavBar.attachTo(binding.mainRoot, tabLayout, true);
+            } else {
+                tabLayout.setVisibility(View.GONE);
+                navBar.bindTo(tabLayout);
             }
-            navBar.bindTo(tabLayout);
         } else {
             // Classic strip under the toolbar
             if (navBar != null) {
@@ -316,7 +302,6 @@ public class MainFragment extends BaseFragment
                 navBar = null;
             }
             tabLayout.setVisibility(View.VISIBLE);
-            org.schabi.newpipe.util.FloatingBar.removeSpring(tabLayout);
             final RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.addRule(ALIGN_PARENT_TOP);
@@ -338,17 +323,9 @@ public class MainFragment extends BaseFragment
     }
 
     /** Bring the floating bar back, e.g. after switching pages while it was scrolled away. */
-    @SuppressWarnings("unchecked")
     private void showFloatingTabBar() {
-        if (navBar == null) {
-            return;
-        }
-        final ViewGroup.LayoutParams lp = navBar.getLayoutParams();
-        if (lp instanceof CoordinatorLayout.LayoutParams
-                && ((CoordinatorLayout.LayoutParams) lp).getBehavior()
-                instanceof HideBottomViewOnScrollBehavior) {
-            ((HideBottomViewOnScrollBehavior<View>)
-                    ((CoordinatorLayout.LayoutParams) lp).getBehavior()).slideUp(navBar);
+        if (navBar != null) {
+            navBar.slideIn();
         }
     }
 

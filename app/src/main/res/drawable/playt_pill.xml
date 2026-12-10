@@ -4,7 +4,7 @@
     android:color="?attr/colorControlHighlight">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="14dp" />
+            <corners android:radius="@dimen/playt_radius_pill" />
             <solid android:color="@android:color/white" />
         </shape>
     </item>

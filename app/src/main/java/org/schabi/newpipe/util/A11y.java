@@ -27,7 +27,7 @@ public final class A11y {
             button.setScaleX(0.8f);
             button.setScaleY(0.8f);
             button.animate().scaleX(1f).scaleY(1f).setDuration(380)
-                    .setInterpolator(new FloatingBar.SpringInterpolator(0.6f)).start();
+                    .setInterpolator(new Motion.SpringInterpolator(0.6f)).start();
         }
         button.setTag(R.id.playt_last_title, icon);
         final int label;

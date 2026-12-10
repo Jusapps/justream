@@ -2,10 +2,7 @@ package org.schabi.newpipe.views;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -16,8 +13,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.transition.ChangeBounds;
@@ -25,13 +22,12 @@ import androidx.transition.Fade;
 import androidx.transition.TransitionManager;
 import androidx.transition.TransitionSet;
 
-import com.google.android.material.shape.MaterialShapeDrawable;
-import com.google.android.material.shape.ShapeAppearanceModel;
+import com.google.android.material.behavior.HideBottomViewOnScrollBehavior;
 import com.google.android.material.tabs.TabLayout;
 
 import org.schabi.newpipe.R;
-import org.schabi.newpipe.util.FloatingBar;
-import org.schabi.newpipe.util.ThemeHelper;
+import org.schabi.newpipe.ui.theme.Surfaces;
+import org.schabi.newpipe.util.Motion;
 
 /**
  * Compact floating navigation bar: only as wide as its items, centred. The selected item shows
@@ -59,7 +55,7 @@ public class CompactNavBar extends LinearLayout {
         public void onTabReselected(final TabLayout.Tab tab) {
             final View item = getChildAt(tab.getPosition());
             if (item != null) {
-                FloatingBar.springPop(item);
+                Motion.springPop(item);
             }
         }
     };
@@ -67,30 +63,49 @@ public class CompactNavBar extends LinearLayout {
     public CompactNavBar(@NonNull final Context context) {
         super(context);
         density = getResources().getDisplayMetrics().density;
-        selectedColor = ThemeHelper.resolveColorFromAttr(context,
-                androidx.appcompat.R.attr.colorPrimary);
-        normalColor = ThemeHelper.resolveColorFromAttr(context,
-                com.google.android.material.R.attr.colorOnSurfaceVariant);
+        selectedColor = Surfaces.accent(context);
+        normalColor = Surfaces.quiet(context);
 
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        final int pad = dp(6);
+        final int pad = Surfaces.px(context, R.dimen.playt_nav_padding);
         setPadding(pad, pad, pad, pad);
         setClipToPadding(false);
+        Surfaces.applyFloating(this, Surfaces.radius(context, R.dimen.playt_radius_l));
+    }
 
-        final boolean light = ThemeHelper.isLightThemeSelected(context);
-        final MaterialShapeDrawable bg = new MaterialShapeDrawable(
-                ShapeAppearanceModel.builder().setAllCornerSizes(dp(22)).build());
-        final int surface = ThemeHelper.resolveColorFromAttr(context,
-                com.google.android.material.R.attr.colorSurfaceContainerHigh);
-        bg.setFillColor(ColorStateList.valueOf(ColorUtils.setAlphaComponent(surface, 0xFA)));
-        bg.setStroke(Math.max(1f, 0.5f * density), light
-                ? Color.argb(0x14, 0, 0, 0) : Color.argb(0x1F, 255, 255, 255));
-        setBackground(bg);
-        setElevation(dp(10));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            setOutlineAmbientShadowColor(Color.argb(light ? 0x30 : 0x60, 0, 0, 0));
-            setOutlineSpotShadowColor(Color.argb(light ? 0x40 : 0x80, 0, 0, 0));
+    /**
+     * Add a bar to the bottom of {@code parent}, centred, mirroring {@code source}; the source
+     * tab layout is hidden. With {@code hideOnScroll} the bar slides away while a list scrolls
+     * down and comes back when it scrolls up.
+     */
+    @NonNull
+    public static CompactNavBar attachTo(@NonNull final CoordinatorLayout parent,
+                                         @NonNull final TabLayout source,
+                                         final boolean hideOnScroll) {
+        source.setVisibility(GONE);
+        final CompactNavBar bar = new CompactNavBar(parent.getContext());
+        bar.setId(R.id.playt_compact_nav_bar);
+        final CoordinatorLayout.LayoutParams lp = new CoordinatorLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        lp.bottomMargin = Surfaces.px(parent.getContext(), R.dimen.playt_nav_gap);
+        if (hideOnScroll) {
+            lp.setBehavior(new HideBottomViewOnScrollBehavior<View>());
+        }
+        parent.addView(bar, lp);
+        bar.bindTo(source);
+        return bar;
+    }
+
+    /** Bring the bar back if it was scrolled away, e.g. after switching pages. */
+    @SuppressWarnings("unchecked")
+    public void slideIn() {
+        if (getLayoutParams() instanceof CoordinatorLayout.LayoutParams
+                && ((CoordinatorLayout.LayoutParams) getLayoutParams()).getBehavior()
+                instanceof HideBottomViewOnScrollBehavior) {
+            ((HideBottomViewOnScrollBehavior<View>) ((CoordinatorLayout.LayoutParams)
+                    getLayoutParams()).getBehavior()).slideUp(this);
         }
     }
 
@@ -129,9 +144,10 @@ public class CompactNavBar extends LinearLayout {
         final LinearLayout item = new LinearLayout(ctx);
         item.setOrientation(HORIZONTAL);
         item.setGravity(Gravity.CENTER);
-        item.setMinimumWidth(dp(56));
+        item.setMinimumWidth(Surfaces.px(ctx, R.dimen.playt_nav_item_min_width));
         item.setPadding(dp(16), 0, dp(16), 0);
-        final LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT, dp(48));
+        final LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT,
+                Surfaces.px(ctx, R.dimen.playt_nav_item_height));
         item.setLayoutParams(lp);
 
         final ImageView icon = new ImageView(ctx);
@@ -168,7 +184,7 @@ public class CompactNavBar extends LinearLayout {
                 info.setSelected(host.isSelected());
             }
         });
-        FloatingBar.attachPressFeedback(item);
+        Motion.attachPressFeedback(item);
         item.setOnClickListener(v -> {
             final TabLayout.Tab t = source == null ? null : source.getTabAt(index);
             if (t != null) {
@@ -187,7 +203,7 @@ public class CompactNavBar extends LinearLayout {
                     .addTransition(new Fade(Fade.IN))
                     .setOrdering(TransitionSet.ORDERING_TOGETHER)
                     .setDuration(380)
-                    .setInterpolator(new FloatingBar.SpringInterpolator(0.6f));
+                    .setInterpolator(new Motion.SpringInterpolator(0.6f));
             if (getParent() instanceof android.view.ViewGroup) {
                 // the bar itself changes width, so animate within the parent
                 TransitionManager.beginDelayedTransition(
@@ -205,17 +221,10 @@ public class CompactNavBar extends LinearLayout {
             label.setTextColor(color);
             label.setVisibility(selected ? VISIBLE : GONE);
             if (selected && animate) {
-                FloatingBar.springPop(icon);
+                Motion.springPop(icon);
             }
             item.setPadding(dp(selected ? 14 : 16), 0, dp(selected ? 18 : 16), 0);
-            if (selected) {
-                final GradientDrawable tile = new GradientDrawable();
-                tile.setCornerRadius(dp(16));
-                tile.setColor(ColorUtils.setAlphaComponent(selectedColor, 0x30));
-                item.setBackground(tile);
-            } else {
-                item.setBackground(null);
-            }
+            item.setBackground(selected ? Surfaces.selectedTile(getContext()) : null);
         }
     }
 
