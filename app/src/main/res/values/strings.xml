@@ -1356,15 +1356,6 @@ Only add repositories you trust.</string>
     <string name="playt_auto_parked_off">Parked mode is off\nTurn it on in PlaYt settings to play video</string>
     <string name="playt_auto_moving">Paused while the vehicle is moving</string>
     <string name="playt_auto_nothing">Play a video in PlaYt on the phone</string>
-    <string name="playt_cast_to">Cast to</string>
-    <string name="playt_cast_tv">TV or Chromecast</string>
-    <string name="playt_cast_tv_hint">Plays on the TV in HD, through this phone</string>
-    <string name="playt_cast_phone">Phone or tablet with PlaYt</string>
-    <string name="playt_cast_stop">Stop casting to %s</string>
-    <string name="playt_casting_to">Casting to %s</string>
-    <string name="playt_cast_unavailable">Casting to a TV needs Google Play services</string>
-    <string name="playt_cast_failed">Couldn\'t start casting</string>
-    <string name="playt_cast_no_stream">This video can\'t be cast: connect the phone to the same Wi-Fi as the TV</string>
     <string name="playt_for_you_empty_title">Nothing here yet</string>
     <string name="playt_for_you_empty_body">Search for anything you like. Videos like it will show up here.</string>
     <string name="playt_menu_lives">Lives</string>
