@@ -290,6 +290,7 @@ public class MainFragment extends BaseFragment
             binding.mainContent.addView(tabLayout, 0, hiddenLp);
             if (navBar == null) {
                 navBar = CompactNavBar.attachTo(binding.mainRoot, tabLayout, true);
+                CompactNavBar.makeRoomInPages(binding.pager);
             } else {
                 tabLayout.setVisibility(View.GONE);
                 navBar.bindTo(tabLayout);

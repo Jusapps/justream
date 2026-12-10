@@ -782,6 +782,7 @@ public final class VideoDetailFragment
             navBar = CompactNavBar.attachTo((CoordinatorLayout) binding.tabLayout.getParent(),
                     binding.tabLayout, true);
             navBar.setVisibility(View.GONE);
+            CompactNavBar.makeRoomInPages(binding.viewPager);
         }
         binding.viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override

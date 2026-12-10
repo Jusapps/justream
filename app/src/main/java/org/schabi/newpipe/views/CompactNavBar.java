@@ -8,15 +8,20 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.widget.NestedScrollView;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.transition.ChangeBounds;
 import androidx.transition.Fade;
 import androidx.transition.TransitionManager;
@@ -96,6 +101,62 @@ public class CompactNavBar extends LinearLayout {
         parent.addView(bar, lp);
         bar.bindTo(source);
         return bar;
+    }
+
+    /**
+     * The bar floats over the pages, so the pages fill the screen down to the bottom edge and
+     * nothing stays empty when the bar slides away. Each page's list instead gets room at its
+     * end (scrolling content, not a fixed gap), so its last item can scroll clear of the bar.
+     */
+    public static void makeRoomInPages(@NonNull final ViewGroup pager) {
+        final int room = Surfaces.px(pager.getContext(), R.dimen.nav_item_height)
+                + 2 * Surfaces.px(pager.getContext(), R.dimen.nav_padding)
+                + Surfaces.px(pager.getContext(), R.dimen.nav_gap);
+        pager.setOnHierarchyChangeListener(new OnHierarchyChangeListener() {
+            @Override
+            public void onChildViewAdded(final View parent, final View page) {
+                addRoom(page, room);
+            }
+
+            @Override
+            public void onChildViewRemoved(final View parent, final View child) { }
+        });
+        for (int i = 0; i < pager.getChildCount(); i++) {
+            addRoom(pager.getChildAt(i), room);
+        }
+    }
+
+    private static void addRoom(@NonNull final View page, final int room) {
+        final View list = firstScrollable(page);
+        if (list != null && list.getTag(R.id.compact_nav_bar) == null) {
+            list.setTag(R.id.compact_nav_bar, Boolean.TRUE);
+            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(),
+                    list.getPaddingRight(), list.getPaddingBottom() + room);
+            ((ViewGroup) list).setClipToPadding(false);
+        }
+    }
+
+    @Nullable
+    private static View firstScrollable(@NonNull final View root) {
+        final java.util.ArrayDeque<View> queue = new java.util.ArrayDeque<>();
+        queue.add(root);
+        while (!queue.isEmpty()) {
+            final View v = queue.poll();
+            final boolean sideways = v instanceof RecyclerView
+                    && ((RecyclerView) v).getLayoutManager() != null
+                    && ((RecyclerView) v).getLayoutManager().canScrollHorizontally();
+            if (!sideways && (v instanceof RecyclerView || v instanceof NestedScrollView
+                    || v instanceof ScrollView)) {
+                return v;
+            }
+            if (v instanceof ViewGroup) {
+                final ViewGroup g = (ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    queue.add(g.getChildAt(i));
+                }
+            }
+        }
+        return null;
     }
 
     /** Bring the bar back if it was scrolled away, e.g. after switching pages. */
