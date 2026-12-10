@@ -1350,6 +1350,12 @@ Only add repositories you trust.</string>
     <string name="playt_filter_hint">Filter these results</string>
     <string name="playt_shorts">Shorts</string>
     <string name="playt_for_you">For you</string>
+    <string name="playt_auto_screen_label">PlaYt video</string>
+    <string name="playt_auto_parked_title">Parked mode (video on Android Auto)</string>
+    <string name="playt_auto_parked_summary">On: videos play on the Android Auto screen. Off: they pause. If the screen reports a moving vehicle, video pauses until it stops.</string>
+    <string name="playt_auto_parked_off">Parked mode is off\nTurn it on in PlaYt settings to play video</string>
+    <string name="playt_auto_moving">Paused while the vehicle is moving</string>
+    <string name="playt_auto_nothing">Play a video in PlaYt on the phone</string>
     <string name="playt_cast_to">Cast to</string>
     <string name="playt_cast_tv">TV or Chromecast</string>
     <string name="playt_cast_tv_hint">Plays on the TV in HD, through this phone</string>

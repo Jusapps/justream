@@ -247,7 +247,17 @@ public final class Player {
 
 
 
+    /** The player that exists right now, for screens outside its service (the car screen). */
+    @Nullable
+    private static java.lang.ref.WeakReference<Player> current;
+
+    @Nullable
+    public static Player getCurrent() {
+        return current == null ? null : current.get();
+    }
+
     public Player(@NonNull final PlayerServiceInterface service) {
+        current = new java.lang.ref.WeakReference<>(this);
         this.service = service;
         context = service.getInstance();
         prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -451,6 +461,9 @@ public final class Player {
     public void destroy() {
         if (DEBUG) {
             Log.d(TAG, "destroy() called");
+        }
+        if (getCurrent() == this) {
+            current = null;
         }
         
         // Close popup menus before destroying to prevent crash
@@ -1458,6 +1471,12 @@ public final class Player {
 
     public boolean isStopped() {
         return exoPlayerIsNull() || simpleExoPlayer.getPlaybackState() == ExoPlayer.STATE_IDLE;
+    }
+
+    /** The underlying ExoPlayer, for outputs outside this package (the car screen). */
+    @Nullable
+    public ExoPlayer getExoPlayer() {
+        return simpleExoPlayer;
     }
 
     public boolean isPlaying() {
