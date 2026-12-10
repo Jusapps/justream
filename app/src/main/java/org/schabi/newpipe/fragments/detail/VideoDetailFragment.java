@@ -138,10 +138,6 @@ public final class VideoDetailFragment
     public static final String KEY_FORCE_PLAY_FULLSCREEN = "force_play_fullscreen";
 
     private static final float MAX_OVERLAY_ALPHA = 1f;
-    /** The window for the video in the mini player card (card margin + inner offset). */
-    private static final float MINI_VIDEO_WIDTH_DP = 96f;
-    private static final float MINI_VIDEO_LEFT_DP = 12f;
-    private static final float MINI_VIDEO_TOP_DP = 7f;
     private static final float MAX_PLAYER_HEIGHT = 0.7f;
 
     public static final String ACTION_SHOW_MAIN_PLAYER =
@@ -244,6 +240,11 @@ public final class VideoDetailFragment
     private int selectedVideoStreamIndex = -1;
     private long pendingStartupTraceId;
     private BottomSheetBehavior<FrameLayout> bottomSheetBehavior;
+    /** the sheet holding this page; translated to wherever the floating mini player is */
+    @Nullable
+    private View playerSheet;
+    @Nullable
+    private MiniPlayerTile miniTile;
     private BroadcastReceiver broadcastReceiver;
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -746,14 +747,22 @@ public final class VideoDetailFragment
 
         // mini player card with a window the shrunken video shows through
         final float d = getResources().getDisplayMetrics().density;
-        binding.overlayLayout.setBackground(new org.schabi.newpipe.views.CutoutCardDrawable(
-                ThemeHelper.resolveColorFromAttr(requireContext(),
-                        com.google.android.material.R.attr.colorSurfaceContainerHigh),
-                ThemeHelper.resolveColorFromAttr(requireContext(),
-                        com.google.android.material.R.attr.colorOutlineVariant),
-                Math.max(1f, 0.5f * d), 16 * d,
-                new android.graphics.RectF(4 * d, 3 * d, (4 + MINI_VIDEO_WIDTH_DP) * d,
-                        (3 + MINI_VIDEO_WIDTH_DP * 9 / 16) * d), 10 * d));
+        final org.schabi.newpipe.views.CutoutCardDrawable card =
+                new org.schabi.newpipe.views.CutoutCardDrawable(
+                        ThemeHelper.resolveColorFromAttr(requireContext(),
+                                com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                        ThemeHelper.resolveColorFromAttr(requireContext(),
+                                com.google.android.material.R.attr.colorOutlineVariant),
+                        Math.max(1f, 0.5f * d), 16 * d, new android.graphics.RectF(), 10 * d);
+        card.setShadow(12 * d, 3 * d, android.graphics.Color.argb(
+                ThemeHelper.isLightThemeSelected(requireContext()) ? 0x38 : 0x90, 0, 0, 0));
+        binding.overlayLayout.setBackground(card);
+        miniTile = new MiniPlayerTile(PreferenceManager.getDefaultSharedPreferences(
+                requireContext()), binding.overlayLayout, binding.overlayThumbnail,
+                binding.overlayMetadataLayout, binding.overlayButtonsLayout,
+                binding.overlayChannelTextView, binding.overlayPlayQueueButton, card);
+        miniTile.applyLayout();
+        binding.getRoot().setHost(new MiniPlayerHost());
 
         pageAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(pageAdapter);
@@ -2767,7 +2776,8 @@ public final class VideoDetailFragment
         final int peekHeight = getResources().getDimensionPixelSize(R.dimen.mini_player_height);
         final ViewGroup holder = requireActivity().findViewById(R.id.fragment_holder);
         final int newBottomPadding;
-        if (showMore) {
+        if (showMore || (miniTile != null && miniTile.isTile())) {
+            // the floating tile hovers over the page instead of taking a strip of it
             newBottomPadding = 0;
         } else {
             newBottomPadding = peekHeight;
@@ -2803,7 +2813,10 @@ public final class VideoDetailFragment
         final boolean minimizeBySheet = inFullscreen
                 && PlayerHelper.getMinimizeGestureMode(requireContext())
                 == PlayerHelper.MinimizeGestureMode.MINIMIZE_GESTURE_FULLSCREEN_AND_NON_FULLSCREEN;
-        bottomSheetBehavior.setDraggable(!inFullscreen || minimizeBySheet);
+        // the floating tile is moved by dragging, so the sheet must not take the drag
+        final boolean floatingTile = miniTile != null && miniTile.isTile()
+                && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED;
+        bottomSheetBehavior.setDraggable((!inFullscreen || minimizeBySheet) && !floatingTile);
     }
 
     private void setupBottomPlayer() {
@@ -2812,6 +2825,7 @@ public final class VideoDetailFragment
         final AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) params.getBehavior();
 
         final FrameLayout bottomSheetLayout = activity.findViewById(R.id.fragment_player_holder);
+        playerSheet = bottomSheetLayout;
         bottomSheetBehavior = BottomSheetBehavior.from(bottomSheetLayout);
         bottomSheetState = sanitizeBottomSheetState(bottomSheetState);
         final int restoredState = bottomSheetState;
@@ -2851,6 +2865,7 @@ public final class VideoDetailFragment
                             manageSpaceAtTheBottom(false);
 
                             bottomSheetBehavior.setPeekHeight(peekHeight);
+                            updateBottomSheetDraggableForFullscreen();
                             // Disable click because overlay buttons located on top of buttons
                             // from the player
                             applyOverlayForState(newState);
@@ -2866,6 +2881,7 @@ public final class VideoDetailFragment
                             manageSpaceAtTheBottom(false);
 
                             bottomSheetBehavior.setPeekHeight(peekHeight);
+                            updateBottomSheetDraggableForFullscreen();
 
                             applyOverlayForState(newState);
                             if (isPlayerAvailable() && player.isFullscreen()) {
@@ -2967,6 +2983,7 @@ public final class VideoDetailFragment
     private void setOverlayLook(final AppBarLayout appBar,
                                 final AppBarLayout.Behavior behavior,
                                 final float slideOffset) {
+        positionPlayerSheet(slideOffset);
         // SlideOffset < 0 when mini player is about to close via swipe.
         // Stop animation in this case
         if (behavior == null || slideOffset < 0) {
@@ -3016,14 +3033,123 @@ public final class VideoDetailFragment
             top += v.getTop();
             v = v.getParent() instanceof View ? (View) v.getParent() : null;
         }
-        final float target = MINI_VIDEO_WIDTH_DP * density / width;
+        if (miniTile == null) {
+            return;
+        }
+        final float target = miniTile.videoWidth() / width;
         final float scale = 1f - f * (1f - target);
         video.setPivotX(0f);
         video.setPivotY(0f);
         video.setScaleX(scale);
         video.setScaleY(scale);
-        video.setTranslationX(f * (MINI_VIDEO_LEFT_DP * density - left));
-        video.setTranslationY(f * (MINI_VIDEO_TOP_DP * density - top));
+        video.setTranslationX(f * (miniTile.videoLeft() - left));
+        video.setTranslationY(f * (miniTile.videoTop() - top));
+    }
+
+    /**
+     * Move the sheet so the collapsed card lands where the floating tile is. Expanding or
+     * collapsing glides between the full page and the tile; hiding drops the tile off the bottom.
+     */
+    private void positionPlayerSheet(final float slideOffset) {
+        if (playerSheet == null || miniTile == null) {
+            return;
+        }
+        if (!miniTile.isTile() || slideOffset >= 1f) {
+            playerSheet.setTranslationX(0f);
+            playerSheet.setTranslationY(0f);
+            return;
+        }
+        final float[] t = miniTile.collapsedTranslation(playerSheet,
+                getResources().getDimensionPixelSize(R.dimen.mini_player_height));
+        if (slideOffset >= 0) {
+            playerSheet.setTranslationX(t[0] * (1f - slideOffset));
+            playerSheet.setTranslationY(t[1] * (1f - slideOffset));
+        } else {
+            playerSheet.setTranslationX(t[0]);
+            playerSheet.setTranslationY(t[1] * (1f + slideOffset));
+        }
+    }
+
+    /** Re-lay the collapsed mini player out after it was moved, resized, docked or popped out. */
+    private void refreshMiniPlayer() {
+        if (miniTile == null || binding == null) {
+            return;
+        }
+        miniTile.applyLayout();
+        shrinkVideoIntoMiniPlayer(1f);
+        positionPlayerSheet(0f);
+    }
+
+    /** Touch handling for the collapsed mini player: drag the tile, pinch to resize or dock. */
+    private final class MiniPlayerHost implements org.schabi.newpipe.views.MiniPlayerFrame.Host {
+        @Override
+        public boolean isMiniPlayer() {
+            return bottomSheetBehavior != null && playerSheet != null && miniTile != null
+                    && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED;
+        }
+
+        @Override
+        public boolean isFloatingTile() {
+            return miniTile != null && miniTile.isTile();
+        }
+
+        @Nullable
+        @Override
+        public View miniCard() {
+            return binding == null ? null : binding.overlayLayout;
+        }
+
+        @Override
+        public void onTileDrag(final float dx, final float dy) {
+            if (miniTile != null && playerSheet != null) {
+                miniTile.dragBy(dx, dy, playerSheet);
+                positionPlayerSheet(0f);
+            }
+        }
+
+        @Override
+        public void onTileDragEnd() {
+            if (miniTile != null && playerSheet != null) {
+                miniTile.settle(playerSheet, () -> positionPlayerSheet(0f));
+            }
+        }
+
+        @Override
+        public void onMiniPinch(final float scaleFactor) {
+            if (miniTile == null || playerSheet == null) {
+                return;
+            }
+            final boolean wasTile = miniTile.isTile();
+            if (miniTile.scaleBy(scaleFactor, playerSheet)) {
+                if (!wasTile) {
+                    onMiniModeChanged();
+                }
+                refreshMiniPlayer();
+            }
+        }
+
+        @Override
+        public void onMiniPinchEnd() {
+            if (miniTile == null || playerSheet == null) {
+                return;
+            }
+            if (miniTile.endPinch(playerSheet)) {
+                onMiniModeChanged();
+                refreshMiniPlayer();
+            } else {
+                refreshMiniPlayer();
+                miniTile.settle(playerSheet, () -> positionPlayerSheet(0f));
+            }
+        }
+
+        private void onMiniModeChanged() {
+            manageSpaceAtTheBottom(false);
+            updateBottomSheetDraggableForFullscreen();
+            if (binding != null) {
+                binding.overlayLayout.performHapticFeedback(
+                        android.view.HapticFeedbackConstants.CONTEXT_CLICK);
+            }
+        }
     }
 
     /**

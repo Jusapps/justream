@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<org.schabi.newpipe.views.MiniPlayerFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/video_item_detail"
@@ -686,10 +686,8 @@
         android:layout_marginStart="8dp"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="8dp"
-        android:elevation="6dp"
         android:alpha="1"
-        android:background="@drawable/playt_mini_player_card"
-        android:clipToOutline="true">
+        android:background="@drawable/playt_mini_player_card">
 
         <ImageButton
             android:id="@+id/overlay_thumbnail"
@@ -801,4 +799,4 @@
 
     </RelativeLayout>
 
-</FrameLayout>
+</org.schabi.newpipe.views.MiniPlayerFrame>

@@ -45,6 +45,11 @@ public class CustomBottomSheetBehavior extends BottomSheetBehavior<FrameLayout> 
             return false;
         }
 
+        // Two fingers on the mini player pinch it (resize it, or pop the bar out into a tile)
+        if (getState() == BottomSheetBehavior.STATE_COLLAPSED && event.getPointerCount() >= 2) {
+            return false;
+        }
+
         // The interception listens for the child view with the id "fragment_player_holder",
         // so the following two-finger gesture will be triggered only for the player view on
         // portrait and for the top controls (visible) on landscape.
