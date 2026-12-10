@@ -73,6 +73,18 @@ public final class PipePipeMigrations {
         }
     };
 
+    /** PlaYt: the popup used to play at 480p; it now matches the main player's 720p. */
+    public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+        @Override
+        protected void migrate(final Context context, final SharedPreferences preferences) {
+            final String key = context.getString(R.string.default_popup_resolution_key);
+            if ("480p".equals(preferences.getString(key, null))) {
+                preferences.edit().putString(key,
+                        context.getString(R.string.default_popup_resolution_value)).apply();
+            }
+        }
+    };
+
     public static final Migration MIGRATION_7_8 = new Migration(7, 8) {
         @Override
         protected void migrate(final Context context, final SharedPreferences preferences) {
@@ -89,9 +101,10 @@ public final class PipePipeMigrations {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
+            MIGRATION_8_9,
     };
 
-    public static final int VERSION = 8;
+    public static final int VERSION = 9;
 
     public static void initMigrations(final Context context, final boolean isFirstRun) {
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);

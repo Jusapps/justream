@@ -784,7 +784,7 @@
                     android:background="?attr/selectableItemBackground"
                     android:contentDescription="@string/title_activity_play_queue"
                     android:scaleType="center"
-                    android:src="@drawable/ic_list"
+                    android:src="@drawable/playt_pl_queue"
                     tools:ignore="RtlHardcoded" />
 
             <ImageButton
@@ -814,7 +814,7 @@
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
                 android:scaleType="center"
-                app:srcCompat="@drawable/ic_close"
+                app:srcCompat="@drawable/playt_pl_close"
                 tools:ignore="ContentDescription,RtlHardcoded" />
 
         </LinearLayout>

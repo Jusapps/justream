@@ -150,7 +150,7 @@ class PlayerLayoutController(private val player: Player) {
             binding.primaryControls.layoutParams.width = LinearLayout.LayoutParams.MATCH_PARENT
             binding.secondaryControls.visibility = View.INVISIBLE
             binding.moreOptionsButton.setImageDrawable(
-                AppCompatResources.getDrawable(player.context, R.drawable.ic_expand_more)
+                AppCompatResources.getDrawable(player.context, R.drawable.playt_pl_collapse)
             )
             binding.share.visibility = View.VISIBLE
             binding.switchCommentsVisibility.visibility =

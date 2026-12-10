@@ -16,6 +16,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.PlayerPopupCloseOverlayBinding
 import org.schabi.newpipe.player.helper.PlayerHelper
+import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
@@ -49,6 +50,60 @@ class PopupWindowController(private val player: Player) {
     var screenHeight: Float = 0f
         private set
 
+    /** Width / height of the video in the popup; the window takes the video's shape. */
+    var videoAspect: Float = 16f / 9f
+        private set
+
+    /** The tallest the popup gets: half the screen upright, most of it on its side. */
+    private fun maxPopupHeight(): Float =
+        screenHeight * if (screenHeight > screenWidth) 0.5f else 0.85f
+
+    /**
+     * Width and height for a popup about [width] wide showing [videoAspect]: never wider than
+     * the screen or taller than [maxPopupHeight], and its longer side at least the minimum.
+     */
+    private fun sizeFor(width: Float): Pair<Int, Int> {
+        val minimum = player.context.resources.getDimension(R.dimen.popup_minimum_width)
+        // upright, keep a margin at the sides so it reads as a floating window
+        val margin = if (screenHeight > screenWidth) {
+            2 * player.context.resources.displayMetrics.density * 12f
+        } else 0f
+        var w = width.coerceAtMost(screenWidth - margin)
+        var h = w / videoAspect
+        if (h > maxPopupHeight()) {
+            h = maxPopupHeight()
+            w = h * videoAspect
+        }
+        if (max(w, h) < minimum) {
+            val scale = minimum / max(w, h)
+            w *= scale
+            h *= scale
+        }
+        return w.toInt() to h.toInt()
+    }
+
+    /**
+     * The video's shape is known (or changed): reshape the popup to it, keeping about the same
+     * area and the same centre, so a vertical video gets a tall window instead of black bars.
+     */
+    fun onVideoAspect(aspect: Float) {
+        if (aspect <= 0f || aspect.isNaN()) return
+        val clamped = aspect.coerceIn(9f / 21f, 21f / 9f)
+        if (kotlin.math.abs(clamped - videoAspect) < 0.01f) return
+        videoAspect = clamped
+        val params = popupLayoutParams ?: return
+        if (anyPopupViewIsNull()) return
+        val area = params.width.toFloat() * params.height
+        val cx = params.x + params.width / 2
+        val cy = params.y + params.height / 2
+        updateScreenSize()
+        changePopupSize(kotlin.math.sqrt(area * videoAspect).toInt())
+        params.x = cx - params.width / 2
+        params.y = cy - params.height / 2
+        checkPopupPositionBounds()
+        windowManager!!.updateViewLayout(player.binding.root, params)
+    }
+
     @SuppressLint("RtlHardcoded")
     fun initPopup() {
         if (Player.DEBUG) {
@@ -62,8 +117,22 @@ class PopupWindowController(private val player: Player) {
 
         updateScreenSize()
 
+        // the video may already be playing (switched from the main player): use its shape now
+        player.simpleExoPlayer?.videoSize?.let { v ->
+            if (v.width > 0 && v.height > 0) {
+                var aspect = v.width * v.pixelWidthHeightRatio / v.height
+                if (v.unappliedRotationDegrees % 180 != 0) aspect = 1f / aspect
+                videoAspect = aspect.coerceIn(9f / 21f, 21f / 9f)
+            }
+        }
+
         popupLayoutParams = PlayerHelper.retrievePopupLayoutParamsFromPrefs(player)
         val params = popupLayoutParams!!
+        // the saved size is a width: give it the shape of the video
+        sizeFor(params.width.toFloat()).let { (w, h) ->
+            params.width = w
+            params.height = h
+        }
 
         player.binding.surfaceView.setHeights(params.height, params.height)
 
@@ -151,13 +220,7 @@ class PopupWindowController(private val player: Player) {
             return
         }
 
-        val minimumWidth = player.context.resources.getDimension(R.dimen.popup_minimum_width)
-        val actualWidth = when {
-            width.toFloat() > screenWidth -> screenWidth
-            width.toFloat() < minimumWidth -> minimumWidth
-            else -> width.toFloat()
-        }.toInt()
-        val actualHeight = PlayerHelper.getMinimumVideoHeight(width.toFloat()).toInt()
+        val (actualWidth, actualHeight) = sizeFor(width.toFloat())
         if (Player.DEBUG) {
             Log.d(TAG, "updatePopupSize() updated values:"
                     + "  width = [$actualWidth], height = [$actualHeight]")

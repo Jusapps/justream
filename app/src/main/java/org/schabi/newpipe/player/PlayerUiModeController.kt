@@ -228,6 +228,12 @@ class PlayerUiModeController(private val player: Player) {
         player.menuController.onVideoSizeChanged(videoSize.width, videoSize.height)
         isVerticalVideo = videoSize.width < videoSize.height
 
+        if (videoSize.width > 0 && videoSize.height > 0) {
+            var aspect = videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height
+            if (videoSize.unappliedRotationDegrees % 180 != 0) aspect = 1f / aspect
+            player.onPopupVideoAspect(aspect)
+        }
+
         if (isFullscreen) {
             applyVideoOrientation()
         }
@@ -254,7 +260,7 @@ class PlayerUiModeController(private val player: Player) {
         binding.screenRotationButton.setImageDrawable(
             AppCompatResources.getDrawable(
                 player.context,
-                if (isFullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen
+                if (isFullscreen) R.drawable.playt_pl_fullscreen_exit else R.drawable.playt_pl_fullscreen
             )
         )
         binding.screenRotationButton.contentDescription = player.context.getString(R.string.a11y_rotate)

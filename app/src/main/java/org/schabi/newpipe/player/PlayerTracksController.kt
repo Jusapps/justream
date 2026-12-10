@@ -78,9 +78,15 @@ class PlayerTracksController(private val player: Player) {
         if (trackSelector.parameters.getRendererDisabled(captionRendererIndex)
             || !selectedTracks.isPresent
         ) {
-            binding.captionTextView.setText(R.string.caption_none)
+            // a compact chip: dimmed "CC" when off, the language code when on
+            binding.captionTextView.text = "CC"
+            binding.captionTextView.alpha = 0.6f
+            binding.captionTextView.contentDescription = player.context.getString(R.string.caption_none)
         } else {
-            binding.captionTextView.text = selectedTracks.get().language
+            val language = selectedTracks.get().language
+            binding.captionTextView.text = language?.substringBefore('-')?.uppercase() ?: "CC"
+            binding.captionTextView.alpha = 1f
+            binding.captionTextView.contentDescription = language
         }
         binding.captionTextView.visibility =
             if (availableLanguages.isEmpty()) View.GONE else View.VISIBLE

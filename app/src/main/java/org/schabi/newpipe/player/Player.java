@@ -663,6 +663,11 @@ public final class Player {
      * @param width the new width, height is calculated with
      *              {@link PlayerHelper#getMinimumVideoHeight(float)}
      */
+    /** The video's shape is known: the popup window takes it. */
+    public void onPopupVideoAspect(final float aspect) {
+        popupWindowController.onVideoAspect(aspect);
+    }
+
     public void changePopupSize(final int width) {
         popupWindowController.changePopupSize(width);
     }

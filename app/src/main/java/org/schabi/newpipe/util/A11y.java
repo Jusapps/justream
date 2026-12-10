@@ -19,7 +19,9 @@ public final class A11y {
      */
     public static void setPlayPauseIcon(@NonNull final ImageView button, @DrawableRes final int icon) {
         final Object shown = button.getTag(R.id.playt_last_title);
-        button.setImageResource(icon);
+        // shown in the rounded PlaYt style; the label below still keys off the logical icon
+        button.setImageResource(icon == R.drawable.ic_pause ? R.drawable.playt_np_pause
+                : icon == R.drawable.ic_play_arrow ? R.drawable.playt_np_play : icon);
         if (shown != null && !shown.equals(icon) && button.isShown()) {
             // the icon changed while visible: pop it in so the state change reads clearly
             button.setScaleX(0.8f);
