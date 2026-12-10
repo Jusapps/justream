@@ -2,4 +2,6 @@
 <resources>
     <color name="contrastColor">@color/white</color>
     <color name="defaultIconTint">@color/white</color>
+    <!-- launch screen surface -->
+    <color name="playt_splash_bg">#150D0F</color>
 </resources>

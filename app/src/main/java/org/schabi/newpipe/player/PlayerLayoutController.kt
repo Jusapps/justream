@@ -161,6 +161,7 @@ class PlayerLayoutController(private val player: Player) {
                 }
             binding.sleepTimer.visibility = View.VISIBLE
             binding.switchMute.visibility = View.VISIBLE
+            binding.castPipePipe.visibility = View.VISIBLE
             binding.playerCloseButton.visibility =
                 if (player.isFullscreen) View.GONE else View.VISIBLE
             // Top controls have a large minHeight which is allows to drag the player

@@ -4,7 +4,7 @@
     <color name="contrastColor">@color/black</color>
     <color name="defaultIconTint">?android:attr/textColorPrimary</color>
 
-    <color name="ic_launcher_background">#CD201F</color>
+    <color name="ic_launcher_background">#F0565A</color>
     <color name="placeholder_background">#999999</color>
     <color name="placeholder_foreground">#6C6C6C</color>
 
@@ -96,4 +96,6 @@
     <color name="filler_segment">#7300ff</color>
     <color name="pending_segment">#ffffff</color>
 
+    <!-- launch screen surface -->
+    <color name="playt_splash_bg">#FFF4F1</color>
 </resources>

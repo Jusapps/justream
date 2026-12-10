@@ -137,9 +137,9 @@ public class MediaSessionManager {
         MediaSessionConnector.CustomActionProvider[] providers = new MediaSessionConnector.CustomActionProvider[4];
         // rewind/fast-forward go first so Android 13+ puts them in the freed previous/next slots
         providers[2] = seekActionProvider(context, callback, ACTION_FAST_REWIND, "Rewind",
-                R.drawable.exo_controls_rewind);
+                R.drawable.playt_np_rewind);
         providers[3] = seekActionProvider(context, callback, ACTION_FAST_FORWARD, "Fast-forward",
-                R.drawable.exo_controls_fastforward);
+                R.drawable.playt_np_forward);
         providers[0] = new MediaSessionConnector.CustomActionProvider() {
             @Override
             public void onCustomAction(@NonNull Player player, @NonNull String action, @Nullable Bundle extras) {
@@ -151,21 +151,30 @@ public class MediaSessionManager {
             @Nullable
             @Override
             public PlaybackStateCompat.CustomAction getCustomAction(Player player) {
-                switch (((PlayerMediaSession)callback).mode){
+                // the icon shows the current mode; tapping moves on to the next one
+                final String label;
+                final int icon;
+                switch (((PlayerMediaSession) callback).mode) {
+                    case 1:
+                        label = "Shuffle";
+                        icon = R.drawable.playt_np_shuffle;
+                        break;
+                    case 2:
+                        label = "Repeat one";
+                        icon = R.drawable.playt_np_repeat_one;
+                        break;
+                    case 3:
+                        label = "Repeat all";
+                        icon = R.drawable.playt_np_repeat;
+                        break;
                     case 0:
                     default:
-                        return new android.support.v4.media.session.PlaybackStateCompat.CustomAction.Builder(
-                                ACTION_CHANGE_PLAY_MODE, "Shuffle", R.drawable.shuffle_disabled).build();
-                    case 1:
-                        return new android.support.v4.media.session.PlaybackStateCompat.CustomAction.Builder(
-                                ACTION_CHANGE_PLAY_MODE, "Repeat all", R.drawable.exo_controls_shuffle_on).build();
-                    case 2:
-                        return new android.support.v4.media.session.PlaybackStateCompat.CustomAction.Builder(
-                                ACTION_CHANGE_PLAY_MODE, "Repeat none", R.drawable.exo_controls_repeat_one).build();
-                    case 3:
-                        return new android.support.v4.media.session.PlaybackStateCompat.CustomAction.Builder(
-                                ACTION_CHANGE_PLAY_MODE, "Repeat one", R.drawable.exo_controls_repeat_all).build();
+                        label = "Play in order";
+                        icon = R.drawable.playt_np_in_order;
+                        break;
                 }
+                return new PlaybackStateCompat.CustomAction.Builder(
+                        ACTION_CHANGE_PLAY_MODE, label, icon).build();
             }
         };
         providers[1] = new MediaSessionConnector.CustomActionProvider() {
@@ -180,8 +189,8 @@ public class MediaSessionManager {
             @Override
             public PlaybackStateCompat.CustomAction getCustomAction(Player player) {
                 // Close
-                return new android.support.v4.media.session.PlaybackStateCompat.CustomAction.Builder(
-                        ACTION_CLOSE, "Close", R.drawable.ic_close).build();
+                return new PlaybackStateCompat.CustomAction.Builder(
+                        ACTION_CLOSE, "Close", R.drawable.playt_np_close).build();
             }
         };
         sessionConnector.setCustomActionProviders(

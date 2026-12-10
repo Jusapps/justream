@@ -263,6 +263,22 @@
                         tools:ignore="RtlHardcoded,RtlSymmetry"
                         tools:text="1x" />
 
+                    <!-- cast sits in the main row, where it can be found -->
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/castPipePipe"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/cast_to_pipepipe"
+                        android:focusable="true"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/ic_cast"
+                        app:tint="@color/white"
+                        tools:ignore="RtlHardcoded" />
+
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/queueButton"
                         android:contentDescription="@string/a11y_play_queue"
@@ -376,21 +392,6 @@
                         android:padding="@dimen/player_main_buttons_padding"
                         android:scaleType="fitXY"
                         app:srcCompat="@drawable/ic_bullet_comment_enabled"
-                        app:tint="@color/white"
-                        tools:ignore="RtlHardcoded" />
-
-                    <androidx.appcompat.widget.AppCompatImageButton
-                        android:id="@+id/castPipePipe"
-                        android:layout_width="wrap_content"
-                        android:layout_height="35dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:contentDescription="@string/cast_to_pipepipe"
-                        android:focusable="true"
-                        android:padding="@dimen/player_main_buttons_padding"
-                        android:scaleType="fitXY"
-                        app:srcCompat="@drawable/ic_cast"
                         app:tint="@color/white"
                         tools:ignore="RtlHardcoded" />
 

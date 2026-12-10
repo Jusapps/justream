@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash: the animated PlaYt logo on a warm surface -->
+    <style name="OpeningTheme" parent="Base.OpeningTheme">
+        <item name="colorPrimary">@android:color/transparent</item>
+        <item name="colorPrimaryDark">@android:color/transparent</item>
+        <item name="colorAccent">@android:color/transparent</item>
+        <item name="android:windowBackground">@drawable/playt_splash_background</item>
+        <item name="android:windowSplashScreenBackground">@color/playt_splash_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/playt_splash_animated</item>
+        <item name="android:windowSplashScreenAnimationDuration">800</item>
+    </style>
+</resources>

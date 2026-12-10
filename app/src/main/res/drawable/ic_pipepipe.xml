@@ -1,3 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:height="192dp" android:viewportHeight="192.0" android:viewportWidth="192.0" android:width="192dp">
-<path android:fillColor="#FFFFFFFF" android:pathData="m31 69.7v-11.9h59.1v-11.8h-11.8v-23.6h-11.8v11.8h11.8 11.8v11.8h11.8 11.8v-11.8h11.8v-11.8h-11.8v11.8h-11.8v23.6h59.1v11.9h11.8v76.7h-141.8v11.9h17.8v11.8h11.8v-11.8h70.9v11.8h11.8v-11.8h17.7v-10.7-66.1h-11.8v-11.8h-106.4v11.8h-11.8v64.9h-11.8v-76.7c-0.6 0 11.8 0 11.8 0z "/>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PlaYt glyph: notification small icon and placeholder -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="60" android:viewportHeight="60">
+    <group android:translateX="-26" android:translateY="-25">
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.4" android:pathData="M41.24,39.10Q33.55,36.90 35.49,44.66L42.74,73.77Q44.68,81.53 50.43,75.97L72.01,55.13Q77.77,49.58 70.08,47.37Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M50.37,36.75Q43.88,33.00 43.88,40.50L43.88,67.50Q43.88,75.00 50.37,71.25L73.75,57.75Q80.25,54.00 73.75,50.25Z" />
+    </group>
 </vector>

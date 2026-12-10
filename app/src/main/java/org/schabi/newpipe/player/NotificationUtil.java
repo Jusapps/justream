@@ -130,8 +130,9 @@ public final class NotificationUtil {
                 .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                 .setShowWhen(false)
                 .setSmallIcon(R.drawable.ic_pipepipe)
-                .setColor(ContextCompat.getColor(contextProvider,
-                        R.color.dark_background_color))
+                // before Android 13 the colourised card takes this colour: pick it from the video
+                .setColor(artColor(player.getThumbnail(), ContextCompat.getColor(contextProvider,
+                        R.color.dark_background_color)))
                 .setColorized(player.getPrefs().getBoolean(
                         contextProvider.getString(R.string.notification_colorize_key), true));
 
@@ -420,6 +421,40 @@ public final class NotificationUtil {
     /////////////////////////////////////////////////////
     // BITMAP
     /////////////////////////////////////////////////////
+
+    /**
+     * A rich, dark-enough colour from the thumbnail for the colourised notification, so the white
+     * text stays readable; the fallback when there is no thumbnail or it is grey.
+     */
+    static int artColor(@Nullable final Bitmap art, final int fallback) {
+        if (art == null || art.isRecycled()) {
+            return fallback;
+        }
+        final Bitmap small = Bitmap.createScaledBitmap(art, 24, 24, true);
+        final float[] hsv = new float[3];
+        final float[] best = new float[3];
+        float bestScore = 0f;
+        for (int y = 0; y < small.getHeight(); y++) {
+            for (int x = 0; x < small.getWidth(); x++) {
+                android.graphics.Color.colorToHSV(small.getPixel(x, y), hsv);
+                // favour saturated mid-tones over near-black or washed-out pixels
+                final float score = hsv[1] * (1f - Math.abs(hsv[2] - 0.6f));
+                if (score > bestScore) {
+                    bestScore = score;
+                    System.arraycopy(hsv, 0, best, 0, 3);
+                }
+            }
+        }
+        if (small != art) {
+            small.recycle();
+        }
+        if (bestScore < 0.15f) {
+            return fallback;
+        }
+        best[1] = Math.min(best[1], 0.75f);
+        best[2] = Math.min(best[2], 0.42f);
+        return android.graphics.Color.HSVToColor(best);
+    }
 
     private void setLargeIcon(final NotificationCompat.Builder builder, final Player player) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

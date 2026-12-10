@@ -8,7 +8,7 @@
         <item name="colorPrimaryDark">@android:color/transparent</item>
         <item name="colorAccent">@android:color/transparent</item>
 
-        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:windowBackground">@drawable/playt_splash_background</item>
     </style>
 
     <!-- Base Theme: Material 3, "Clean" direction -->
