@@ -178,10 +178,8 @@ public final class BookmarkFragment extends BaseLocalListFragment<List<PlaylistL
 
             @Override
             public void held(final LocalItem selectedItem) {
-                if (selectedItem instanceof PlaylistMetadataEntry) {
-                    showLocalDialog((PlaylistMetadataEntry) selectedItem);
-                } else if (selectedItem instanceof PlaylistRemoteEntity) {
-                    showRemoteDeleteDialog((PlaylistRemoteEntity) selectedItem);
+                if (!startSelection(selectedItem)) {
+                    showItemOptions(selectedItem);
                 }
             }
 
@@ -360,6 +358,15 @@ public final class BookmarkFragment extends BaseLocalListFragment<List<PlaylistL
                                     @NonNull final MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_bookmark, menu);
+    }
+
+    @Override
+    protected void showItemOptions(@NonNull final LocalItem item) {
+        if (item instanceof PlaylistMetadataEntry) {
+            showLocalDialog((PlaylistMetadataEntry) item);
+        } else if (item instanceof PlaylistRemoteEntity) {
+            showRemoteDeleteDialog((PlaylistRemoteEntity) item);
+        }
     }
 
     @Override

@@ -27,6 +27,7 @@ import org.schabi.newpipe.fragments.BaseStateFragment;
 import org.schabi.newpipe.fragments.list.ListViewContract;
 import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.util.ThemeHelper;
+import org.schabi.newpipe.util.selection.DragSelect;
 import org.schabi.newpipe.util.selection.SelectionController;
 import org.schabi.newpipe.util.selection.SelectionToolbar;
 import org.schabi.newpipe.util.selection.StreamSelectionActions;
@@ -66,6 +67,8 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
     protected final SelectionController<Long> selection = new SelectionController<>();
     @Nullable
     private SelectionToolbar selectionToolbar;
+    @Nullable
+    private DragSelect<Long> dragSelect;
     private final CompositeDisposable selectionDisposables = new CompositeDisposable();
     private ViewBinding headerRootBinding;
     private ViewBinding footerRootBinding;
@@ -194,6 +197,11 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
         org.schabi.newpipe.util.Motion.cascadeOnLoad(itemsList, itemListAdapter);
 
         if (getSelectionMenu() != 0) {
+            dragSelect = new DragSelect<>(itemsList, selection, position -> {
+                final LocalItem shown = itemListAdapter == null
+                        ? null : itemListAdapter.itemAt(position);
+                return shown == null ? null : getSelectionKey(shown);
+            });
             itemListAdapter.setSelectionState(item -> {
                 final Long key = getSelectionKey(item);
                 return key != null && selection.isSelected(key);
@@ -303,6 +311,24 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
         return true;
     }
 
+    /**
+     * Long-press: selects the item (a drag then selects more).
+     *
+     * @return false if this item can't be selected, so the caller can do something else
+     */
+    protected boolean startSelection(@NonNull final LocalItem item) {
+        final Long key = getSelectionMenu() == 0 ? null : getSelectionKey(item);
+        if (key == null || dragSelect == null) {
+            return false;
+        }
+        dragSelect.begin(key);
+        return true;
+    }
+
+    /** The item's own menu, offered as "More options" while it is the only one selected. */
+    protected void showItemOptions(@NonNull final LocalItem item) {
+    }
+
     /** @return true if selection mode was active and has been exited */
     protected boolean exitSelectionOnBack() {
         if (selection.isActive()) {
@@ -367,7 +393,13 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
             return true;
         }
         final int id = item.getItemId();
-        if (id == R.id.action_selection_select_all) {
+        if (id == R.id.action_selection_more) {
+            final List<LocalItem> chosen = getSelectedItems();
+            selection.exit();
+            if (chosen.size() == 1) {
+                showItemOptions(chosen.get(0));
+            }
+        } else if (id == R.id.action_selection_select_all) {
             selection.selectAll(getSelectionKeys(itemListAdapter.getCurrentItemsList()));
         } else if (id == R.id.action_selection_invert) {
             selection.invert(getSelectionKeys(itemListAdapter.getCurrentItemsList()));

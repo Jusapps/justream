@@ -1,6 +1,7 @@
 package org.schabi.newpipe.util.selection;
 
 import android.app.Activity;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +43,9 @@ public final class SelectionToolbar {
         this.controller = controller;
         toolbar.getMenu().clear();
         toolbar.inflateMenu(menuRes);
+        // long-press selects now, so the item's own menu lives here (one item selected)
+        toolbar.getMenu().add(Menu.NONE, R.id.action_selection_more, Menu.CATEGORY_SECONDARY,
+                R.string.a11y_more_options);
         toolbar.setNavigationOnClickListener(v -> controller.exit());
         toolbar.setOnMenuItemClickListener(actionListener::onSelectionAction);
     }
@@ -100,6 +104,9 @@ public final class SelectionToolbar {
             item.setEnabled(count > 0
                     || id == R.id.action_selection_select_all
                     || id == R.id.action_selection_invert);
+            if (id == R.id.action_selection_more) {
+                item.setVisible(count == 1);
+            }
         }
         if (wasHidden) {
             toolbar.post(() -> {

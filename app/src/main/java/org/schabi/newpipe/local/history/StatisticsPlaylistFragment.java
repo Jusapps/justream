@@ -197,11 +197,18 @@ public class StatisticsPlaylistFragment
 
             @Override
             public void held(final LocalItem selectedItem) {
-                if (selectedItem instanceof StreamStatisticsEntry) {
-                    showInfoItemDialog((StreamStatisticsEntry) selectedItem);
+                if (!startSelection(selectedItem)) {
+                    showItemOptions(selectedItem);
                 }
             }
         });
+    }
+
+    @Override
+    protected void showItemOptions(@NonNull final LocalItem item) {
+        if (item instanceof StreamStatisticsEntry) {
+            showInfoItemDialog((StreamStatisticsEntry) item);
+        }
     }
 
     @Override

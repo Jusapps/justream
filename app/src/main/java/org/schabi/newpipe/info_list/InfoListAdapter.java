@@ -330,6 +330,14 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         return shownList().size();
     }
 
+    /** The item shown at {@code adapterPosition}, or null for the header, footer or none. */
+    @Nullable
+    public InfoItem itemAt(final int adapterPosition) {
+        final int index = adapterPosition - (hasHeader() ? 1 : 0);
+        final List<InfoItem> shown = shownList();
+        return index >= 0 && index < shown.size() ? shown.get(index) : null;
+    }
+
     public List<InfoItem> getItemsList() {
         return isSorted() ? sortedItemList : infoItemList;
     }

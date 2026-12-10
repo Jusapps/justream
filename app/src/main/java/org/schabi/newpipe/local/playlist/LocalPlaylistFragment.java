@@ -293,8 +293,8 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
 
             @Override
             public void held(final LocalItem selectedItem) {
-                if (selectedItem instanceof PlaylistStreamEntry) {
-                    showInfoItemDialog((PlaylistStreamEntry) selectedItem);
+                if (!startSelection(selectedItem)) {
+                    showItemOptions(selectedItem);
                 }
             }
 
@@ -528,6 +528,13 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
             public void onComplete() {
             }
         };
+    }
+
+    @Override
+    protected void showItemOptions(@NonNull final LocalItem item) {
+        if (item instanceof PlaylistStreamEntry) {
+            showInfoItemDialog((PlaylistStreamEntry) item);
+        }
     }
 
     @Override

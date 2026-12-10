@@ -79,6 +79,10 @@ public final class SelectionController<K extends Serializable> {
         }
         if (!selectedKeys.remove(key)) {
             selectedKeys.add(key);
+        } else if (selectedKeys.isEmpty()) {
+            // unselecting the last item ends the selection, as in photo galleries
+            exit();
+            return;
         }
         notifyChanged();
     }

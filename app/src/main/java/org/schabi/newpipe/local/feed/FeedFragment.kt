@@ -85,6 +85,7 @@ import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.DeviceUtils
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.NavigationHelper
+import org.schabi.newpipe.util.selection.DragSelect
 import org.schabi.newpipe.util.selection.SelectionController
 import org.schabi.newpipe.util.selection.SelectionToolbar
 import org.schabi.newpipe.util.selection.StreamSelectionActions
@@ -123,6 +124,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
     private val selection = SelectionController<Long>()
     private var selectionToolbar: SelectionToolbar? = null
+    private var dragSelect: DragSelect<Long>? = null
 
     private var autoBackgroundPlaying = false
     private var randomBackgroundPlaying = false
@@ -233,6 +235,14 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         })
 
         feedBinding.itemsList.adapter = groupAdapter
+        // long-press selects a video, dragging on selects more
+        dragSelect = DragSelect(feedBinding.itemsList, selection) { position ->
+            if (position in 0 until groupAdapter.itemCount) {
+                (groupAdapter.getItem(position) as? StreamItem)?.streamWithState?.stream?.uid
+            } else {
+                null
+            }
+        }
         setupListViewMode()
 
         selection.setListener { controller ->
@@ -371,6 +381,13 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         when (item.itemId) {
             R.id.action_selection_select_all -> selection.selectAll(shownKeys)
             R.id.action_selection_invert -> selection.invert(shownKeys)
+            R.id.action_selection_more -> {
+                val chosen = originalItems.filter { selection.isSelected(it.streamWithState.stream.uid) }
+                selection.exit()
+                chosen.singleOrNull()?.let {
+                    showInfoItemDialog(it.streamWithState.stream.toStreamInfoItem())
+                }
+            }
             else -> {
                 // in the order they are shown, including ones hidden by the search filter
                 val streams = originalItems
@@ -423,15 +440,11 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 //        activity.supportActionBar?.subtitle = groupName
 
         inflater.inflate(R.menu.menu_feed_fragment, menu)
-        inflater.inflate(R.menu.menu_multi_select, menu)
         updateTogglePlayedItemsButton(menu.findItem(R.id.menu_item_feed_toggle_played_items))
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_multi_select) {
-            selection.enter()
-            return true
-        } else if (item.itemId == R.id.menu_item_feed_toggle_played_items) {
+        if (item.itemId == R.id.menu_item_feed_toggle_played_items) {
             showPlayedItems = !item.isChecked
             updateTogglePlayedItemsButton(item)
             viewModel.togglePlayedItems(showPlayedItems)
@@ -481,6 +494,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
         selection.setListener(null)
         feedBinding.itemsList.adapter = null
+        dragSelect = null
         _feedBinding = null
         playlistControlBinding?.let { binding ->
             binding.playlistCtrlPlayAllButton.setOnClickListener(null)
@@ -800,7 +814,12 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
         override fun onItemLongClick(item: Item<*>, view: View): Boolean {
             if (item is StreamItem && !isRefreshing) {
-                showInfoItemDialog(item.streamWithState.stream.toStreamInfoItem())
+                val drag = dragSelect
+                if (drag != null) {
+                    drag.begin(item.streamWithState.stream.uid)
+                } else {
+                    showInfoItemDialog(item.streamWithState.stream.toStreamInfoItem())
+                }
                 return true
             }
             return false

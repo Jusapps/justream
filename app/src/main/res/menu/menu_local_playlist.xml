@@ -14,11 +14,6 @@
         android:title="@string/sort"
         app:showAsAction="ifRoom"
         android:icon="@drawable/ic_sort" />
-
-    <item
-        android:id="@+id/action_multi_select"
-        android:title="@string/multi_select"
-        app:showAsAction="never" />
     <item
         android:id="@+id/menu_item_share_playlist"
         android:icon="@drawable/ic_share"

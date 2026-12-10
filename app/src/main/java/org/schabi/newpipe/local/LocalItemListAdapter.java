@@ -308,6 +308,14 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
         return localItems.size() + (header != null ? 1 : 0);
     }
 
+    /** The item shown at {@code adapterPosition}, or null for the header, footer or none. */
+    @Nullable
+    public LocalItem itemAt(final int adapterPosition) {
+        final int index = adapterPosition - (header != null ? 1 : 0);
+        final List<LocalItem> shown = isFilterEnabled ? filteredItems : localItems;
+        return index >= 0 && index < shown.size() ? shown.get(index) : null;
+    }
+
     public ArrayList<LocalItem> getItemsList() {
         return localItems;
     }

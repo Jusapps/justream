@@ -46,6 +46,7 @@ import org.schabi.newpipe.util.OnClickGesture;
 import org.schabi.newpipe.util.StateSaver;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.ToolbarFilterHelper;
+import org.schabi.newpipe.util.selection.DragSelect;
 import org.schabi.newpipe.util.selection.SelectionController;
 import org.schabi.newpipe.util.selection.SelectionToolbar;
 import org.schabi.newpipe.util.selection.StreamSelectionActions;
@@ -80,6 +81,8 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
     protected final SelectionController<String> selection = new SelectionController<>();
     @Nullable
     private SelectionToolbar selectionToolbar;
+    @Nullable
+    private DragSelect<String> dragSelect;
     private final CompositeDisposable selectionDisposables = new CompositeDisposable();
     private static final String SELECTION_STATE_KEY = "list_selection";
     private int focusedPosition = -1;
@@ -463,6 +466,10 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         org.schabi.newpipe.util.Motion.cascadeOnLoad(itemsList, infoListAdapter);
 
         if (supportsMultiSelect()) {
+            dragSelect = new DragSelect<>(itemsList, selection, position -> {
+                final InfoItem shown = infoListAdapter.itemAt(position);
+                return shown == null ? null : getSelectionKey(shown);
+            });
             infoListAdapter.setSelectionState(item -> {
                 final String key = getSelectionKey(item);
                 return key != null && selection.isSelected(key);
@@ -505,7 +512,13 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
 
             @Override
             public void held(final StreamInfoItem selectedItem) {
-                showInfoItemDialog(selectedItem);
+                // long-press selects (drag on to select more); the item menu is in the bar
+                final String key = getSelectionKey(selectedItem);
+                if (supportsMultiSelect() && dragSelect != null && key != null) {
+                    dragSelect.begin(key);
+                } else {
+                    showInfoItemDialog(selectedItem);
+                }
             }
         });
 
@@ -729,17 +742,10 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
             supportActionBar.setDisplayShowTitleEnabled(true);
             supportActionBar.setDisplayHomeAsUpEnabled(!useAsFrontPage);
         }
-        if (supportsMultiSelect()) {
-            inflater.inflate(R.menu.menu_multi_select, menu);
-        }
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
-        if (item.getItemId() == R.id.action_multi_select && supportsMultiSelect()) {
-            selection.enter();
-            return true;
-        }
         return super.onOptionsItemSelected(item);
     }
 
@@ -809,6 +815,13 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
             return true;
         } else if (id == R.id.action_selection_invert) {
             selection.invert(getStreamKeys());
+            return true;
+        } else if (id == R.id.action_selection_more) {
+            final List<StreamInfoItem> chosen = getStreamItems(true);
+            selection.exit();
+            if (chosen.size() == 1) {
+                showInfoItemDialog(chosen.get(0));
+            }
             return true;
         }
         final boolean handled = StreamSelectionActions.handle(this, selectionDisposables, item,
