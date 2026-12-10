@@ -143,6 +143,7 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/playerCloseButton"
+                        android:tooltipText="@string/a11y_close"
                         android:paddingStart="6dp"
                         android:paddingEnd="6dp"
                         android:paddingTop="6dp"
@@ -215,57 +216,45 @@
 
                             <org.schabi.newpipe.views.NewPipeTextView
                                 android:id="@+id/audioTrackTextView"
+                                android:tooltipText="@string/player_control_audio_track"
                                 android:layout_width="wrap_content"
-                                android:layout_height="35dp"
                                 android:layout_gravity="right"
                                 android:layout_marginEnd="8dp"
-                                android:background="@drawable/player_pill"
-                                android:ellipsize="end"
-                                android:gravity="center"
-                                android:minWidth="0dp"
-                                android:paddingHorizontal="12dp"
-                                android:singleLine="true"
-                                android:textColor="@android:color/white"
-                                android:textStyle="bold"
                                 android:visibility="gone"
                                 tools:ignore="HardcodedText,RtlHardcoded"
                                 tools:text="English (United States) original"
-                                tools:visibility="visible" />
+                                tools:visibility="visible"
+                                style="@style/Widget.App.PlayerControl"
+                                android:drawableStart="@drawable/pl_audio_track"
+                                android:maxWidth="150dp" />
                         </FrameLayout>
 
                     </LinearLayout>
 
                     <org.schabi.newpipe.views.NewPipeTextView
                         android:id="@+id/qualityTextView"
+                        android:tooltipText="@string/player_control_quality"
                         android:layout_width="wrap_content"
-                        android:layout_height="35dp"
                         android:layout_marginEnd="8dp"
-                        android:background="@drawable/player_pill"
-                        android:gravity="center"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="@android:color/white"
-                        android:textStyle="bold"
                         tools:ignore="HardcodedText,RtlHardcoded"
-                        tools:text="720p" />
+                        tools:text="720p"
+                        style="@style/Widget.App.PlayerControl"
+                        android:drawableStart="@drawable/pl_quality" />
 
                     <org.schabi.newpipe.views.NewPipeTextView
                         android:id="@+id/playbackSpeed"
+                        android:tooltipText="@string/player_control_speed"
                         android:layout_width="wrap_content"
-                        android:layout_height="35dp"
                         android:layout_marginEnd="8dp"
-                        android:background="@drawable/player_pill"
-                        android:gravity="center"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="@android:color/white"
-                        android:textStyle="bold"
                         tools:ignore="RtlHardcoded,RtlSymmetry"
-                        tools:text="1x" />
+                        tools:text="1x"
+                        style="@style/Widget.App.PlayerControl"
+                        android:drawableStart="@drawable/pl_speed" />
 
                     <!-- cast sits in the main row, where it can be found -->
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/castPipePipe"
+                        android:tooltipText="@string/cast_to_pipepipe"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
                         android:layout_marginEnd="4dp"
@@ -281,6 +270,7 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/queueButton"
+                        android:tooltipText="@string/a11y_play_queue"
                         android:contentDescription="@string/a11y_play_queue"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
@@ -301,6 +291,7 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/segmentsButton"
+                        android:tooltipText="@string/a11y_segments"
                         android:contentDescription="@string/a11y_segments"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
@@ -321,6 +312,7 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/moreOptionsButton"
+                        android:tooltipText="@string/a11y_more_options"
                         android:contentDescription="@string/a11y_more_options"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
@@ -346,17 +338,13 @@
 
                     <org.schabi.newpipe.views.NewPipeTextView
                         android:id="@+id/resizeTextView"
+                        android:tooltipText="@string/player_control_resize"
                         android:layout_width="wrap_content"
-                        android:layout_height="35dp"
                         android:layout_marginEnd="8dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center"
-                        android:minWidth="50dp"
-                        android:padding="@dimen/player_main_buttons_padding"
-                        android:textColor="@android:color/white"
-                        android:textStyle="bold"
                         tools:ignore="HardcodedText,RtlHardcoded"
-                        tools:text="FIT" />
+                        tools:text="FIT"
+                        style="@style/Widget.App.PlayerControl"
+                        android:drawableStart="@drawable/pl_resize" />
 
                     <FrameLayout
                         android:layout_width="0dp"
@@ -365,20 +353,14 @@
 
                         <org.schabi.newpipe.views.NewPipeTextView
                             android:id="@+id/captionTextView"
+                            android:tooltipText="@string/player_control_captions"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
-                            android:background="?attr/selectableItemBackground"
-                            android:ellipsize="end"
-                            android:gravity="center|left"
-                            android:lines="1"
-                            android:minWidth="50dp"
-                            android:minHeight="35dp"
-                            android:padding="@dimen/player_main_buttons_padding"
-                            android:textColor="@android:color/white"
-                            android:textStyle="bold"
                             tools:ignore="RelativeOverlap,RtlHardcoded"
-                            tools:text="English" />
+                            tools:text="English"
+                            style="@style/Widget.App.PlayerControl"
+                            android:drawableStart="@drawable/pl_captions"
+                            android:maxWidth="180dp" />
 
                     </FrameLayout>
 
@@ -399,6 +381,7 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/share"
+                        android:tooltipText="@string/share"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginEnd="8dp"

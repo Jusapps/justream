@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names of the player's controls: shown when a control is pressed and held, so anyone can
+     find out what a button does without trying it. -->
+<resources>
+    <string name="player_control_quality">Video quality</string>
+    <string name="player_control_speed">Playback speed</string>
+    <string name="player_control_captions">Captions</string>
+    <string name="player_control_audio_track">Audio language</string>
+    <string name="player_control_resize">Fit to screen</string>
+</resources>

@@ -152,6 +152,29 @@
         <item name="colorPrimary">#FFFFFF</item>
     </style>
 
+    <!-- Player controls that show a value (quality, speed, captions, audio track, resize):
+         an icon from the player set with a small light label, so they read as controls
+         like the icon buttons beside them rather than as bold text. -->
+    <style name="Widget.App.PlayerControl" parent="">
+        <item name="android:layout_height">40dp</item>
+        <item name="android:minWidth">40dp</item>
+        <item name="android:background">@drawable/player_control_bg</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/on_video</item>
+        <item name="android:shadowColor">@color/on_video_chip</item>
+        <item name="android:shadowRadius">4</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+
     <!-- Accent overlays, applied on top of the service theme by ui/theme/ThemeOverlays.
          Each service has one accent and everything coloured is built from it; settings come
          after (eye protection, plugin themes, wallpaper colours) and so take priority. -->

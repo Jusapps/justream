@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player control with a value (quality, speed, captions, audio, resize): no box of its
+     own, like the icon buttons beside it; a rounded ripple shows the touch. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/on_video_ripple">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_s" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</ripple>
