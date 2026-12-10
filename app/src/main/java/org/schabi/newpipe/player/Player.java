@@ -1584,6 +1584,11 @@ public final class Player {
         return popupWindowController.getPopupLayoutParams();
     }
 
+    @NonNull
+    public PopupDock getPopupDock() { // fork
+        return popupWindowController.getDock();
+    }
+
     @Nullable
     public WindowManager getWindowManager() {
         return popupWindowController.getWindowManager();

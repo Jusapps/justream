@@ -264,6 +264,13 @@ public final class VideoDetailFragment
     private CompactNavBar navBar;
     @Nullable
     private org.schabi.newpipe.ui.theme.GlassHalo miniHalo;
+    private final View.OnLayoutChangeListener keepTileInView =
+            (v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t != ob - ot && bottomSheetBehavior != null
+                        && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
+                    positionPlayerSheet(0f);
+                }
+            };
 
     private ContentObserver settingsContentObserver;
     @Nullable
@@ -2466,6 +2473,14 @@ public final class VideoDetailFragment
                     animate(binding.detailPositionView, true, 100);
                 }
                 break;
+            case COMPLETED:
+                // the player shows its controls (with replay) when a video ends; collapsed into
+                // the mini player they'd cover the video, and the tile has its own play button
+                if (bottomSheetBehavior != null && player != null
+                        && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
+                    player.hideControls(0, 0);
+                }
+                break;
         }
     }
 
@@ -2864,6 +2879,11 @@ public final class VideoDetailFragment
 
         final FrameLayout bottomSheetLayout = activity.findViewById(R.id.fragment_player_holder);
         playerSheet = bottomSheetLayout;
+        // the page changes size (keyboard, rotation, bars): put the tile back in view
+        if (bottomSheetLayout.getParent() instanceof View) {
+            ((View) bottomSheetLayout.getParent()).removeOnLayoutChangeListener(keepTileInView);
+            ((View) bottomSheetLayout.getParent()).addOnLayoutChangeListener(keepTileInView);
+        }
         bottomSheetBehavior = BottomSheetBehavior.from(bottomSheetLayout);
         bottomSheetState = sanitizeBottomSheetState(bottomSheetState);
         final int restoredState = bottomSheetState;

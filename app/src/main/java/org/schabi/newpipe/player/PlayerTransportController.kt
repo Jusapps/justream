@@ -42,9 +42,15 @@ class PlayerTransportController(private val player: Player) {
         }
 
         val item = playQueue.getItem()
-        if (player.currentState.isCompleted && item != null
-            && playQueue.getRecoveryPosition(item) / 1000 >= item.duration - 5
-        ) {
+        // Finished: replay from the start. The queue's saved position isn't updated when a
+        // video ends (only the history is), so also look at where the player actually is;
+        // otherwise the first tap on replay/play did nothing and only the second worked.
+        val atEnd = item != null && (
+            playQueue.getRecoveryPosition(item) / 1000 >= item.duration - 5
+                || player.simpleExoPlayer.playbackState == com.google.android.exoplayer2.Player.STATE_ENDED
+                || player.simpleExoPlayer.currentPosition / 1000 >= item.duration - 5
+            )
+        if (player.currentState.isCompleted && atEnd) {
             if (playQueue.index == 0) {
                 seekToDefault()
             } else {

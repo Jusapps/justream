@@ -93,6 +93,8 @@ abstract class BasePlayerGestureListener(
     private var isPinchingInMain = false
     private var suppressMainGestureUntilUp = false
     private var isMovingInPopup = false
+    /** sideways speed of the last fling on the popup, px/s */
+    private var popupFlingX = 0f
     private var isResizing = false
 
     private val tossFlingVelocity = PlayerHelper.getTossFlingVelocity()
@@ -280,7 +282,9 @@ abstract class BasePlayerGestureListener(
             if (isMovingInPopup) {
                 isMovingInPopup = false
                 onScrollEnd(PlayerService.PlayerType.POPUP, event)
+                player.popupDock.settle(popupFlingX) // fork: snap to a side or tuck away
             }
+            popupFlingX = 0f
             if (isResizing) {
                 isResizing = false
 
@@ -391,6 +395,10 @@ abstract class BasePlayerGestureListener(
             return true
 
         if (player.popupPlayerSelected()) {
+            if (player.popupDock.isStashed) {
+                player.popupDock.unstash() // fork: a tap on the tab brings it back
+                return true
+            }
             if (player.exoPlayerIsNull())
                 return false
 
@@ -446,20 +454,9 @@ abstract class BasePlayerGestureListener(
         velocityY: Float
     ): Boolean {
         return if (player.popupPlayerSelected()) {
-            val absVelocityX = abs(velocityX)
-            val absVelocityY = abs(velocityY)
-            if (absVelocityX.coerceAtLeast(absVelocityY) > tossFlingVelocity) {
-                if (absVelocityX > tossFlingVelocity) {
-                    player.popupLayoutParams!!.x = velocityX.toInt()
-                }
-                if (absVelocityY > tossFlingVelocity) {
-                    player.popupLayoutParams!!.y = velocityY.toInt()
-                }
-                player.checkPopupPositionBounds()
-                player.windowManager!!.updateViewLayout(player.rootView, player.popupLayoutParams)
-                return true
-            }
-            return false
+            // fork: the dock settles it when the finger lifts, using this speed
+            popupFlingX = velocityX
+            true
         } else {
             true
         }
@@ -520,6 +517,7 @@ abstract class BasePlayerGestureListener(
 
         if (!isMovingInPopup) {
             player.closeOverlayButton.animate(true, 200)
+            player.popupDock.cancel()
         }
 
         isMovingInPopup = true
@@ -529,11 +527,8 @@ abstract class BasePlayerGestureListener(
         val diffY: Float = (movingEvent.rawY - initialEvent.rawY)
         var posY: Float = (initialPopupY + diffY)
 
-        if (posX > player.screenWidth - player.popupLayoutParams!!.width) {
-            posX = (player.screenWidth - player.popupLayoutParams!!.width)
-        } else if (posX < 0) {
-            posX = 0f
-        }
+        // fork: most of the way out at the sides, to tuck it away
+        posX = posX.coerceIn(player.popupDock.dragRangeX())
 
         if (posY > player.screenHeight - player.popupLayoutParams!!.height) {
             posY = (player.screenHeight - player.popupLayoutParams!!.height)

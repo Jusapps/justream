@@ -84,6 +84,9 @@ final class MiniPlayerTile {
     /** live position of the tile's card; NaN until first placed */
     private float x = Float.NaN;
     private float y = Float.NaN;
+    /** where the tile was last shown (its spot, kept in view) */
+    private float shownX = Float.NaN;
+    private float shownY = Float.NaN;
     /** pinch progress while still docked */
     private float barPinch = 1f;
     /** a finger is moving or resizing the tile: don't pull it back inside the edges yet */
@@ -190,8 +193,9 @@ final class MiniPlayerTile {
         int bottom = 0;
         final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(parent);
         if (insets != null) {
+            // the keyboard counts as a bar: the tile stays above it
             final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout());
+                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             final int[] loc = new int[2];
             parent.getLocationInWindow(loc);
             final View root = parent.getRootView();
@@ -255,14 +259,19 @@ final class MiniPlayerTile {
             return new float[] {0f, 0f};
         }
         placeIfNeeded(parent);
+        float showX = x;
+        float showY = y;
         if (settling == null && !interacting) {
-            // keep it on screen, e.g. after a rotation or a resize
+            // keep it in view, e.g. while the keyboard is up or after a rotation; the chosen
+            // spot is kept, so it comes back down when the keyboard goes
             final float[] b = bounds(parent);
-            x = stashed ? stashX(parent) : clamp(x, b[0], b[1]);
-            y = clamp(y, b[2], b[3]);
+            showX = stashed ? stashX(parent) : clamp(x, b[0], b[1]);
+            showY = clamp(y, b[2], b[3]);
         }
+        shownX = showX;
+        shownY = showY;
         final float s = SHADOW_DP * d;
-        return new float[] {x - s, y - s - (parent.getHeight() - peekHeight)};
+        return new float[] {showX - s, showY - s - (parent.getHeight() - peekHeight)};
     }
 
     // ---------------------------------------------------------------- layout
@@ -328,6 +337,7 @@ final class MiniPlayerTile {
             return;
         }
         cancelSettle();
+        startFromShown();
         interacting = true;
         placeIfNeeded(parent);
         final float[] b = bounds(parent);
@@ -350,6 +360,7 @@ final class MiniPlayerTile {
             return false;
         }
         cancelSettle();
+        startFromShown();
         interacting = true;
         if (!tile) {
             barPinch *= factor;
@@ -510,6 +521,14 @@ final class MiniPlayerTile {
             stashTab.setLayoutParams(lp);
             stashTab.setRotation(right ? 0f : 180f);
             stashTab.bringToFront();
+        }
+    }
+
+    /** A finger starts moving the tile: from where it is on screen, not its kept spot. */
+    private void startFromShown() {
+        if (!interacting && !Float.isNaN(shownX)) {
+            x = shownX;
+            y = shownY;
         }
     }
 

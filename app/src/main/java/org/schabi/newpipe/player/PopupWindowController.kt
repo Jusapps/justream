@@ -38,6 +38,9 @@ class PopupWindowController(private val player: Player) {
 
     private var closeOverlayBinding: PlayerPopupCloseOverlayBinding? = null
 
+    /** fork: the popup's card look, side snapping and tuck-away (see [PopupDock]) */
+    val dock = PopupDock(player)
+
     var popupLayoutParams: WindowManager.LayoutParams? = null
         private set
 
@@ -68,10 +71,12 @@ class PopupWindowController(private val player: Player) {
         val margin = if (screenHeight > screenWidth) {
             2 * player.context.resources.displayMetrics.density * 12f
         } else 0f
-        var w = width.coerceAtMost(screenWidth - margin)
+        // the sizes are the window's; the video sits inside the dock's frame
+        val f = 2f * dock.frame
+        var w = (width - f).coerceAtMost(screenWidth - margin - f)
         var h = w / videoAspect
-        if (h > maxPopupHeight()) {
-            h = maxPopupHeight()
+        if (h > maxPopupHeight() - f) {
+            h = maxPopupHeight() - f
             w = h * videoAspect
         }
         if (max(w, h) < minimum) {
@@ -79,7 +84,7 @@ class PopupWindowController(private val player: Player) {
             w *= scale
             h *= scale
         }
-        return w.toInt() to h.toInt()
+        return (w + f).toInt() to (h + f).toInt()
     }
 
     /**
@@ -134,7 +139,10 @@ class PopupWindowController(private val player: Player) {
             params.height = h
         }
 
-        player.binding.surfaceView.setHeights(params.height, params.height)
+        val videoHeight = params.height - 2 * dock.frame
+        player.binding.surfaceView.setHeights(videoHeight, videoHeight)
+        // may sit partly past a side, tucked away
+        params.flags = params.flags or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
 
         checkPopupPositionBounds()
 
@@ -143,6 +151,7 @@ class PopupWindowController(private val player: Player) {
 
         player.service.removeViewFromParent()
         windowManager!!.addView(player.binding.root, params)
+        dock.applyLook(params.width, params.height)
 
         // Popup doesn't have aspectRatio selector, using FIT automatically
         player.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT)
@@ -179,7 +188,9 @@ class PopupWindowController(private val player: Player) {
         }
         val params = popupLayoutParams ?: return
 
-        if (params.x < 0) {
+        if (dock.isStashed) {
+            params.x = dock.stashX()
+        } else if (params.x < 0) {
             params.x = 0
         } else if (params.x > screenWidth - params.width) {
             params.x = (screenWidth - params.width).toInt()
@@ -229,8 +240,10 @@ class PopupWindowController(private val player: Player) {
         val params = popupLayoutParams!!
         params.width = actualWidth
         params.height = actualHeight
-        player.binding.surfaceView.setHeights(params.height, params.height)
+        val videoHeight = params.height - 2 * dock.frame
+        player.binding.surfaceView.setHeights(videoHeight, videoHeight)
         windowManager!!.updateViewLayout(player.binding.root, params)
+        dock.applyLook(params.width, params.height)
     }
 
     fun changePopupWindowFlags(flags: Int) {
@@ -240,7 +253,7 @@ class PopupWindowController(private val player: Player) {
 
         if (!anyPopupViewIsNull()) {
             val params = popupLayoutParams!!
-            params.flags = flags
+            params.flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
             windowManager!!.updateViewLayout(player.binding.root, params)
         }
     }
@@ -256,6 +269,7 @@ class PopupWindowController(private val player: Player) {
 
         player.saveStreamProgressState()
         windowManager!!.removeView(player.binding.root)
+        dock.removeLook()
 
         animatePopupOverlayAndFinishService()
     }
@@ -265,6 +279,7 @@ class PopupWindowController(private val player: Player) {
 
         // Close popup menus before removing from view to prevent crash
         player.closeAllPopupMenus()
+        dock.removeLook()
 
         // wrap in try-catch since it could sometimes generate errors randomly
         try {
