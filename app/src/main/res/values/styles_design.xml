@@ -151,4 +151,86 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="colorPrimary">#FFFFFF</item>
     </style>
+
+    <!-- Accent overlays, applied on top of the service theme by ui/theme/ThemeOverlays.
+         Each service has one accent and everything coloured is built from it; settings come
+         after (eye protection, plugin themes, wallpaper colours) and so take priority. -->
+    <style name="ThemeOverlay.App.Accent.Default.Light" parent="">
+        <item name="colorPrimary">@color/palette_light_primary</item>
+        <item name="colorAccent">@color/palette_light_primary</item>
+        <item name="colorOnPrimary">@color/palette_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/palette_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/palette_light_on_primary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Accent.Default.Dark" parent="">
+        <item name="colorPrimary">@color/palette_dark_primary</item>
+        <item name="colorAccent">@color/palette_dark_primary</item>
+        <item name="colorOnPrimary">@color/palette_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/palette_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/palette_dark_on_primary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Accent.BiliBili.Light" parent="">
+        <item name="colorPrimary">@color/palette_bilibili_light_primary</item>
+        <item name="colorAccent">@color/palette_bilibili_light_primary</item>
+        <item name="colorOnPrimary">@color/palette_bilibili_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/palette_bilibili_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/palette_bilibili_light_on_primary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Accent.BiliBili.Dark" parent="">
+        <item name="colorPrimary">@color/palette_bilibili_dark_primary</item>
+        <item name="colorAccent">@color/palette_bilibili_dark_primary</item>
+        <item name="colorOnPrimary">@color/palette_bilibili_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/palette_bilibili_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/palette_bilibili_dark_on_primary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Accent.NicoNico.Light" parent="">
+        <item name="colorPrimary">@color/palette_niconico_light_primary</item>
+        <item name="colorAccent">@color/palette_niconico_light_primary</item>
+        <item name="colorOnPrimary">@color/palette_niconico_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/palette_niconico_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/palette_niconico_light_on_primary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Accent.NicoNico.Dark" parent="">
+        <item name="colorPrimary">@color/palette_niconico_dark_primary</item>
+        <item name="colorAccent">@color/palette_niconico_dark_primary</item>
+        <item name="colorOnPrimary">@color/palette_niconico_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/palette_niconico_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/palette_niconico_dark_on_primary_container</item>
+    </style>
+
+    <!-- Status bar: always the page surface, whatever the service -->
+    <style name="ThemeOverlay.App.StatusBar.Light" parent="">
+    </style>
+
+    <style name="ThemeOverlay.App.StatusBar.Dark" parent="">
+    </style>
+
+    <style name="ThemeOverlay.App.StatusBar.Black" parent="">
+    </style>
+
+    <!-- Eye protection: no colour at all, but the "accent" stays readable (ink on paper). -->
+    <style name="ThemeOverlay.App.Mono.Light" parent="">
+        <item name="colorPrimary">@color/palette_light_on_surface</item>
+        <item name="colorAccent">@color/palette_light_on_surface</item>
+        <item name="colorOnPrimary">@color/palette_light_surface</item>
+        <item name="colorPrimaryContainer">@color/palette_light_surface_highest</item>
+        <item name="colorOnPrimaryContainer">@color/palette_light_on_surface</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Mono.Dark" parent="">
+        <item name="colorPrimary">@color/palette_dark_on_surface</item>
+        <item name="colorAccent">@color/palette_dark_on_surface</item>
+        <item name="colorOnPrimary">@color/palette_dark_surface</item>
+        <item name="colorPrimaryContainer">@color/palette_dark_surface_highest</item>
+        <item name="colorOnPrimaryContainer">@color/palette_dark_on_surface</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Mono.Black" parent="ThemeOverlay.App.Mono.Dark">
+        <item name="colorPrimaryContainer">@color/palette_black_surface_highest</item>
+    </style>
 </resources>

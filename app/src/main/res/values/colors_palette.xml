@@ -60,4 +60,23 @@
     <color name="palette_error_dark">#FFB4AB</color>
     <color name="palette_on_error_dark">#690005</color>
     <color name="palette_error_light">#BA1A1A</color>
+
+    <!-- Service accents: one hue per service; YouTube (the default) uses the primary above.
+         Same roles and contrast rules as the main palette. -->
+    <color name="palette_bilibili_light_primary">#D80B45</color>
+    <color name="palette_bilibili_light_on_primary">#FFFFFF</color>
+    <color name="palette_bilibili_light_primary_container">#FDD8E3</color>
+    <color name="palette_bilibili_light_on_primary_container">#3A0313</color>
+    <color name="palette_bilibili_dark_primary">#F65D88</color>
+    <color name="palette_bilibili_dark_on_primary">#300310</color>
+    <color name="palette_bilibili_dark_primary_container">#57192B</color>
+    <color name="palette_bilibili_dark_on_primary_container">#FCCFDC</color>
+    <color name="palette_niconico_light_primary">#8551CD</color>
+    <color name="palette_niconico_light_on_primary">#FFFFFF</color>
+    <color name="palette_niconico_light_primary_container">#E9DFF6</color>
+    <color name="palette_niconico_light_on_primary_container">#1C0E2F</color>
+    <color name="palette_niconico_dark_primary">#A782DB</color>
+    <color name="palette_niconico_dark_on_primary">#170B28</color>
+    <color name="palette_niconico_dark_primary_container">#331957</color>
+    <color name="palette_niconico_dark_on_primary_container">#E3D7F4</color>
 </resources>

@@ -26,6 +26,7 @@ Conflicts should stay small, because of the rules below.
   - `styles_design.xml`: type, shapes and component styles.
   - `design_tokens.xml`: radii, elevation, spacing, alphas, scrims, and colours drawn over video.
   - `ui/theme/Surfaces.java`: backgrounds for views built in code.
+  - `ui/theme/ThemeOverlays.java`: the accent. Each service has one hue (YouTube coral, BiliBili pink, NicoNico violet; unknown services get coral), and every coloured part is built from it. Settings always win, in this order: eye protection (monochrome), then plugin themes, then wallpaper colours.
   - `ui/theme/AppTheme.kt`: the same palette for Compose.
   - `util/Motion.java`: springs and press feedback.
 

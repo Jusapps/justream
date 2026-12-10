@@ -74,6 +74,7 @@ public final class ThemeHelper {
      */
     public static void setTheme(final Context context, final int serviceId) {
         context.setTheme(getThemeForService(context, serviceId));
+        org.schabi.newpipe.ui.theme.ThemeOverlays.apply(context, serviceId); // fork: accents
         PluginThemeLoader.apply(context, serviceId,
                 isLightThemeSelected(context), isBlackThemeSelected(context));
         applyWallpaperColorsIfEnabled(context);
