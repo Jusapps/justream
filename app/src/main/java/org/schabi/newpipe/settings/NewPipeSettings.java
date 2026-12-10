@@ -121,7 +121,7 @@ public final class NewPipeSettings {
     }
 
     private static String getNewPipeChildFolderPathForDir(final File dir) {
-        return new File(dir, "PlaYt").toURI().toString();
+        return new File(dir, "Justream").toURI().toString();
     }
 
     public static boolean useStorageAccessFramework(final Context context) {
