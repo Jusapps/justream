@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -121,11 +122,12 @@ public final class ShortsActivity extends AppCompatActivity {
     private int recordedPosition = RecyclerView.NO_POSITION;
     private HistoryRecordManager historyManager;
     private int bottomInset;
+    private int gestureInset;
 
     private final Runnable progressTicker = new Runnable() {
         @Override
         public void run() {
-            if (player != null && currentHolder != null) {
+            if (player != null && currentHolder != null && !currentHolder.seeking) {
                 final long duration = player.getDuration();
                 if (duration > 0) {
                     currentHolder.progress.setProgress(
@@ -192,6 +194,10 @@ public final class ShortsActivity extends AppCompatActivity {
             v.setPadding(v.getPaddingLeft(), bars.top, v.getPaddingRight(),
                     v.getPaddingBottom());
             bottomInset = bars.bottom;
+            // the strip Android keeps for its own gestures (swipe home / switch apps):
+            // the seek bar has to sit above it to be draggable
+            gestureInset = insets.getInsets(
+                    WindowInsetsCompat.Type.mandatorySystemGestures()).bottom;
             if (adapter != null) {
                 adapter.notifyItemRangeChanged(0, items.size(), "insets");
             }
@@ -573,7 +579,10 @@ public final class ShortsActivity extends AppCompatActivity {
         final TextureView texture;
         final ImageView paused;
         final ProgressBar loading;
-        final ProgressBar progress;
+        final SeekBar progress;
+        final TextView seekTime;
+        /** The user is dragging the seek bar: playback updates leave it alone. */
+        boolean seeking;
         final ImageView avatar;
         final TextView uploader;
         final TextView title;
@@ -593,6 +602,38 @@ public final class ShortsActivity extends AppCompatActivity {
             paused = v.findViewById(R.id.shortPaused);
             loading = v.findViewById(R.id.shortLoading);
             progress = v.findViewById(R.id.shortProgress);
+            seekTime = v.findViewById(R.id.shortSeekTime);
+            progress.getThumb().mutate().setAlpha(0);
+            progress.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onStartTrackingTouch(final SeekBar bar) {
+                    seeking = true;
+                    bar.getThumb().setAlpha(255);
+                    seekTime.setVisibility(View.VISIBLE);
+                    showSeekTime(bar.getProgress());
+                }
+
+                @Override
+                public void onProgressChanged(final SeekBar bar, final int value,
+                                              final boolean fromUser) {
+                    if (fromUser) {
+                        showSeekTime(value);
+                    }
+                }
+
+                @Override
+                public void onStopTrackingTouch(final SeekBar bar) {
+                    seeking = false;
+                    bar.getThumb().setAlpha(0);
+                    seekTime.setVisibility(View.GONE);
+                    if (player != null && ShortHolder.this == currentHolder) {
+                        final long duration = player.getDuration();
+                        if (duration > 0) {
+                            player.seekTo(duration * bar.getProgress() / 1000);
+                        }
+                    }
+                }
+            });
             avatar = v.findViewById(R.id.shortAvatar);
             uploader = v.findViewById(R.id.shortUploader);
             title = v.findViewById(R.id.shortTitle);
@@ -651,6 +692,8 @@ public final class ShortsActivity extends AppCompatActivity {
             thumb.animate().cancel();
             thumb.setAlpha(1f);
             progress.setProgress(0);
+            seeking = false;
+            seekTime.setVisibility(View.GONE);
             paused.setAlpha(0f);
             loading.setVisibility(View.GONE);
             title.setText(newItem.getName());
@@ -673,10 +716,28 @@ public final class ShortsActivity extends AppCompatActivity {
             }
         }
 
+        /** "0:12 / 0:45" for seek bar position {@code value} (0..1000). */
+        private void showSeekTime(final int value) {
+            final long duration = player != null && ShortHolder.this == currentHolder
+                    ? player.getDuration() : 0;
+            if (duration <= 0) {
+                seekTime.setText("");
+                return;
+            }
+            seekTime.setText(clock(duration * value / 1000) + " / " + clock(duration));
+        }
+
+        private String clock(final long ms) {
+            final long s = ms / 1000;
+            return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+        }
+
         void applyInsets() {
-            setBottomMargin(progress, bottomInset);
-            setBottomMargin(info, dp(28) + bottomInset);
-            setBottomMargin(actions, dp(96) + bottomInset);
+            // its whole touch area above the system gesture strip, so dragging seeks
+            setBottomMargin(progress, Math.max(bottomInset, gestureInset));
+            final int above = Math.max(bottomInset, gestureInset);
+            setBottomMargin(info, dp(36) + above);
+            setBottomMargin(actions, dp(104) + above);
         }
 
         private void setBottomMargin(final View view, final int margin) {

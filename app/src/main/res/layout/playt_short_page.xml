@@ -186,13 +186,31 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <ProgressBar
+    <!-- shown while dragging the seek bar: where the Short will jump to -->
+    <TextView
+        android:id="@+id/shortSeekTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/playt_shorts_round_button"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:textColor="@android:color/white"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- a thin line while watching; tall touch area so it is easy to grab and drag -->
+    <SeekBar
         android:id="@+id/shortProgress"
-        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="match_parent"
-        android:layout_height="3dp"
+        android:layout_height="32dp"
         android:layout_gravity="bottom"
         android:max="1000"
-        android:progressBackgroundTint="#33FFFFFF"
-        android:progressTint="@android:color/white" />
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:progressDrawable="@drawable/playt_shorts_seek_track"
+        android:splitTrack="false"
+        android:thumb="@drawable/playt_shorts_seek_thumb"
+        android:thumbOffset="0dp" />
 </FrameLayout>
