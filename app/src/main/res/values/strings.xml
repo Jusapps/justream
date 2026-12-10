@@ -1349,6 +1349,11 @@ Only add repositories you trust.</string>
     <string name="playt_search_hint">Search %1$s</string>
     <string name="playt_filter_hint">Filter these results</string>
     <string name="playt_shorts">Shorts</string>
+    <string name="playt_for_you">For you</string>
+    <string name="playt_for_you_empty_title">Nothing here yet</string>
+    <string name="playt_for_you_empty_body">Search for anything you like. Videos like it will show up here.</string>
+    <string name="playt_menu_lives">Lives</string>
+    <string name="playt_menu_playlists">Playlists</string>
     <string name="playt_search_unavailable">YouTube couldn\'t complete this search. It often refuses searches coming through a VPN or proxy. Try again, or turn off your VPN.</string>
     <string name="playt_shorts_save">Save</string>
     <string name="playt_shorts_hidden_title">Shorts are hidden</string>

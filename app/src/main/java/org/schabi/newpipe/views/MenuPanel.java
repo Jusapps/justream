@@ -141,8 +141,17 @@ public final class MenuPanel {
         scrim.setOnClickListener(v -> dismiss(null));
 
         buildServices(overlay.findViewById(R.id.panelServices), services, onService);
-        buildTiles(overlay.findViewById(R.id.panelTiles), menu, tileGroup, onItem);
-        buildRows(overlay.findViewById(R.id.panelRows), menu, rowGroup, onItem);
+        final LinearLayout lastRow =
+                buildTiles(overlay.findViewById(R.id.panelTiles), menu, tileGroup, onItem);
+        final LinearLayout footer = overlay.findViewById(R.id.panelRows);
+        final LinearLayout corner = cornerInLastRow(lastRow);
+        if (corner != null) {
+            // room left in the last row of tiles: the icons go there, no extra row
+            footer.setVisibility(View.GONE);
+            buildRows(corner, menu, rowGroup, onItem);
+        } else {
+            buildRows(footer, menu, rowGroup, onItem);
+        }
 
         content.addView(overlay);
         anchor.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
@@ -253,60 +262,120 @@ public final class MenuPanel {
         }
     }
 
-    private void buildTiles(final LinearLayout container, final Menu menu, final int group,
-                            final Consumer<MenuItem> onItem) {
+    private static final int COLUMNS = 4;
+
+    @Nullable
+    private LinearLayout buildTiles(final LinearLayout container, final Menu menu,
+                                    final int group, final Consumer<MenuItem> onItem) {
         final List<MenuItem> items = visibleItems(menu, group);
         LinearLayout row = null;
         for (int i = 0; i < items.size(); i++) {
-            if (i % 3 == 0) {
+            if (i % COLUMNS == 0) {
                 row = new LinearLayout(activity);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 final LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                rlp.topMargin = i == 0 ? 0 : dp(10);
+                rlp.topMargin = i == 0 ? 0 : dp(8);
                 container.addView(row, rlp);
             }
             final MenuItem item = items.get(i);
             final View tile = LayoutInflater.from(activity)
-                    .inflate(R.layout.playt_item_sheet_tile, row, false);
+                    .inflate(R.layout.playt_menu_tile, row, false);
             final ImageView icon = tile.findViewById(R.id.tileIcon);
-            if (item.getIcon() != null) {
-                icon.setImageDrawable(item.getIcon().getConstantState() != null
-                        ? item.getIcon().getConstantState().newDrawable().mutate()
-                        : item.getIcon());
-            }
-            ((TextView) tile.findViewById(R.id.tileLabel)).setText(item.getTitle());
+            icon.setImageDrawable(iconOf(item));
+            // the tile shows the short name; the full one is read out and shown on long press
+            final CharSequence shortTitle = item.getTitleCondensed() != null
+                    ? item.getTitleCondensed() : item.getTitle();
+            ((TextView) tile.findViewById(R.id.tileLabel)).setText(shortTitle);
             tile.setContentDescription(item.getTitle());
+            if (!item.getTitle().toString().contentEquals(shortTitle)
+                    && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                tile.setTooltipText(item.getTitle());
+            }
             FloatingBar.attachPressFeedback(tile);
             tile.setOnClickListener(v -> dismiss(() -> onItem.accept(item)));
             row.addView(tile);
         }
         // keep the last row's tiles the same width as the others
         if (row != null) {
-            for (int k = row.getChildCount(); k < 3; k++) {
+            for (int k = row.getChildCount(); k < COLUMNS; k++) {
                 final View spacer = new View(activity);
-                row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
-                ((LinearLayout.LayoutParams) spacer.getLayoutParams()).setMarginStart(dp(6));
-                ((LinearLayout.LayoutParams) spacer.getLayoutParams()).setMarginEnd(dp(6));
+                final LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, 1, 1f);
+                slp.setMarginStart(dp(4));
+                slp.setMarginEnd(dp(4));
+                spacer.setTag(SPACER);
+                row.addView(spacer, slp);
             }
+        }
+        return row;
+    }
+
+    private static final String SPACER = "spacer";
+
+    /**
+     * When the last row of tiles has at least two empty cells, swap them for a corner the round
+     * icons can sit in, bottom right.
+     */
+    @Nullable
+    private LinearLayout cornerInLastRow(@Nullable final LinearLayout row) {
+        if (row == null) {
+            return null;
+        }
+        int empty = 0;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            if (SPACER.equals(row.getChildAt(i).getTag())) {
+                empty++;
+            }
+        }
+        if (empty < 2) {
+            return null;
+        }
+        for (int i = row.getChildCount() - 1; i >= 0; i--) {
+            if (SPACER.equals(row.getChildAt(i).getTag())) {
+                row.removeViewAt(i);
+            }
+        }
+        final LinearLayout corner = new LinearLayout(activity);
+        corner.setOrientation(LinearLayout.HORIZONTAL);
+        corner.setGravity(android.view.Gravity.END | android.view.Gravity.BOTTOM);
+        final LinearLayout.LayoutParams lp =
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, empty);
+        lp.setMarginEnd(dp(4));
+        row.addView(corner, lp);
+        return corner;
+    }
+
+    /** Settings and about: small round icons in the card's bottom right corner. */
+    private void buildRows(final LinearLayout container, final Menu menu, final int group,
+                           final Consumer<MenuItem> onItem) {
+        final int tint = ThemeHelper.resolveColorFromAttr(activity,
+                com.google.android.material.R.attr.colorOnSurfaceVariant);
+        for (final MenuItem item : visibleItems(menu, group)) {
+            final android.widget.ImageButton button = new android.widget.ImageButton(activity);
+            button.setBackgroundResource(R.drawable.playt_menu_round_bg);
+            button.setImageDrawable(iconOf(item));
+            button.setImageTintList(ColorStateList.valueOf(tint));
+            button.setScaleType(ImageView.ScaleType.CENTER);
+            button.setContentDescription(item.getTitle());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                button.setTooltipText(item.getTitle());
+            }
+            FloatingBar.attachPressFeedback(button);
+            button.setOnClickListener(v -> dismiss(() -> onItem.accept(item)));
+            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+            lp.setMarginStart(dp(8));
+            container.addView(button, lp);
         }
     }
 
-    private void buildRows(final LinearLayout container, final Menu menu, final int group,
-                           final Consumer<MenuItem> onItem) {
-        for (final MenuItem item : visibleItems(menu, group)) {
-            final View row = LayoutInflater.from(activity)
-                    .inflate(R.layout.playt_item_sheet_row, container, false);
-            final ImageView icon = row.findViewById(R.id.rowIcon);
-            if (item.getIcon() != null) {
-                icon.setImageDrawable(item.getIcon().getConstantState() != null
-                        ? item.getIcon().getConstantState().newDrawable().mutate()
-                        : item.getIcon());
-            }
-            ((TextView) row.findViewById(R.id.rowLabel)).setText(item.getTitle());
-            row.setOnClickListener(v -> dismiss(() -> onItem.accept(item)));
-            container.addView(row);
+    @Nullable
+    private static Drawable iconOf(final MenuItem item) {
+        final Drawable d = item.getIcon();
+        if (d == null) {
+            return null;
         }
+        return d.getConstantState() != null
+                ? d.getConstantState().newDrawable().mutate() : d;
     }
 
     private static List<MenuItem> visibleItems(final Menu menu, final int group) {

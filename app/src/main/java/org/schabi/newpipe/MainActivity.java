@@ -124,6 +124,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ITEM_ID_DOWNLOADS = -4;
     private static final int ITEM_ID_HISTORY = -5;
     private static final int ITEM_ID_SHORTS = -6;
+    private static final int ITEM_ID_FOR_YOU = -7;
     private static final int ITEM_ID_SETTINGS = 0;
     private static final int ITEM_ID_ABOUT = 1;
 
@@ -316,11 +317,18 @@ public class MainActivity extends AppCompatActivity {
 
         int kioskId = 0;
 
+        drawerLayoutBinding.navigation.getMenu()
+                .add(R.id.menu_tabs_group, ITEM_ID_FOR_YOU, 0, R.string.playt_for_you)
+                .setIcon(R.drawable.ic_for_you);
         for (final String ks : service.getKioskList().getAvailableKiosks()) {
-            drawerLayoutBinding.navigation.getMenu()
-                    .add(R.id.menu_tabs_group, kioskId, 0, KioskTranslator
-                            .getTranslatedKioskName(ks, this))
+            final String kioskName = KioskTranslator.getTranslatedKioskName(ks, this);
+            final MenuItem kioskItem = drawerLayoutBinding.navigation.getMenu()
+                    .add(R.id.menu_tabs_group, kioskId, 0, kioskName)
                     .setIcon(KioskTranslator.getKioskIcon(ks));
+            if (kioskName != null && kioskName.endsWith("Lives")) {
+                // the menu's tiles show the short name
+                kioskItem.setTitleCondensed(getString(R.string.playt_menu_lives));
+            }
             kioskId++;
         }
 
@@ -338,6 +346,7 @@ public class MainActivity extends AppCompatActivity {
                 .setIcon(R.drawable.ic_rss_feed);
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_BOOKMARKS, ORDER, R.string.tab_bookmarks)
+                .setTitleCondensed(getString(R.string.playt_menu_playlists))
                 .setIcon(R.drawable.ic_bookmark);
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
@@ -396,6 +405,9 @@ public class MainActivity extends AppCompatActivity {
         switch (item.getItemId()) {
             case ITEM_ID_SHORTS:
                 ShortsActivity.openFeed(this);
+                break;
+            case ITEM_ID_FOR_YOU:
+                NavigationHelper.openForYouFragment(getSupportFragmentManager(), this);
                 break;
             case ITEM_ID_SUBSCRIPTIONS:
                 NavigationHelper.openSubscriptionFragment(getSupportFragmentManager());

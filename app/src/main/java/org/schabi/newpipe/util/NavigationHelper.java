@@ -529,6 +529,16 @@ public final class NavigationHelper {
                 .commit();
     }
 
+    public static void openForYouFragment(final FragmentManager fragmentManager,
+                                          final Context context) {
+        defaultTransaction(fragmentManager)
+                .replace(R.id.fragment_holder,
+                        org.schabi.newpipe.fragments.list.foryou.ForYouFragment
+                                .getInstance(context))
+                .addToBackStack(null)
+                .commit();
+    }
+
     public static void openLocalPlaylistFragment(final FragmentManager fragmentManager,
                                                  final long playlistId, final String name) {
         defaultTransaction(fragmentManager)

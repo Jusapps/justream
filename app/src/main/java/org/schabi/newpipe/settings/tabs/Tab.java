@@ -158,6 +158,7 @@ public abstract class Tab {
 
     public enum Type {
         BLANK(new BlankTab()),
+        FOR_YOU(new ForYouTab()),
         DEFAULT_KIOSK(new DefaultKioskTab()),
         SUBSCRIPTIONS(new SubscriptionsTab()),
         FEED(new FeedTab()),
@@ -205,6 +206,33 @@ public abstract class Tab {
         @Override
         public BlankFragment getFragment(final Context context) {
             return new BlankFragment();
+        }
+    }
+
+    /** Videos found again for the user's past searches in the app. */
+    public static class ForYouTab extends Tab {
+        public static final int ID = 10;
+
+        @Override
+        public int getTabId() {
+            return ID;
+        }
+
+        @Override
+        public String getTabName(final Context context) {
+            return context.getString(R.string.playt_for_you);
+        }
+
+        @DrawableRes
+        @Override
+        public int getTabIconRes(final Context context) {
+            return R.drawable.ic_for_you;
+        }
+
+        @Override
+        public org.schabi.newpipe.fragments.list.foryou.ForYouFragment getFragment(
+                final Context context) {
+            return org.schabi.newpipe.fragments.list.foryou.ForYouFragment.getInstance(context);
         }
     }
 

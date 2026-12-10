@@ -27,10 +27,25 @@ public final class TabsManager {
         return new TabsManager(context);
     }
 
+    /** set once "For you" was put in front of tabs saved before it existed */
+    private static final String FOR_YOU_ADDED_KEY = "playt_for_you_tab_added";
+
     public List<Tab> getTabs() {
         final String savedJson = sharedPreferences.getString(savedTabsKey, null);
         try {
-            return TabsJsonHelper.getTabsFromJson(savedJson);
+            final List<Tab> tabs = TabsJsonHelper.getTabsFromJson(savedJson);
+            if (savedJson != null && !sharedPreferences.getBoolean(FOR_YOU_ADDED_KEY, false)) {
+                // one time only: afterwards the user's own choice (even removing it) stands
+                sharedPreferences.edit().putBoolean(FOR_YOU_ADDED_KEY, true).apply();
+                final Tab forYou = Tab.Type.FOR_YOU.getTab();
+                if (!tabs.contains(forYou)) {
+                    final List<Tab> withForYou = new java.util.ArrayList<>(tabs);
+                    withForYou.add(0, forYou);
+                    saveTabs(withForYou);
+                    return withForYou;
+                }
+            }
+            return tabs;
         } catch (final TabsJsonHelper.InvalidJsonException e) {
             Toast.makeText(context, R.string.saved_tabs_invalid_json, Toast.LENGTH_SHORT).show();
             return getDefaultTabs();
