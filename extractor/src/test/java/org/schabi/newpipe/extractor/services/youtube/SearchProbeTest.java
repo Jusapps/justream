@@ -22,8 +22,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/** Manual probe: runs real YouTube searches. Enabled only with -Dplayt.probe=true. */
-class PlaytSearchProbeTest {
+/** Manual probe: runs real YouTube searches. Enabled only with PROBE=true. */
+class SearchProbeTest {
     static final class UrlDownloader extends Downloader {
         @Override
         public Response execute(final Request request) throws java.io.IOException {
@@ -71,10 +71,10 @@ class PlaytSearchProbeTest {
 
     @Test
     void probe() throws Exception {
-        if (!"true".equals(System.getenv("PLAYT_PROBE"))) {
+        if (!"true".equals(System.getenv("PROBE"))) {
             return;
         }
-        final String loc = java.util.Objects.requireNonNullElse(System.getenv("PLAYT_LOC"), "en-US");
+        final String loc = java.util.Objects.requireNonNullElse(System.getenv("PROBE_LOC"), "en-US");
         final String[] lc = loc.split("-");
         NewPipe.init(new UrlDownloader(),
                 lc[0].equals("zu") ? new org.schabi.newpipe.extractor.localization.Localization("zu")
@@ -82,7 +82,7 @@ class PlaytSearchProbeTest {
                 new org.schabi.newpipe.extractor.localization.ContentCountry(lc[1]));
         System.out.println("PROBE loc=" + loc);
         final var factory = ServiceList.YouTube.getSearchQHFactory();
-        for (final String q : java.util.Objects.requireNonNullElse(System.getenv("PLAYT_QUERIES"), "street food").split(",")) {
+        for (final String q : java.util.Objects.requireNonNullElse(System.getenv("PROBE_QUERIES"), "street food").split(",")) {
             for (final int filterId : new int[]{0, 4}) {
                 final FilterItem f = factory.getFilterItem(filterId);
                 try {
@@ -110,10 +110,10 @@ class PlaytSearchProbeTest {
         }
     }
 
-    /** Lists the streams of one video: PLAYT_PROBE_VIDEO=<url>. */
+    /** Lists the streams of one video: PROBE_VIDEO=<url>. */
     @Test
     void probeStreams() throws Exception {
-        final String url = System.getenv("PLAYT_PROBE_VIDEO");
+        final String url = System.getenv("PROBE_VIDEO");
         if (url == null) {
             return;
         }
