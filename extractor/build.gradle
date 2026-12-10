@@ -22,6 +22,7 @@ dependencies {
     implementation 'org.bouncycastle:bcprov-jdk18on:1.85'
     compileOnly "org.json:json:20260522"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testImplementation "org.json:json:20260522"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
 }
 

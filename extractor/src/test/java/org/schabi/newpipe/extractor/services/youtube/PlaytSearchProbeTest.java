@@ -55,7 +55,17 @@ class PlaytSearchProbeTest {
 
         @Override
         public CancellableCall executeAsync(final Request request, final AsyncCallback cb) {
-            throw new UnsupportedOperationException();
+            // run it right away; the probe doesn't need real concurrency
+            final okhttp3.Call dummy = new okhttp3.OkHttpClient().newCall(
+                    new okhttp3.Request.Builder().url(request.url()).build());
+            final CancellableCall call = new CancellableCall(dummy);
+            try {
+                cb.onSuccess(execute(request));
+            } catch (final Exception e) {
+                cb.onError(e);
+            }
+            call.setFinished();
+            return call;
         }
     }
 
@@ -98,5 +108,28 @@ class PlaytSearchProbeTest {
                 }
             }
         }
+    }
+
+    /** Lists the streams of one video: PLAYT_PROBE_VIDEO=<url>. */
+    @Test
+    void probeStreams() throws Exception {
+        final String url = System.getenv("PLAYT_PROBE_VIDEO");
+        if (url == null) {
+            return;
+        }
+        NewPipe.init(new UrlDownloader(),
+                new org.schabi.newpipe.extractor.localization.Localization("en", "US"));
+        final org.schabi.newpipe.extractor.stream.StreamInfo info =
+                org.schabi.newpipe.extractor.stream.StreamInfo.getInfo(ServiceList.YouTube, url);
+        System.out.println("PROBE type=" + info.getStreamType() + " hls=" + info.getHlsUrl()
+                + " dash=" + info.getDashMpdUrl());
+        for (final org.schabi.newpipe.extractor.stream.VideoStream v : info.getVideoStreams()) {
+            System.out.println("PROBE muxed itag=" + v.getItag() + " res=" + v.getResolution()
+                    + " fmt=" + v.getFormat() + " delivery=" + v.getDeliveryMethod()
+                    + " isUrl=" + v.isUrl() + " url=" + v.getContent().substring(0,
+                    Math.min(140, v.getContent().length())));
+        }
+        System.out.println("PROBE videoOnly=" + info.getVideoOnlyStreams().size()
+                + " audio=" + info.getAudioStreams().size());
     }
 }
