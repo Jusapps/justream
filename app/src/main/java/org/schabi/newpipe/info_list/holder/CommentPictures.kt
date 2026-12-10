@@ -115,11 +115,11 @@ object CommentPictures {
                 cell.addView(TextView(context).apply {
                     text = "+$more"
                     textSize = 20f
-                    setTextColor(ContextCompat.getColor(context, R.color.playt_on_video))
+                    setTextColor(ContextCompat.getColor(context, R.color.on_video))
                     gravity = Gravity.CENTER
-                    setBackgroundColor(ContextCompat.getColor(context, R.color.playt_picture_cover))
+                    setBackgroundColor(ContextCompat.getColor(context, R.color.picture_cover))
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    Surfaces.roundCorners(this, Surfaces.radius(context, R.dimen.playt_radius_s))
+                    Surfaces.roundCorners(this, Surfaces.radius(context, R.dimen.radius_s))
                 }, FrameLayout.LayoutParams(side, side))
             }
             row.addView(cell, LinearLayout.LayoutParams(side, side).apply {
@@ -132,9 +132,9 @@ object CommentPictures {
     private fun picture(parent: View, label: String, onTap: () -> Unit) =
         ImageView(parent.context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            setBackgroundColor(ContextCompat.getColor(context, R.color.playt_picture_placeholder))
+            setBackgroundColor(ContextCompat.getColor(context, R.color.picture_placeholder))
             contentDescription = label
-            Surfaces.roundCorners(this, Surfaces.radius(context, R.dimen.playt_radius_s))
+            Surfaces.roundCorners(this, Surfaces.radius(context, R.dimen.radius_s))
             setOnClickListener { onTap() }
         }
 

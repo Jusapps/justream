@@ -260,7 +260,7 @@ class PlayerUiModeController(private val player: Player) {
         binding.screenRotationButton.setImageDrawable(
             AppCompatResources.getDrawable(
                 player.context,
-                if (isFullscreen) R.drawable.playt_pl_fullscreen_exit else R.drawable.playt_pl_fullscreen
+                if (isFullscreen) R.drawable.pl_fullscreen_exit else R.drawable.pl_fullscreen
             )
         )
         binding.screenRotationButton.contentDescription = player.context.getString(R.string.a11y_rotate)

@@ -241,7 +241,7 @@ public class MainFragment extends BaseFragment
             // fall back to a plain "Search"
         }
         final String hint = serviceName.isEmpty() ? getString(R.string.search)
-                : getString(R.string.playt_search_hint, serviceName);
+                : getString(R.string.search_hint, serviceName);
         org.schabi.newpipe.util.TopBar.searchPill(activity, hint, this::openSearch);
     }
 
@@ -313,7 +313,7 @@ public class MainFragment extends BaseFragment
             tabLayout.setElevation(0);
             tabLayout.setClipToOutline(false);
             tabLayout.setPadding(0, 0, 0, 0);
-            tabLayout.setSelectedTabIndicator(R.drawable.playt_tab_underline);
+            tabLayout.setSelectedTabIndicator(R.drawable.tab_underline);
             tabLayout.setSelectedTabIndicatorGravity(INDICATOR_GRAVITY_BOTTOM);
             tabLayout.setTabIndicatorFullWidth(true);
             tabLayout.setSelectedTabIndicatorColor(selectedColor);

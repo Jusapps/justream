@@ -664,7 +664,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|center"
             app:tabIndicatorGravity="top"
-            app:tabIconTint="@color/playt_tab_icon_tint"
+            app:tabIconTint="@color/tab_icon_tint"
             app:tabIndicatorColor="?attr/colorPrimary"
             app:tabBackground="@android:color/transparent"
                 android:background="?attr/colorSurface"
@@ -687,7 +687,7 @@
         android:layout_marginTop="4dp"
         android:layout_marginEnd="8dp"
         android:alpha="1"
-        android:background="@drawable/playt_mini_player_card">
+        android:background="@drawable/mini_player_card">
 
         <ImageButton
             android:id="@+id/overlay_thumbnail"
@@ -762,7 +762,7 @@
                     android:background="?attr/selectableItemBackground"
                     android:contentDescription="@string/title_activity_play_queue"
                     android:scaleType="center"
-                    android:src="@drawable/playt_pl_queue"
+                    android:src="@drawable/pl_queue"
                     tools:ignore="RtlHardcoded" />
 
             <ImageButton
@@ -792,7 +792,7 @@
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
                 android:scaleType="center"
-                app:srcCompat="@drawable/playt_pl_close"
+                app:srcCompat="@drawable/pl_close"
                 tools:ignore="ContentDescription,RtlHardcoded" />
 
         </LinearLayout>

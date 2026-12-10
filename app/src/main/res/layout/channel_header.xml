@@ -130,7 +130,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
                     android:layout_marginEnd="12dp"
-                    android:background="@drawable/playt_pill"
+                    android:background="@drawable/pill_bg"
                     android:minHeight="40dp"
                     android:paddingStart="18dp"
                     android:paddingEnd="18dp"

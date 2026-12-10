@@ -157,7 +157,7 @@
                         android:padding="10dp"
                         android:scaleType="fitCenter"
                         android:visibility="gone"
-                        app:srcCompat="@drawable/playt_pl_close"
+                        app:srcCompat="@drawable/pl_close"
                         app:tint="@color/white"
                         tools:ignore="ContentDescription,RtlHardcoded" />
 
@@ -219,7 +219,7 @@
                                 android:layout_height="35dp"
                                 android:layout_gravity="right"
                                 android:layout_marginEnd="8dp"
-                                android:background="@drawable/playt_player_pill"
+                                android:background="@drawable/player_pill"
                                 android:ellipsize="end"
                                 android:gravity="center"
                                 android:minWidth="0dp"
@@ -240,7 +240,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="35dp"
                         android:layout_marginEnd="8dp"
-                        android:background="@drawable/playt_player_pill"
+                        android:background="@drawable/player_pill"
                         android:gravity="center"
                         android:minWidth="0dp"
                         android:paddingHorizontal="12dp"
@@ -254,7 +254,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="35dp"
                         android:layout_marginEnd="8dp"
-                        android:background="@drawable/playt_player_pill"
+                        android:background="@drawable/player_pill"
                         android:gravity="center"
                         android:minWidth="0dp"
                         android:paddingHorizontal="12dp"
@@ -275,7 +275,7 @@
                         android:focusable="true"
                         android:padding="10dp"
                         android:scaleType="fitCenter"
-                        app:srcCompat="@drawable/playt_pl_cast"
+                        app:srcCompat="@drawable/pl_cast"
                         app:tint="@color/white"
                         tools:ignore="RtlHardcoded" />
 
@@ -294,7 +294,7 @@
                         android:paddingBottom="9dp"
                         android:scaleType="fitCenter"
                         android:visibility="gone"
-                        app:srcCompat="@drawable/playt_pl_queue"
+                        app:srcCompat="@drawable/pl_queue"
                         app:tint="@color/white"
                         tools:ignore="ContentDescription,RtlHardcoded"
             android:padding="10dp"/>
@@ -314,7 +314,7 @@
                         android:paddingBottom="9dp"
                         android:scaleType="fitCenter"
                         android:visibility="gone"
-                        app:srcCompat="@drawable/playt_pl_chapters"
+                        app:srcCompat="@drawable/pl_chapters"
                         app:tint="@color/white"
                         tools:ignore="ContentDescription,RtlHardcoded"
             android:padding="10dp"/>
@@ -329,7 +329,7 @@
                         android:focusable="true"
                         android:padding="10dp"
                         android:scaleType="fitCenter"
-                        app:srcCompat="@drawable/playt_pl_collapse"
+                        app:srcCompat="@drawable/pl_collapse"
                         app:tint="@color/white"
                         tools:ignore="ContentDescription,RtlHardcoded" />
 
@@ -456,7 +456,7 @@
                         android:padding="10dp"
                         android:scaleType="fitCenter"
                         android:visibility="gone"
-                        app:srcCompat="@drawable/playt_pl_fullscreen"
+                        app:srcCompat="@drawable/pl_fullscreen"
                         app:tint="@color/white"
                         tools:ignore="ContentDescription,RtlHardcoded"
                         tools:visibility="visible" />
@@ -539,9 +539,9 @@
                     android:layout_height="wrap_content"
                     android:maxHeight="4dp"
                     android:minHeight="4dp"
-                    android:progressDrawable="@drawable/playt_player_seekbar"
+                    android:progressDrawable="@drawable/player_seekbar"
                     android:splitTrack="false"
-                    android:thumb="@drawable/playt_player_thumb"
+                    android:thumb="@drawable/player_thumb"
                     android:layout_gravity="center"
                     android:layout_marginTop="2dp"
                     android:layout_weight="1"
@@ -590,7 +590,7 @@
                     android:padding="10dp"
                     android:scaleType="fitCenter"
                     android:visibility="gone"
-                    app:srcCompat="@drawable/playt_pl_fullscreen"
+                    app:srcCompat="@drawable/pl_fullscreen"
                     app:tint="@color/white"
                     tools:ignore="ContentDescription,RtlHardcoded"
                     tools:visibility="visible" />
@@ -611,11 +611,11 @@
                 android:layout_height="52dp"
                 android:padding="13dp"
                 android:layout_marginEnd="28dp"
-                android:background="@drawable/playt_player_round"
+                android:background="@drawable/player_round"
                 android:clickable="true"
                 android:focusable="true"
                 android:scaleType="fitCenter"
-                app:srcCompat="@drawable/playt_np_previous"
+                app:srcCompat="@drawable/np_previous"
                 app:tint="@color/white"
                 tools:ignore="ContentDescription" />
 
@@ -626,7 +626,7 @@
                 android:layout_width="72dp"
                 android:layout_height="72dp"
                 android:padding="16dp"
-                android:background="@drawable/playt_player_round"
+                android:background="@drawable/player_round"
                 android:scaleType="fitCenter"
                 app:srcCompat="@drawable/ic_pause"
                 app:tint="@color/white"
@@ -639,11 +639,11 @@
                 android:layout_height="52dp"
                 android:padding="13dp"
                 android:layout_marginStart="28dp"
-                android:background="@drawable/playt_player_round"
+                android:background="@drawable/player_round"
                 android:clickable="true"
                 android:focusable="true"
                 android:scaleType="fitCenter"
-                app:srcCompat="@drawable/playt_np_next"
+                app:srcCompat="@drawable/np_next"
                 app:tint="@color/white"
                 tools:ignore="ContentDescription" />
 
@@ -755,7 +755,7 @@
                 android:focusable="true"
                 android:padding="10dp"
                 android:scaleType="fitCenter"
-                app:srcCompat="@drawable/playt_pl_close"
+                app:srcCompat="@drawable/pl_close"
                 app:tint="@color/white" />
 
         </RelativeLayout>

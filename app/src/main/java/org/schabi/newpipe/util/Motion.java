@@ -42,7 +42,7 @@ public final class Motion {
     public static void cascadeOnLoad(@NonNull final RecyclerView list,
                                      @NonNull final RecyclerView.Adapter<?> adapter) {
         list.setLayoutAnimation(AnimationUtils.loadLayoutAnimation(
-                list.getContext(), R.anim.playt_list_cascade));
+                list.getContext(), R.anim.list_cascade));
         adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
             // a header and a footer may be present even in an "empty" list
             private int lastCount = adapter.getItemCount();
@@ -78,11 +78,11 @@ public final class Motion {
         if (toolbar == null || title == null) {
             return;
         }
-        final Object last = toolbar.getTag(R.id.playt_last_title);
+        final Object last = toolbar.getTag(R.id.toolbar_last_title);
         if (title.toString().equals(last)) {
             return;
         }
-        toolbar.setTag(R.id.playt_last_title, title.toString());
+        toolbar.setTag(R.id.toolbar_last_title, title.toString());
         final TextView titleView = findText(toolbar, title);
         if (titleView == null) {
             return;

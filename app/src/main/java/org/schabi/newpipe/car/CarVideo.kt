@@ -44,7 +44,7 @@ import org.schabi.newpipe.R
 import org.schabi.newpipe.player.Player
 
 /**
- * Shows the video PlaYt is playing on an Android Auto screen.
+ * Shows the video the app is playing on an Android Auto screen.
  *
  * Video plays there only while "Parked mode" is on in Settings; switching it off pauses the
  * video. As a safeguard, if the connected screen reports that the vehicle is actually moving,
@@ -63,7 +63,7 @@ class CarVideoService : CarAppService() {
 object CarVideoPrefs {
     fun parkedMode(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(context.getString(R.string.playt_auto_parked_key), false)
+            .getBoolean(context.getString(R.string.auto_parked_key), false)
 }
 
 private class CarVideoScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleObserver {
@@ -95,7 +95,7 @@ private class CarVideoScreen(carContext: CarContext) : Screen(carContext), Defau
     }
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == carContext.getString(R.string.playt_auto_parked_key)) main.post { applyGate() }
+        if (key == carContext.getString(R.string.auto_parked_key)) main.post { applyGate() }
     }
 
     /** Keeps the screen in step with the player: new videos, play/pause, a new player. */
@@ -154,9 +154,9 @@ private class CarVideoScreen(carContext: CarContext) : Screen(carContext), Defau
     }
 
     private fun stateText(player: Player?): String? = when {
-        !CarVideoPrefs.parkedMode(carContext) -> carContext.getString(R.string.playt_auto_parked_off)
-        moving -> carContext.getString(R.string.playt_auto_moving)
-        player == null -> carContext.getString(R.string.playt_auto_nothing)
+        !CarVideoPrefs.parkedMode(carContext) -> carContext.getString(R.string.auto_parked_off)
+        moving -> carContext.getString(R.string.auto_moving)
+        player == null -> carContext.getString(R.string.auto_nothing)
         else -> null
     }
 
@@ -187,8 +187,8 @@ private class CarVideoScreen(carContext: CarContext) : Screen(carContext), Defau
         val player = Player.getCurrent()
         val playing = player?.isPlaying == true
         val strip = ActionStrip.Builder()
-            .addAction(action(R.drawable.playt_np_rewind) { player?.fastRewind() })
-            .addAction(action(if (playing) R.drawable.playt_np_pause else R.drawable.playt_np_play) {
+            .addAction(action(R.drawable.np_rewind) { player?.fastRewind() })
+            .addAction(action(if (playing) R.drawable.np_pause else R.drawable.np_play) {
                 val p = Player.getCurrent() ?: return@action
                 if (p.isPlaying) {
                     p.pause()
@@ -198,8 +198,8 @@ private class CarVideoScreen(carContext: CarContext) : Screen(carContext), Defau
                 }
                 refresh()
             })
-            .addAction(action(R.drawable.playt_np_forward) { player?.fastForward() })
-            .addAction(action(R.drawable.playt_np_next) { player?.playNext() })
+            .addAction(action(R.drawable.np_forward) { player?.fastForward() })
+            .addAction(action(R.drawable.np_next) { player?.playNext() })
             .build()
         return NavigationTemplate.Builder().setActionStrip(strip).build()
     }

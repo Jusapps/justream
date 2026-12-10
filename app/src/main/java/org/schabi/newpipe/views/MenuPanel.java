@@ -109,14 +109,14 @@ public final class MenuPanel {
         }
         final ViewGroup content = activity.findViewById(android.R.id.content);
         overlay = (FrameLayout) LayoutInflater.from(activity)
-                .inflate(R.layout.playt_menu_panel, content, false);
+                .inflate(R.layout.menu_panel, content, false);
         final View scrim = overlay.findViewById(R.id.panelScrim);
         scrim.setBackgroundColor(Surfaces.scrim(activity));
         final LinearLayout card = overlay.findViewById(R.id.panelCard);
 
         // card: raised rounded surface
         card.setBackground(Surfaces.card(activity,
-                Surfaces.radius(activity, R.dimen.playt_radius_xl)));
+                Surfaces.radius(activity, R.dimen.radius_xl)));
         card.setClipToOutline(true);
         card.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
 
@@ -237,7 +237,7 @@ public final class MenuPanel {
                 androidx.appcompat.R.attr.colorPrimary);
         for (final ServiceChoice s : services) {
             final TextView chip = (TextView) LayoutInflater.from(activity)
-                    .inflate(R.layout.playt_menu_service_chip, row, false);
+                    .inflate(R.layout.menu_service_chip, row, false);
             chip.setText(s.name);
             if (s.icon != null) {
                 final Drawable icon = s.icon.mutate();
@@ -250,7 +250,7 @@ public final class MenuPanel {
             chip.setSelected(s.selected);
             if (s.selected) {
                 chip.setTextColor(primary);
-                chip.setBackgroundResource(R.drawable.playt_squircle_accent);
+                chip.setBackgroundResource(R.drawable.squircle_accent);
             }
             chip.setOnClickListener(v -> dismiss(s.selected ? null : () -> onService.accept(s.id)));
             row.addView(chip);
@@ -275,7 +275,7 @@ public final class MenuPanel {
             }
             final MenuItem item = items.get(i);
             final View tile = LayoutInflater.from(activity)
-                    .inflate(R.layout.playt_menu_tile, row, false);
+                    .inflate(R.layout.menu_tile, row, false);
             final ImageView icon = tile.findViewById(R.id.tileIcon);
             icon.setImageDrawable(iconOf(item));
             // the tile shows the short name; the full one is read out and shown on long press
@@ -347,7 +347,7 @@ public final class MenuPanel {
                 com.google.android.material.R.attr.colorOnSurfaceVariant);
         for (final MenuItem item : visibleItems(menu, group)) {
             final android.widget.ImageButton button = new android.widget.ImageButton(activity);
-            button.setBackgroundResource(R.drawable.playt_menu_round_bg);
+            button.setBackgroundResource(R.drawable.menu_round_bg);
             button.setImageDrawable(iconOf(item));
             button.setImageTintList(ColorStateList.valueOf(tint));
             button.setScaleType(ImageView.ScaleType.CENTER);

@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <org.schabi.newpipe.views.PlaytToolbar
+    <org.schabi.newpipe.views.AppToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
@@ -21,6 +21,6 @@
             android:visibility="gone"
             tools:visibility="visible" />
 
-    </org.schabi.newpipe.views.PlaytToolbar>
+    </org.schabi.newpipe.views.AppToolbar>
 
 </LinearLayout>

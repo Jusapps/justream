@@ -112,7 +112,7 @@
         <service
                 android:name=".car.CarVideoService"
                 android:exported="true"
-                android:label="@string/playt_auto_screen_label"
+                android:label="@string/auto_screen_label"
                 android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
@@ -142,7 +142,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:theme="@style/PlaYt.Shorts" />
+            android:theme="@style/App.Shorts" />
 
         <activity
             android:name=".about.AboutActivity"

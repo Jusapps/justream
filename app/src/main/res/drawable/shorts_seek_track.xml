@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shorts seek bar: a 3dp line centred in the tall touch area -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background" android:gravity="center_vertical|fill_horizontal" android:height="3dp">
+        <shape><solid android:color="@color/on_video_track" /></shape>
+    </item>
+    <item android:id="@android:id/progress" android:gravity="center_vertical|fill_horizontal" android:height="3dp">
+        <clip><shape><solid android:color="@color/on_video" /></shape></clip>
+    </item>
+</layer-list>

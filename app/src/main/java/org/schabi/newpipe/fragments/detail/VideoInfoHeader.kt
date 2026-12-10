@@ -82,7 +82,7 @@ import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.FragmentVideoDetailBinding
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamType
-import org.schabi.newpipe.ui.theme.PlaYtTheme
+import org.schabi.newpipe.ui.theme.AppTheme
 import org.schabi.newpipe.ui.theme.SkeletonBox
 import org.schabi.newpipe.ui.theme.SmoothCornerShape
 import org.schabi.newpipe.ui.theme.StaggeredEntrance
@@ -131,7 +131,7 @@ class VideoInfoHeaderController(
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
         composeView.setContent {
-            PlaYtTheme(composeView.context) {
+            AppTheme(composeView.context) {
                 VideoInfoHeader(state, ::onAction, ::onLongAction, ::onChannel, ::onChannelLong, ::onTitleLong)
             }
         }

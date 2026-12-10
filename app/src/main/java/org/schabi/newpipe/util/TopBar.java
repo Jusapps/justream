@@ -34,20 +34,20 @@ public final class TopBar {
         if (toolbar == null) {
             return;
         }
-        if (!PILL.equals(toolbar.getTag(R.id.playt_top_bar_mode))) {
-            toolbar.setTag(R.id.playt_top_bar_mode, PILL);
+        if (!PILL.equals(toolbar.getTag(R.id.top_bar_mode))) {
+            toolbar.setTag(R.id.top_bar_mode, PILL);
             toolbar.setBackground(ContextCompat.getDrawable(toolbar.getContext(),
-                    R.drawable.playt_search_pill_bg));
+                    R.drawable.search_pill_bg));
             final int pad = Math.round(12 * toolbar.getResources().getDisplayMetrics().density);
             toolbar.setPadding(pad, 0, pad, 0);
             toolbar.setTitleTextAppearance(toolbar.getContext(),
-                    R.style.TextAppearance_PlaYt_SearchPillHint);
+                    R.style.TextAppearance_App_SearchPillHint);
         }
         if (activity.getSupportActionBar() != null) {
             activity.getSupportActionBar().setDisplayShowTitleEnabled(hint != null);
         }
-        if (toolbar instanceof org.schabi.newpipe.views.PlaytToolbar) {
-            ((org.schabi.newpipe.views.PlaytToolbar) toolbar).lockTitle(hint);
+        if (toolbar instanceof org.schabi.newpipe.views.AppToolbar) {
+            ((org.schabi.newpipe.views.AppToolbar) toolbar).lockTitle(hint);
         } else if (hint != null) {
             toolbar.setTitle(hint);
         }
@@ -64,18 +64,18 @@ public final class TopBar {
     /** Back to the plain title bar. */
     public static void plain(@Nullable final AppCompatActivity activity) {
         final Toolbar toolbar = toolbar(activity);
-        if (toolbar == null || PLAIN.equals(toolbar.getTag(R.id.playt_top_bar_mode))) {
+        if (toolbar == null || PLAIN.equals(toolbar.getTag(R.id.top_bar_mode))) {
             return;
         }
-        toolbar.setTag(R.id.playt_top_bar_mode, PLAIN);
-        if (toolbar instanceof org.schabi.newpipe.views.PlaytToolbar) {
-            ((org.schabi.newpipe.views.PlaytToolbar) toolbar).lockTitle(null);
+        toolbar.setTag(R.id.top_bar_mode, PLAIN);
+        if (toolbar instanceof org.schabi.newpipe.views.AppToolbar) {
+            ((org.schabi.newpipe.views.AppToolbar) toolbar).lockTitle(null);
         }
         toolbar.setBackgroundColor(ThemeHelper.resolveColorFromAttr(toolbar.getContext(),
                 com.google.android.material.R.attr.colorSurface));
         toolbar.setPadding(0, 0, 0, 0);
         toolbar.setTitleTextAppearance(toolbar.getContext(),
-                R.style.TextAppearance_PlaYt_ToolbarTitle);
+                R.style.TextAppearance_App_ToolbarTitle);
         toolbar.setTitleTextColor(ThemeHelper.resolveColorFromAttr(toolbar.getContext(),
                 com.google.android.material.R.attr.colorOnSurface));
         toolbar.setOnClickListener(null);

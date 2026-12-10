@@ -43,9 +43,9 @@ class PlayerLayoutController(private val player: Player) {
      */
     fun initViews(binding: PlayerBinding) {
         binding.playbackSeekBar.thumb
-            ?.setColorFilter(PorterDuffColorFilter(androidx.core.content.ContextCompat.getColor(binding.root.context, R.color.playt_dark_primary), PorterDuff.Mode.SRC_IN))
+            ?.setColorFilter(PorterDuffColorFilter(androidx.core.content.ContextCompat.getColor(binding.root.context, R.color.palette_dark_primary), PorterDuff.Mode.SRC_IN))
         binding.playbackSeekBar.progressDrawable
-            ?.setColorFilter(PorterDuffColorFilter(androidx.core.content.ContextCompat.getColor(binding.root.context, R.color.playt_dark_primary), PorterDuff.Mode.MULTIPLY))
+            ?.setColorFilter(PorterDuffColorFilter(androidx.core.content.ContextCompat.getColor(binding.root.context, R.color.palette_dark_primary), PorterDuff.Mode.MULTIPLY))
 
         binding.progressBarLoadingPanel.indeterminateDrawable
             ?.setColorFilter(PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.MULTIPLY))
@@ -150,7 +150,7 @@ class PlayerLayoutController(private val player: Player) {
             binding.primaryControls.layoutParams.width = LinearLayout.LayoutParams.MATCH_PARENT
             binding.secondaryControls.visibility = View.INVISIBLE
             binding.moreOptionsButton.setImageDrawable(
-                AppCompatResources.getDrawable(player.context, R.drawable.playt_pl_collapse)
+                AppCompatResources.getDrawable(player.context, R.drawable.pl_collapse)
             )
             binding.share.visibility = View.VISIBLE
             binding.switchCommentsVisibility.visibility =

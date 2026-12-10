@@ -72,7 +72,7 @@ class HistoryDateFilterDialog : DialogFragment() {
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                org.schabi.newpipe.ui.theme.PlaYtTheme(requireContext()) {
+                org.schabi.newpipe.ui.theme.AppTheme(requireContext()) {
                     var startText by rememberSaveable { mutableStateOf(initialStart) }
                     var endText by rememberSaveable { mutableStateOf(initialEnd) }
 

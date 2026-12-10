@@ -16,7 +16,7 @@
         android:id="@+id/shortsTopBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/playt_shorts_top_gradient"
+        android:background="@drawable/shorts_top_gradient"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="4dp"
@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="@string/playt_shorts"
+            android:text="@string/shorts_title"
             android:textColor="@android:color/white"
             android:textFontWeight="700"
             android:textSize="20sp" />
@@ -56,7 +56,7 @@
         android:layout_gravity="center"
         android:padding="24dp"
         android:gravity="center"
-        android:text="@string/playt_shorts_empty"
+        android:text="@string/shorts_empty"
         android:textColor="#CCFFFFFF"
         android:textSize="16sp"
         android:visibility="gone" />
@@ -83,7 +83,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="@string/playt_shorts_hidden_title"
+            android:text="@string/shorts_hidden_title"
             android:textColor="@android:color/white"
             android:textFontWeight="700"
             android:textSize="18sp" />
@@ -93,7 +93,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="@string/playt_shorts_hidden_body"
+            android:text="@string/shorts_hidden_body"
             android:textColor="#B3FFFFFF"
             android:textSize="14sp" />
 
@@ -104,7 +104,7 @@
             android:layout_marginTop="24dp"
             android:backgroundTint="@android:color/white"
             android:paddingHorizontal="28dp"
-            android:text="@string/playt_shorts_hidden_action"
+            android:text="@string/shorts_hidden_action"
             android:textColor="@android:color/black"
             android:textSize="15sp"
             app:cornerRadius="14dp" />

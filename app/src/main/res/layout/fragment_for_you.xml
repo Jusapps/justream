@@ -37,7 +37,7 @@
         <ImageView
             android:layout_width="72dp"
             android:layout_height="72dp"
-            android:background="@drawable/playt_squircle_accent"
+            android:background="@drawable/squircle_accent"
             android:importantForAccessibility="no"
             android:padding="20dp"
             android:src="@drawable/ic_for_you"
@@ -48,7 +48,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:gravity="center"
-            android:text="@string/playt_for_you_empty_title"
+            android:text="@string/for_you_empty_title"
             android:textColor="?attr/colorOnSurface"
             android:textFontWeight="600"
             android:textSize="20sp" />
@@ -59,7 +59,7 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:lineSpacingMultiplier="1.15"
-            android:text="@string/playt_for_you_empty_body"
+            android:text="@string/for_you_empty_body"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="15sp" />
     </LinearLayout>

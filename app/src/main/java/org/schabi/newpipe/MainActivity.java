@@ -203,7 +203,7 @@ public class MainActivity extends AppCompatActivity {
         long lastShowDonationTime = prefs.getLong("last_show_donation_time", 0);
         long currentTime = System.currentTimeMillis();
 
-        if (PlaYtConfig.UPSTREAM_PROMPTS && currentVersionCode > storedVersionCode + 90) {
+        if (AppConfig.UPSTREAM_PROMPTS && currentVersionCode > storedVersionCode + 90) {
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle(R.string.fragment_feed_title);
             builder.setMessage(R.string.update_log);
@@ -237,7 +237,7 @@ public class MainActivity extends AppCompatActivity {
         }
         MissingPluginHelper.checkOnStart(this);
         String lastAnnouncementId = prefs.getString("last_announcement_id", null);
-        if (PlaYtConfig.UPSTREAM_PROMPTS) try {
+        if (AppConfig.UPSTREAM_PROMPTS) try {
             NewPipe.getDownloader().getAsync("https://github.com/InfinityLoop1308/PipePipe/wiki/Announcement", resp -> {
                 AnnouncementParser.ParsedResult result = parseContentsBeforeId(resp.responseBody(), lastAnnouncementId);
                 if(result.latestId != null) {
@@ -267,7 +267,7 @@ public class MainActivity extends AppCompatActivity {
                 NewVersionWorker.enqueueNewVersionCheckingWork(app, true);
             });
             builder.setNegativeButton(R.string.no, (dialog, which) -> prefs.edit().putBoolean(app.getString(R.string.update_app_key), false).apply());
-            if (PlaYtConfig.UPSTREAM_PROMPTS) {
+            if (AppConfig.UPSTREAM_PROMPTS) {
                 builder.show();
             }
             prefs.edit().putInt("isFirstRun", 1).apply();
@@ -318,7 +318,7 @@ public class MainActivity extends AppCompatActivity {
         int kioskId = 0;
 
         drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_FOR_YOU, 0, R.string.playt_for_you)
+                .add(R.id.menu_tabs_group, ITEM_ID_FOR_YOU, 0, R.string.for_you)
                 .setIcon(R.drawable.ic_for_you);
         for (final String ks : service.getKioskList().getAvailableKiosks()) {
             final String kioskName = KioskTranslator.getTranslatedKioskName(ks, this);
@@ -327,14 +327,14 @@ public class MainActivity extends AppCompatActivity {
                     .setIcon(KioskTranslator.getKioskIcon(ks));
             if (kioskName != null && kioskName.endsWith("Lives")) {
                 // the menu's tiles show the short name
-                kioskItem.setTitleCondensed(getString(R.string.playt_menu_lives));
+                kioskItem.setTitleCondensed(getString(R.string.menu_lives));
             }
             kioskId++;
         }
 
         if (currentServiceId == ServiceList.YouTube.getServiceId()) {
             drawerLayoutBinding.navigation.getMenu()
-                    .add(R.id.menu_tabs_group, ITEM_ID_SHORTS, 0, R.string.playt_shorts)
+                    .add(R.id.menu_tabs_group, ITEM_ID_SHORTS, 0, R.string.shorts_title)
                     .setIcon(R.drawable.ic_shorts);
         }
         drawerLayoutBinding.navigation.getMenu()
@@ -346,7 +346,7 @@ public class MainActivity extends AppCompatActivity {
                 .setIcon(R.drawable.ic_rss_feed);
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_BOOKMARKS, ORDER, R.string.tab_bookmarks)
-                .setTitleCondensed(getString(R.string.playt_menu_playlists))
+                .setTitleCondensed(getString(R.string.menu_playlists))
                 .setIcon(R.drawable.ic_bookmark);
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
@@ -863,7 +863,7 @@ public class MainActivity extends AppCompatActivity {
                     s.getServiceId() == selectedServiceId));
         }
         final String hint = selectedName.isEmpty() ? getString(R.string.search)
-                : getString(R.string.playt_search_hint, selectedName);
+                : getString(R.string.search_hint, selectedName);
         menuPanel.show(drawerLayoutBinding.navigation.getMenu(), R.id.menu_tabs_group,
                 R.id.menu_options_about_group, services, hint,
                 this::drawerItemSelected,

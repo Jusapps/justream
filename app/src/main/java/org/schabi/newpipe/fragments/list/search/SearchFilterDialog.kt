@@ -173,7 +173,7 @@ class SearchFilterDialog : DialogFragment() {
 private fun SearchFilterTheme(
     context: Context,
     content: @Composable () -> Unit
-) = org.schabi.newpipe.ui.theme.PlaYtTheme(context, content)
+) = org.schabi.newpipe.ui.theme.AppTheme(context, content)
 
 private data class FilterUiState(
     val serviceId: Int,
@@ -505,7 +505,7 @@ private fun FilterContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             state.contentFilters.forEach { contentFilter ->
-                PlaytChip(
+                AppChip(
                     label = ServiceHelper.getTranslatedFilterString(contentFilter.name, context),
                     selected = state.selectedContentFilterId == contentFilter.identifier,
                     onClick = { onContentFilterChange(contentFilter.identifier) }
@@ -522,7 +522,7 @@ private fun FilterContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 filterGroup.filterItems.forEach { filterItem ->
-                    PlaytChip(
+                    AppChip(
                         label = ServiceHelper.getTranslatedFilterString(filterItem.name, context),
                         selected = state.selectedSortFilterIds.contains(filterItem.identifier),
                         onClick = { onSortFilterToggle(filterGroup, filterItem) }
@@ -546,7 +546,7 @@ private fun FilterSectionTitle(text: String) {
 
 /** Rounded-square chip; selected ones fill with the accent and show a check. */
 @Composable
-private fun PlaytChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun AppChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,

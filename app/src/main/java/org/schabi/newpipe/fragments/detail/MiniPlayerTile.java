@@ -26,10 +26,10 @@ import org.schabi.newpipe.views.CutoutCardDrawable;
  * sheet, and the sheet is translated so the card lands where the tile is.</p>
  */
 final class MiniPlayerTile {
-    private static final String PREF_TILE = "playt_mini_tile";
-    private static final String PREF_WIDTH = "playt_mini_tile_width_dp";
-    private static final String PREF_RIGHT = "playt_mini_tile_right";
-    private static final String PREF_Y = "playt_mini_tile_y";
+    private static final String PREF_TILE = "mini_tile";
+    private static final String PREF_WIDTH = "mini_tile_width_dp";
+    private static final String PREF_RIGHT = "mini_tile_right";
+    private static final String PREF_Y = "mini_tile_y";
 
     /** smallest tile video width; pinching well below it docks the tile into the bar */
     private static final float MIN_DP = 168f;

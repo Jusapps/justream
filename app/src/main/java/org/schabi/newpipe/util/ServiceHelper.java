@@ -79,7 +79,7 @@ public final class ServiceHelper {
             case "music_videos":
                 return c.getString(R.string.videos_string);
             case "shorts":
-                return c.getString(R.string.playt_shorts);
+                return c.getString(R.string.shorts_title);
             case "channels":
                 return c.getString(R.string.channels);
             case "playlists":

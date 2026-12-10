@@ -220,7 +220,7 @@ public abstract class Tab {
 
         @Override
         public String getTabName(final Context context) {
-            return context.getString(R.string.playt_for_you);
+            return context.getString(R.string.for_you);
         }
 
         @DrawableRes

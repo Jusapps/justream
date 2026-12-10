@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="toolbar_last_title" type="id" />
+    <item name="compact_nav_bar" type="id" />
+    <item name="top_bar_mode" type="id" />
+</resources>

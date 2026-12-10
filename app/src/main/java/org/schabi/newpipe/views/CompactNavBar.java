@@ -68,10 +68,10 @@ public class CompactNavBar extends LinearLayout {
 
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        final int pad = Surfaces.px(context, R.dimen.playt_nav_padding);
+        final int pad = Surfaces.px(context, R.dimen.nav_padding);
         setPadding(pad, pad, pad, pad);
         setClipToPadding(false);
-        Surfaces.applyFloating(this, Surfaces.radius(context, R.dimen.playt_radius_l));
+        Surfaces.applyFloating(this, Surfaces.radius(context, R.dimen.radius_l));
     }
 
     /**
@@ -85,11 +85,11 @@ public class CompactNavBar extends LinearLayout {
                                          final boolean hideOnScroll) {
         source.setVisibility(GONE);
         final CompactNavBar bar = new CompactNavBar(parent.getContext());
-        bar.setId(R.id.playt_compact_nav_bar);
+        bar.setId(R.id.compact_nav_bar);
         final CoordinatorLayout.LayoutParams lp = new CoordinatorLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        lp.bottomMargin = Surfaces.px(parent.getContext(), R.dimen.playt_nav_gap);
+        lp.bottomMargin = Surfaces.px(parent.getContext(), R.dimen.nav_gap);
         if (hideOnScroll) {
             lp.setBehavior(new HideBottomViewOnScrollBehavior<View>());
         }
@@ -144,10 +144,10 @@ public class CompactNavBar extends LinearLayout {
         final LinearLayout item = new LinearLayout(ctx);
         item.setOrientation(HORIZONTAL);
         item.setGravity(Gravity.CENTER);
-        item.setMinimumWidth(Surfaces.px(ctx, R.dimen.playt_nav_item_min_width));
+        item.setMinimumWidth(Surfaces.px(ctx, R.dimen.nav_item_min_width));
         item.setPadding(dp(16), 0, dp(16), 0);
         final LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT,
-                Surfaces.px(ctx, R.dimen.playt_nav_item_height));
+                Surfaces.px(ctx, R.dimen.nav_item_height));
         item.setLayoutParams(lp);
 
         final ImageView icon = new ImageView(ctx);

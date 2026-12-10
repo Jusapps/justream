@@ -174,7 +174,7 @@ public final class ShortsActivity extends AppCompatActivity {
                 && ((StreamInfoItem) item).isShortFormContent()
                 && item.getServiceId() == ServiceList.YouTube.getServiceId()
                 && PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean(context.getString(R.string.playt_shorts_player_key), true);
+                .getBoolean(context.getString(R.string.shorts_player_key), true);
     }
 
     @Override
@@ -549,7 +549,7 @@ public final class ShortsActivity extends AppCompatActivity {
         public ShortHolder onCreateViewHolder(@NonNull final ViewGroup parent,
                                               final int viewType) {
             return new ShortHolder(LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.playt_short_page, parent, false));
+                    .inflate(R.layout.shorts_page, parent, false));
         }
 
         @Override

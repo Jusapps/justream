@@ -311,8 +311,8 @@ public final class NavigationHelper {
     @SuppressLint("CommitTransaction")
     private static FragmentTransaction defaultTransaction(final FragmentManager fragmentManager) {
         return fragmentManager.beginTransaction()
-                .setCustomAnimations(R.animator.playt_enter, R.animator.playt_exit,
-                        R.animator.playt_pop_enter, R.animator.playt_pop_exit);
+                .setCustomAnimations(R.animator.fragment_enter, R.animator.fragment_exit,
+                        R.animator.fragment_pop_enter, R.animator.fragment_pop_exit);
     }
 
     public static void gotoMainFragment(final FragmentManager fragmentManager) {

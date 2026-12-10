@@ -27,7 +27,7 @@ import org.schabi.newpipe.util.ThemeHelper;
 
 /**
  * Backgrounds for views built in code, made only from the theme and the tokens in
- * {@code res/values/tokens_playt.xml}. Components ask for a role ("floating", "card",
+ * {@code res/values/design_tokens.xml}. Components ask for a role ("floating", "card",
  * "selected") instead of carrying their own colours and sizes.
  */
 public final class Surfaces {
@@ -88,18 +88,18 @@ public final class Surfaces {
     /** Dims the page behind a panel or menu. */
     @ColorInt
     public static int scrim(@NonNull final Context ctx) {
-        return byTheme(ctx, R.color.playt_scrim_light, R.color.playt_scrim_dark);
+        return byTheme(ctx, R.color.scrim_light, R.color.scrim_dark);
     }
 
     /** Shadow under raised cards such as the mini player. */
     @ColorInt
     public static int cardShadow(@NonNull final Context ctx) {
-        return byTheme(ctx, R.color.playt_card_shadow_light, R.color.playt_card_shadow_dark);
+        return byTheme(ctx, R.color.card_shadow_light, R.color.card_shadow_dark);
     }
 
     /** Hairline width: half a dp, but never thinner than a pixel. */
     public static float hairline(@NonNull final Context ctx) {
-        return Math.max(1f, ctx.getResources().getDimension(R.dimen.playt_hairline));
+        return Math.max(1f, ctx.getResources().getDimension(R.dimen.hairline));
     }
 
     // ---- surfaces ----
@@ -113,16 +113,16 @@ public final class Surfaces {
         final MaterialShapeDrawable bg = shape(radiusPx);
         bg.setFillColor(ColorStateList.valueOf(withAlpha(ctx,
                 attr(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
-                R.integer.playt_alpha_floating_fill)));
+                R.integer.alpha_floating_fill)));
         bg.setStroke(hairline(ctx),
-                byTheme(ctx, R.color.playt_hairline_light, R.color.playt_hairline_dark));
+                byTheme(ctx, R.color.hairline_light, R.color.hairline_dark));
         view.setBackground(bg);
-        view.setElevation(ctx.getResources().getDimension(R.dimen.playt_elevation_floating));
+        view.setElevation(ctx.getResources().getDimension(R.dimen.elevation_floating));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             view.setOutlineAmbientShadowColor(byTheme(ctx,
-                    R.color.playt_shadow_ambient_light, R.color.playt_shadow_ambient_dark));
+                    R.color.shadow_ambient_light, R.color.shadow_ambient_dark));
             view.setOutlineSpotShadowColor(byTheme(ctx,
-                    R.color.playt_shadow_spot_light, R.color.playt_shadow_spot_dark));
+                    R.color.shadow_spot_light, R.color.shadow_spot_dark));
         }
     }
 
@@ -139,8 +139,8 @@ public final class Surfaces {
     @NonNull
     public static Drawable selectedTile(@NonNull final Context ctx) {
         final GradientDrawable tile = new GradientDrawable();
-        tile.setCornerRadius(radius(ctx, R.dimen.playt_radius_m));
-        tile.setColor(withAlpha(ctx, accent(ctx), R.integer.playt_alpha_selected_tile));
+        tile.setCornerRadius(radius(ctx, R.dimen.radius_m));
+        tile.setColor(withAlpha(ctx, accent(ctx), R.integer.alpha_selected_tile));
         return tile;
     }
 
@@ -148,7 +148,7 @@ public final class Surfaces {
     @NonNull
     public static Drawable selectionOverlay(@NonNull final Context ctx) {
         return new ColorDrawable(withAlpha(ctx, attr(ctx, android.R.attr.colorAccent),
-                R.integer.playt_alpha_selection));
+                R.integer.alpha_selection));
     }
 
     /** Clips a view (and its picture) to rounded corners. */

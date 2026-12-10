@@ -111,7 +111,7 @@ public final class InfoItemDialog {
                            @NonNull final List<StreamDialogEntry> entries) {
 
         dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(activity);
-        final View sheet = View.inflate(activity, R.layout.playt_item_sheet, null);
+        final View sheet = View.inflate(activity, R.layout.item_sheet, null);
 
         ((TextView) sheet.findViewById(R.id.sheetTitle)).setText(info.getName());
         final TextView subtitle = sheet.findViewById(R.id.sheetSubtitle);
@@ -153,7 +153,7 @@ public final class InfoItemDialog {
         }
         for (final StreamDialogEntry entry : tiles) {
             final View tile = android.view.LayoutInflater.from(activity)
-                    .inflate(R.layout.playt_item_sheet_tile, tileRow, false);
+                    .inflate(R.layout.item_sheet_tile, tileRow, false);
             ((android.widget.ImageView) tile.findViewById(R.id.tileIcon))
                     .setImageResource(iconFor(entry.resource));
             ((TextView) tile.findViewById(R.id.tileLabel)).setText(tileLabel(activity, entry));
@@ -168,7 +168,7 @@ public final class InfoItemDialog {
                 continue;
             }
             final View row = android.view.LayoutInflater.from(activity)
-                    .inflate(R.layout.playt_item_sheet_row, rows, false);
+                    .inflate(R.layout.item_sheet_row, rows, false);
             ((android.widget.ImageView) row.findViewById(R.id.rowIcon))
                     .setImageResource(iconFor(entry.resource));
             ((TextView) row.findViewById(R.id.rowLabel)).setText(entry.getString(activity));

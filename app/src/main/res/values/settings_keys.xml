@@ -239,7 +239,7 @@
 
     <!-- THEMES -->
     <string name="theme_key">theme</string>
-    <string name="playt_wallpaper_colors_key" translatable="false">playt_wallpaper_colors</string>
+    <string name="wallpaper_colors_key" translatable="false">wallpaper_colors</string>
     <string name="night_theme_key">night_theme</string>
     <string name="light_theme_key">light_theme</string>
     <string name="dark_theme_key">dark_theme</string>
@@ -1680,7 +1680,7 @@
     <string name="pull_to_refresh_key">pull_to_refresh_key</string>
     <string name="local_playlist_swipe_action_key">local_playlist_swipe_action_key</string>
     <string name="disable_android_auto_key">disable_android_auto_key</string>
-    <string name="playt_auto_parked_key">playt_auto_parked</string>
+    <string name="auto_parked_key">auto_parked</string>
     <string-array name="filter_type_entries">
         <item>@string/search_result</item>
         <item>@string/recommended_videos</item>
@@ -1709,8 +1709,8 @@
     <string name="grid_columns_key">grid_columns_key</string>
     <string name="grid_columns_landscape_key">grid_columns_landscape_key</string>
     <string name="card_mode_enabled_key">card_mode_enabled_key</string>
-    <string name="playt_big_feed_key">playt_big_feed</string>
-    <string name="playt_shorts_player_key">playt_shorts_player</string>
+    <string name="big_feed_key">big_feed</string>
+    <string name="shorts_player_key">shorts_player</string>
     <string name="list_view_mode_migrated_key">list_view_mode_migrated_key</string>
     <string-array name="grid_columns_entries">
         <item>1</item>

@@ -89,7 +89,7 @@ public final class ThemeHelper {
         if (context instanceof android.app.Activity
                 && com.google.android.material.color.DynamicColors.isDynamicColorAvailable()
                 && PreferenceManager.getDefaultSharedPreferences(context).getBoolean(
-                        context.getString(R.string.playt_wallpaper_colors_key), false)) {
+                        context.getString(R.string.wallpaper_colors_key), false)) {
             com.google.android.material.color.DynamicColors
                     .applyToActivityIfAvailable((android.app.Activity) context);
         }
@@ -405,7 +405,7 @@ public final class ThemeHelper {
         final boolean portrait = context.getResources().getConfiguration().orientation
                 != android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         if (portrait && preferences.getBoolean(
-                context.getString(R.string.playt_big_feed_key), true)) {
+                context.getString(R.string.big_feed_key), true)) {
             return ItemViewMode.CARD;
         }
         if (preferences.getBoolean(context.getString(R.string.card_mode_enabled_key), false)) {

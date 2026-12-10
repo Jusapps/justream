@@ -214,8 +214,8 @@ class NewVersionWorker(
          */
         @JvmStatic
         fun enqueueNewVersionCheckingWork(context: Context, isManual: Boolean) {
-            if (!PlaYtConfig.UPSTREAM_PROMPTS) {
-                return // PlaYt has no release feed yet; never offer PipePipe builds
+            if (!AppConfig.UPSTREAM_PROMPTS) {
+                return // This fork has no release feed yet; never offer PipePipe builds
             }
             val workRequest = OneTimeWorkRequestBuilder<NewVersionWorker>()
                 .setInputData(workDataOf(IS_MANUAL to isManual))

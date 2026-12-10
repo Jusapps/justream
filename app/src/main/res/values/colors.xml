@@ -97,5 +97,5 @@
     <color name="pending_segment">#ffffff</color>
 
     <!-- launch screen surface -->
-    <color name="playt_splash_bg">#FFF4F1</color>
+    <color name="splash_bg">#FFF4F1</color>
 </resources>

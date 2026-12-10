@@ -763,8 +763,8 @@ public final class VideoDetailFragment
                                 com.google.android.material.R.attr.colorSurfaceContainerHigh),
                         Surfaces.attr(ctx,
                                 com.google.android.material.R.attr.colorOutlineVariant),
-                        Surfaces.hairline(ctx), Surfaces.radius(ctx, R.dimen.playt_radius_m),
-                        new android.graphics.RectF(), Surfaces.radius(ctx, R.dimen.playt_radius_s));
+                        Surfaces.hairline(ctx), Surfaces.radius(ctx, R.dimen.radius_m),
+                        new android.graphics.RectF(), Surfaces.radius(ctx, R.dimen.radius_s));
         card.setShadow(12 * d, 3 * d, Surfaces.cardShadow(ctx));
         binding.overlayLayout.setBackground(card);
         miniTile = new MiniPlayerTile(PreferenceManager.getDefaultSharedPreferences(

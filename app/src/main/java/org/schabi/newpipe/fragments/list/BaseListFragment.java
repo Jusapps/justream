@@ -901,7 +901,7 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         try {
             if (key.equals(getString(R.string.list_view_mode_key))
                     || key.equals(getString(R.string.grid_layout_enabled_key))
-                    || key.equals(getString(R.string.playt_big_feed_key))
+                    || key.equals(getString(R.string.big_feed_key))
                     || key.equals(getString(R.string.grid_columns_key))
                     || key.equals(getString(R.string.grid_columns_landscape_key))) {
                 updateFlags |= LIST_MODE_UPDATE_FLAG;

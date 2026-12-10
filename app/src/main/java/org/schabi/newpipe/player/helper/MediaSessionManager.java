@@ -137,9 +137,9 @@ public class MediaSessionManager {
         MediaSessionConnector.CustomActionProvider[] providers = new MediaSessionConnector.CustomActionProvider[4];
         // rewind/fast-forward go first so Android 13+ puts them in the freed previous/next slots
         providers[2] = seekActionProvider(context, callback, ACTION_FAST_REWIND, "Rewind",
-                R.drawable.playt_np_rewind);
+                R.drawable.np_rewind);
         providers[3] = seekActionProvider(context, callback, ACTION_FAST_FORWARD, "Fast-forward",
-                R.drawable.playt_np_forward);
+                R.drawable.np_forward);
         providers[0] = new MediaSessionConnector.CustomActionProvider() {
             @Override
             public void onCustomAction(@NonNull Player player, @NonNull String action, @Nullable Bundle extras) {
@@ -157,20 +157,20 @@ public class MediaSessionManager {
                 switch (((PlayerMediaSession) callback).mode) {
                     case 1:
                         label = "Shuffle";
-                        icon = R.drawable.playt_np_shuffle;
+                        icon = R.drawable.np_shuffle;
                         break;
                     case 2:
                         label = "Repeat one";
-                        icon = R.drawable.playt_np_repeat_one;
+                        icon = R.drawable.np_repeat_one;
                         break;
                     case 3:
                         label = "Repeat all";
-                        icon = R.drawable.playt_np_repeat;
+                        icon = R.drawable.np_repeat;
                         break;
                     case 0:
                     default:
                         label = "Play in order";
-                        icon = R.drawable.playt_np_in_order;
+                        icon = R.drawable.np_in_order;
                         break;
                 }
                 return new PlaybackStateCompat.CustomAction.Builder(
@@ -190,7 +190,7 @@ public class MediaSessionManager {
             public PlaybackStateCompat.CustomAction getCustomAction(Player player) {
                 // Close
                 return new PlaybackStateCompat.CustomAction.Builder(
-                        ACTION_CLOSE, "Close", R.drawable.playt_np_close).build();
+                        ACTION_CLOSE, "Close", R.drawable.np_close).build();
             }
         };
         sessionConnector.setCustomActionProviders(

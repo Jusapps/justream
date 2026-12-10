@@ -28,7 +28,7 @@ public final class TabsManager {
     }
 
     /** set once "For you" was put in front of tabs saved before it existed */
-    private static final String FOR_YOU_ADDED_KEY = "playt_for_you_tab_added";
+    private static final String FOR_YOU_ADDED_KEY = "for_you_tab_added";
 
     public List<Tab> getTabs() {
         final String savedJson = sharedPreferences.getString(savedTabsKey, null);

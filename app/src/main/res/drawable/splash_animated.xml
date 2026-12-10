@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ splash icon: disc swells in, play mark springs up, depth triangle swings out -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="108dp" android:height="108dp"
+            android:viewportWidth="108" android:viewportHeight="108">
+            <group android:name="disc" android:pivotX="54" android:pivotY="54"
+                android:scaleX="0.6" android:scaleY="0.6">
+                <path android:pathData="M54,18a36,36 0,1 1,0,72a36,36 0,1 1,0,-72Z">
+                    <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="18" android:startY="18" android:endX="90" android:endY="90"
+                    android:startColor="#FF8A5C" android:endColor="#E0305A" />
+            </aapt:attr>
+                </path>
+            </group>
+            <group android:name="back" android:pivotX="52" android:pivotY="56" android:rotation="0">
+                <path android:name="backPath" android:fillColor="#FFFFFF" android:fillAlpha="0"
+                    android:pathData="M45.65,37.00Q38.72,33.00 38.72,41.00L38.72,71.00Q38.72,79.00 45.65,75.00L71.63,60.00Q78.56,56.00 71.63,52.00Z" />
+            </group>
+            <group android:name="mark" android:pivotX="56" android:pivotY="54"
+                android:scaleX="0" android:scaleY="0">
+                <path android:fillColor="#FFFFFF" android:pathData="M50.37,36.75Q43.88,33.00 43.88,40.50L43.88,67.50Q43.88,75.00 50.37,71.25L73.75,57.75Q80.25,54.00 73.75,50.25Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="disc">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:duration="380"
+                    android:valueFrom="0.6" android:valueTo="1"
+                    android:interpolator="@interpolator/emphasized_decel" />
+                <objectAnimator android:propertyName="scaleY" android:duration="380"
+                    android:valueFrom="0.6" android:valueTo="1"
+                    android:interpolator="@interpolator/emphasized_decel" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="mark">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:duration="460"
+                    android:startOffset="120" android:valueFrom="0" android:valueTo="1"
+                    android:interpolator="@android:anim/overshoot_interpolator" />
+                <objectAnimator android:propertyName="scaleY" android:duration="460"
+                    android:startOffset="120" android:valueFrom="0" android:valueTo="1"
+                    android:interpolator="@android:anim/overshoot_interpolator" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="back">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="rotation" android:duration="420"
+                android:startOffset="300" android:valueFrom="0" android:valueTo="-14"
+                android:interpolator="@interpolator/emphasized_decel" />
+        </aapt:attr>
+    </target>
+    <target android:name="backPath">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:duration="300"
+                android:startOffset="300" android:valueFrom="0" android:valueTo="0.3" />
+        </aapt:attr>
+    </target>
+</animated-vector>

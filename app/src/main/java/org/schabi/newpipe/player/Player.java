@@ -1018,7 +1018,7 @@ public final class Player {
     }
 
     void onRenderedFirstFrame() {
-        android.util.Log.i("PlaYtPerf", "first_frame");
+        android.util.Log.i("AppPerf", "first_frame");
         PlaybackStartupTrace.finish(startupTraceId);
         layoutController.onRenderedFirstFrame();
     }

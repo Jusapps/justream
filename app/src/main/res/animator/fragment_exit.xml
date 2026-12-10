@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screen being left recedes: shrinks a little, drifts back and fades. Scales with the system animation setting. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <objectAnimator android:propertyName="scaleX" android:valueFrom="1" android:valueTo="0.94" android:valueType="floatType" android:duration="400" android:startOffset="0" android:interpolator="@interpolator/emphasized_decel" />
+    <objectAnimator android:propertyName="scaleY" android:valueFrom="1" android:valueTo="0.94" android:valueType="floatType" android:duration="400" android:startOffset="0" android:interpolator="@interpolator/emphasized_decel" />
+    <objectAnimator android:propertyName="translationX" android:valueFrom="0dp" android:valueTo="-28dp" android:valueType="floatType" android:duration="400" android:startOffset="0" android:interpolator="@interpolator/emphasized_decel" />
+    <objectAnimator android:propertyName="alpha" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" android:duration="260" android:startOffset="0" android:interpolator="@interpolator/emphasized_decel" />
+</set>

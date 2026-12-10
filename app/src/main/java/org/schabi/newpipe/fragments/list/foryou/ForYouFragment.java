@@ -44,7 +44,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * fill the screen. With no search history the page simply stays empty; nothing is made up.</p>
  */
 public class ForYouFragment extends BaseListInfoFragment<StreamInfoItem, ListInfo<StreamInfoItem>> {
-    private static final String URL = "playt://for-you";
+    private static final String URL = "app://for-you";
     /** past searches looked at in all */
     private static final int MAX_QUERIES = 30;
     /** searches per page */
@@ -65,7 +65,7 @@ public class ForYouFragment extends BaseListInfoFragment<StreamInfoItem, ListInf
     public static ForYouFragment getInstance(final Context context) {
         final ForYouFragment f = new ForYouFragment();
         f.setInitialData(ServiceHelper.getSelectedServiceId(context), URL,
-                context.getString(R.string.playt_for_you));
+                context.getString(R.string.for_you));
         return f;
     }
 
@@ -74,7 +74,7 @@ public class ForYouFragment extends BaseListInfoFragment<StreamInfoItem, ListInf
         super.onCreate(savedInstanceState);
         if (url == null || url.isEmpty()) {
             setInitialData(ServiceHelper.getSelectedServiceId(requireContext()), URL,
-                    getString(R.string.playt_for_you));
+                    getString(R.string.for_you));
         }
     }
 
@@ -82,7 +82,7 @@ public class ForYouFragment extends BaseListInfoFragment<StreamInfoItem, ListInf
     public void onResume() {
         super.onResume();
         if (useAsFrontPage && activity != null) {
-            setTitle(getString(R.string.playt_for_you));
+            setTitle(getString(R.string.for_you));
         }
         final boolean otherService =
                 serviceId != ServiceHelper.getSelectedServiceId(requireContext());
@@ -111,7 +111,7 @@ public class ForYouFragment extends BaseListInfoFragment<StreamInfoItem, ListInf
     protected Single<ListInfo<StreamInfoItem>> loadResult(final boolean forceLoad) {
         final Context context = requireContext().getApplicationContext();
         final int service = serviceId;
-        final String title = getString(R.string.playt_for_you);
+        final String title = getString(R.string.for_you);
         return Single.fromCallable(() -> {
             final List<String> found = pastSearches(context, service);
             synchronized (queries) {

@@ -73,7 +73,7 @@ public final class PipePipeMigrations {
         }
     };
 
-    /** PlaYt: the popup used to play at 480p; it now matches the main player's 720p. */
+    /** Fork change: the popup used to play at 480p; it now matches the main player's 720p. */
     public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
         @Override
         protected void migrate(final Context context, final SharedPreferences preferences) {

@@ -256,7 +256,7 @@ class ErrorPanelHelper(
                 is SoundCloudGoPlusContentException -> R.string.soundcloud_go_plus_content_new
                 is YoutubeMusicPremiumContentException -> R.string.youtube_music_premium_content_new
                 is WebViewUnavailableException -> R.string.webview_unavailable_youtube_hint
-                is SearchUnavailableException -> R.string.playt_search_unavailable
+                is SearchUnavailableException -> R.string.search_unavailable
                 is ContentNotAvailableException -> R.string.content_not_available
                 is ContentNotSupportedException -> R.string.content_not_supported_new
                 else -> {

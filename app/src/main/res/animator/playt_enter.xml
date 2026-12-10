@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- New screen slides in over the one it replaces. Scales with the system animation setting. -->
-<set xmlns:android="http://schemas.android.com/apk/res/android">
-    <objectAnimator android:propertyName="translationX" android:valueFrom="56dp" android:valueTo="0dp" android:valueType="floatType" android:duration="400" android:startOffset="0" android:interpolator="@interpolator/playt_emphasized_decel" />
-    <objectAnimator android:propertyName="alpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="220" android:startOffset="50" android:interpolator="@interpolator/playt_emphasized_decel" />
-</set>

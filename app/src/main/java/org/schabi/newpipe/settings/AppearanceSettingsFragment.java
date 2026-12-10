@@ -45,7 +45,7 @@ public class AppearanceSettingsFragment extends BasePreferenceFragment {
             return false;
         });
 
-        final String wallpaperKey = getString(R.string.playt_wallpaper_colors_key);
+        final String wallpaperKey = getString(R.string.wallpaper_colors_key);
         if (!com.google.android.material.color.DynamicColors.isDynamicColorAvailable()) {
             removePreference(wallpaperKey);
         } else {

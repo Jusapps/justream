@@ -321,19 +321,19 @@ public final class NotificationUtil {
 
             case NotificationConstants.SMART_REWIND_PREVIOUS:
                 if (player.getPlayQueue() != null && player.getPlayQueue().size() > 1) {
-                    return getAction(player, R.drawable.playt_np_previous,
+                    return getAction(player, R.drawable.np_previous,
                             R.string.exo_controls_previous_description, ACTION_PLAY_PREVIOUS);
                 } else {
-                    return getAction(player, R.drawable.playt_np_rewind,
+                    return getAction(player, R.drawable.np_rewind,
                             R.string.exo_controls_rewind_description, ACTION_FAST_REWIND);
                 }
 
             case NotificationConstants.SMART_FORWARD_NEXT:
                 if (player.getPlayQueue() != null && player.getPlayQueue().size() > 1) {
-                    return getAction(player, R.drawable.playt_np_next,
+                    return getAction(player, R.drawable.np_next,
                             R.string.exo_controls_next_description, ACTION_PLAY_NEXT);
                 } else {
-                    return getAction(player, R.drawable.playt_np_forward,
+                    return getAction(player, R.drawable.np_forward,
                             R.string.exo_controls_fastforward_description, ACTION_FAST_FORWARD);
                 }
 
@@ -351,36 +351,36 @@ public final class NotificationUtil {
                             R.string.exo_controls_pause_description, ACTION_PLAY_PAUSE);
                 } else if (player.isPlaying()
                         || player.getCurrentState().isLoading()) {
-                    return getAction(player, R.drawable.playt_np_pause,
+                    return getAction(player, R.drawable.np_pause,
                             R.string.exo_controls_pause_description, ACTION_PLAY_PAUSE);
                 } else {
-                    return getAction(player, R.drawable.playt_np_play,
+                    return getAction(player, R.drawable.np_play,
                             R.string.exo_controls_play_description, ACTION_PLAY_PAUSE);
                 }
 
             case NotificationConstants.REPEAT:
                 if (player.getRepeatMode() == RepeatMode.ALL) {
-                    return getAction(player, R.drawable.playt_np_repeat,
+                    return getAction(player, R.drawable.np_repeat,
                             R.string.exo_controls_repeat_all_description, ACTION_REPEAT);
                 } else if (player.getRepeatMode() == RepeatMode.ONE) {
-                    return getAction(player, R.drawable.playt_np_repeat_one,
+                    return getAction(player, R.drawable.np_repeat_one,
                             R.string.exo_controls_repeat_one_description, ACTION_REPEAT);
                 } else /* player.getRepeatMode() == RepeatMode.OFF */ {
-                    return getAction(player, R.drawable.playt_np_repeat_off,
+                    return getAction(player, R.drawable.np_repeat_off,
                             R.string.exo_controls_repeat_off_description, ACTION_REPEAT);
                 }
 
             case NotificationConstants.SHUFFLE:
                 if (player.getPlayQueue() != null && player.getPlayQueue().isShuffled()) {
-                    return getAction(player, R.drawable.playt_np_shuffle,
+                    return getAction(player, R.drawable.np_shuffle,
                             R.string.exo_controls_shuffle_on_description, ACTION_SHUFFLE);
                 } else {
-                    return getAction(player, R.drawable.playt_np_shuffle_off,
+                    return getAction(player, R.drawable.np_shuffle_off,
                             R.string.exo_controls_shuffle_off_description, ACTION_SHUFFLE);
                 }
 
             case NotificationConstants.CLOSE:
-                return getAction(player, R.drawable.playt_np_close,
+                return getAction(player, R.drawable.np_close,
                         R.string.close, ACTION_CLOSE);
 
             case NotificationConstants.NOTHING:
