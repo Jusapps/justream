@@ -248,6 +248,7 @@ public class MainFragment extends BaseFragment
     private void openSearch() {
         try {
             final int selectedServiceId = ServiceHelper.getSelectedServiceId(activity);
+            org.schabi.newpipe.util.TopBar.expandForSearch(activity);
             NavigationHelper.openSearchFragment(getFM(),
                     SearchFragment.getPersistedSearchServiceId(activity, selectedServiceId),
                     "");

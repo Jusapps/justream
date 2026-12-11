@@ -4,4 +4,6 @@
     <item name="compact_nav_bar" type="id" />
     <item name="top_bar_mode" type="id" />
     <item name="glass_halo" type="id" />
+    <item name="top_bar_side" type="id" />
+    <item name="top_bar_anim" type="id" />
 </resources>

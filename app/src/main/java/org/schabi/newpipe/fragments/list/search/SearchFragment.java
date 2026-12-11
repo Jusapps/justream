@@ -627,11 +627,12 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                 : getString(R.string.search));
 
         if (TextUtils.isEmpty(searchString) || TextUtils.isEmpty(searchEditText.getText())) {
-            searchToolbarContainer.setTranslationX(100);
+            // fork: the pill itself grows into the search field (TopBar), so the controls
+            // only fade in; sliding them in from the side pushed the icons past its edge
+            searchToolbarContainer.setTranslationX(0);
             searchToolbarContainer.setAlpha(0.0f);
             searchToolbarContainer.setVisibility(View.VISIBLE);
             searchToolbarContainer.animate()
-                    .translationX(0)
                     .alpha(1.0f)
                     .setDuration(200)
                     .setInterpolator(new DecelerateInterpolator()).start();

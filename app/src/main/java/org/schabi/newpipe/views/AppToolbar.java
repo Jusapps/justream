@@ -31,6 +31,17 @@ public class AppToolbar extends Toolbar {
         super(context, attrs, defStyleAttr);
     }
 
+    /**
+     * Don't hand this bar's press down to what's inside it. Tapping the home search pill would
+     * otherwise mark the (still hidden, not yet clickable) search buttons pressed too, and their
+     * ripples flashed once the search page laid them out. Everything in the bar that reacts to
+     * touch has its own press feedback.
+     */
+    @Override
+    protected void dispatchSetPressed(final boolean pressed) {
+        // intentionally empty
+    }
+
     /** Show this text and ignore other titles; null releases the lock. */
     public void lockTitle(@Nullable final CharSequence title) {
         lockedTitle = title;
