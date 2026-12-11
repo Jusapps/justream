@@ -40,7 +40,7 @@ class ScheduledBackupWorker(context: Context, params: WorkerParameters) : Worker
 
         return try {
             val dir = StoredDirectoryHelper(ctx, Uri.parse(path), null)
-            val name = "jusStreamData-auto-" +
+            val name = "JustreamData-auto-" +
                 SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".zip"
             val file = dir.createUniqueFile(name, ZIP_MIME_TYPE)
                 ?: throw IOException("Cannot create $name in $path")
