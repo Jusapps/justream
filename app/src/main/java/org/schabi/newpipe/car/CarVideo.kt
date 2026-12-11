@@ -227,7 +227,7 @@ private class CarVideoOutput(private val context: Context) : SurfaceCallback {
         release()
         val dm = context.getSystemService(DisplayManager::class.java)
         val vd = dm.createVirtualDisplay(
-            "jusPlay car", container.width, container.height, container.dpi, surface, 0
+            "jusStream car", container.width, container.height, container.dpi, surface, 0
         )
         display = vd
         val p = Presentation(context, vd.display)
