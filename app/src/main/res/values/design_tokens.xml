@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Justream design tokens: the numbers every custom surface is built from.
+    jusPlay design tokens: the numbers every custom surface is built from.
 
     Where theming lives:
       colors_palette.xml   the palette (light, dark, black); themes map it onto Material roles

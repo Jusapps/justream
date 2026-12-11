@@ -165,10 +165,10 @@
 <string name="just_once">Just Once</string>
 <string name="file">File</string>
 <string name="notifications">Notifications</string>
-<string name="notification_channel_name">Justream notification</string>
-<string name="notification_channel_description">Notifications for Justream\'s player</string>
+<string name="notification_channel_name">jusPlay notification</string>
+<string name="notification_channel_description">Notifications for jusPlay\'s player</string>
 <string name="app_update_notification_channel_name">App update notification</string>
-<string name="app_update_notification_channel_description_new">Notifications for new Justream versions</string>
+<string name="app_update_notification_channel_description_new">Notifications for new jusPlay versions</string>
 <string name="hash_channel_name">Video hash notification</string>
 <string name="hash_channel_description">Notifications for video hashing progress</string>
 <string name="streams_notification_channel_name">New streams</string>
@@ -185,7 +185,7 @@
 <string name="recaptcha_cookies_cleared">reCAPTCHA cookies have been cleared</string>
 <string name="import_data_summary">Overrides your current history, subscriptions, playlists and (optionally) settings</string>
 <string name="export_data_summary">Export history, subscriptions, playlists and settings</string>
-<string name="clear_cookie_summary_new">Clear cookies that Justream stores when you solve a reCAPTCHA</string>
+<string name="clear_cookie_summary_new">Clear cookies that jusPlay stores when you solve a reCAPTCHA</string>
 <string name="clear_views_history_title">Clear watch history</string>
 <string name="clear_views_history_summary">Deletes the history of played streams and the playback positions</string>
 <string name="delete_view_history_alert">Delete entire watch history?</string>
@@ -228,7 +228,7 @@
 <string name="restore_defaults_confirmation">Do you want to restore defaults?</string>
 <string name="permission_display_over_apps">Give permission to display over other apps</string>
 <!-- error activity -->
-<string name="error_report_notification_title_new">Justream encountered an error, tap to report</string>
+<string name="error_report_notification_title_new">jusPlay encountered an error, tap to report</string>
 <string name="error_report_notification_toast">An error occurred, see the notification</string>
 <string name="sorry_string">Sorry, that should not have happened.</string>
 <string name="error_report_button_text">Report this error via e-mail</string>
@@ -307,7 +307,7 @@
 <string name="msg_name">Filename</string>
 <string name="msg_threads">Threads</string>
 <string name="msg_error">Error</string>
-<string name="msg_running_new">Justream Downloading</string>
+<string name="msg_running_new">jusPlay Downloading</string>
 <string name="msg_running_detail">Tap for details</string>
 <string name="msg_calculating_hash">Calculating hash</string>
 <string name="msg_wait">Please wait…</string>
@@ -327,7 +327,7 @@
 <string name="charset_most_special_characters">Most special characters</string>
 <string name="toast_no_player">No app installed to play this file</string>
 <!-- About -->
-<string name="title_activity_about_new">About Justream</string>
+<string name="title_activity_about_new">About jusPlay</string>
 <string name="tab_about">About</string>
 <string name="app_description_new">A FLOSS Android app to let you browse YouTube, NicoNico and BiliBili freely </string>
 <string name="contribution_title">Contribute</string>
@@ -524,8 +524,8 @@
 <string name="low_quality_smaller">Low quality (smaller)</string>
 <string name="dont_show">Don\'t show</string>
 <!-- App update notification -->
-<string name="app_update_unavailable_toast">You are running the latest version of Justream</string>
-<string name="app_update_notification_content_title_new">Justream update is available!</string>
+<string name="app_update_unavailable_toast">You are running the latest version of jusPlay</string>
+<string name="app_update_notification_content_title_new">jusPlay update is available!</string>
 <string name="app_update_notification_content_text">Tap to download</string>
 <string name="missions_header_finished">Finished</string>
 <string name="missions_header_pending">Pending</string>
@@ -561,7 +561,7 @@
 <string name="error_http_unsupported_range">The server does not accept multi-threaded downloads, retry with @string/msg_threads = 1</string>
 <string name="error_http_not_found">Not found</string>
 <string name="error_postprocessing_failed">Post-processing failed</string>
-<string name="error_postprocessing_stopped_new">Justream was closed while working on the file</string>
+<string name="error_postprocessing_stopped_new">jusPlay was closed while working on the file</string>
 <string name="error_insufficient_storage">No space left on device</string>
 <string name="error_progress_lost">Progress lost, because the file was deleted</string>
 <string name="error_timeout">Connection timeout</string>
@@ -647,7 +647,7 @@
 <string name="feed_update_threshold_option_always_update">Always update</string>
 <string name="feed_load_error">Error loading feed</string>
 <string name="feed_load_error_account_info">Could not load feed for \'%s\'.</string>
-<string name="feed_load_error_terminated_new">The author\'s account has been terminated.\nJustream will not be able to load this feed in the future.\nDo you want to unsubscribe from this channel?</string>
+<string name="feed_load_error_terminated_new">The author\'s account has been terminated.\njusPlay will not be able to load this feed in the future.\nDo you want to unsubscribe from this channel?</string>
 <string name="feed_load_error_fast_unknown">The fast feed mode does not provide more info on this.</string>
 <string name="feed_use_dedicated_fetch_method_title">Fetch from dedicated feed when available</string>
 <string name="feed_use_dedicated_fetch_method_summary">Available in some services, it is usually much faster but may return a limited amount of items and often incomplete information (e.g. no duration, item type, no live status)</string>
@@ -655,7 +655,7 @@
 <string name="feed_use_dedicated_fetch_method_disable_button">Disable fast mode</string>
 <string name="feed_use_dedicated_fetch_method_help_text_new">Do you think feed loading is too slow\? If so, try enabling fast loading (you can change it in settings or by pressing the button below).
 \n
-\nJustream offers two feed loading strategies:
+\njusPlay offers two feed loading strategies:
 \n• Fetching the whole subscription channel, which is slow but complete.
 \n• Using a dedicated service endpoint, which is fast but usually not complete.
 \n
@@ -751,7 +751,7 @@
 <string name="sponsor_block_show_manual_skip_summary">Show buttons on-screen to manually skip/unskip segments. Enabling this is recommended when configuring SponsorBlock Categories to be skipped manually.</string>
 <string name="sponsor_block_download_chapters_title">Add chapters to downloads</string>
 <string name="sponsor_block_download_chapters_summary">Mark SponsorBlock segments as chapters in downloaded YouTube videos (MP4 and WebM)</string>
-<string name="content_not_supported_new">This content is not yet supported by Justream.\n\nIt will hopefully be supported in a future version.</string>
+<string name="content_not_supported_new">This content is not yet supported by jusPlay.\n\nIt will hopefully be supported in a future version.</string>
 <string name="detail_sub_channel_thumbnail_view_description">Channel\'s avatar thumbnail</string>
 <string name="channel_created_by">Created by %s</string>
 <string name="video_detail_by">By %s</string>
@@ -766,13 +766,13 @@
 <string name="no_appropriate_file_manager_message_android_10">No appropriate file manager was found for this action.
 \nPlease install a Storage Access Framework compatible file manager</string>
 <string name="georestricted_content">This content is not available in your country.</string>
-<string name="soundcloud_go_plus_content_new">This is a SoundCloud Go+ track, at least in your country, so it cannot be streamed or downloaded by Justream.</string>
-<string name="private_content_new">This content is private, so it cannot be streamed or downloaded by Justream.</string>
-<string name="youtube_music_premium_content_new">This video is available only to YouTube Music Premium members, so it cannot be streamed or downloaded by Justream.</string>
+<string name="soundcloud_go_plus_content_new">This is a SoundCloud Go+ track, at least in your country, so it cannot be streamed or downloaded by jusPlay.</string>
+<string name="private_content_new">This content is private, so it cannot be streamed or downloaded by jusPlay.</string>
+<string name="youtube_music_premium_content_new">This video is available only to YouTube Music Premium members, so it cannot be streamed or downloaded by jusPlay.</string>
 <string name="live_not_started">The live is not started yet.</string>
 <string name="account_terminated">Account terminated</string>
 <string name="service_provides_reason">%s provides this reason:</string>
-<string name="paid_content_new">This content is only available to users who have paid, so it cannot be streamed or downloaded by Justream.</string>
+<string name="paid_content_new">This content is only available to users who have paid, so it cannot be streamed or downloaded by jusPlay.</string>
 <string name="featured">Featured</string>
 <string name="radio">Radio</string>
 <string name="auto_device_theme_title">Automatic (device theme)</string>
@@ -933,10 +933,10 @@
 <string name="donation_dialog_message">Thank you for using PipePipe! If you find it useful, please consider becoming a supporter on Ko-Fi. Your support is important to me and helps me add more exciting new features. Every bit counts! 😇</string>
 <string name="fullscreen_gesture_control_summary">Use gestures to enter / exit fullscreen. Disables playback speed gesture control</string>
 <string name="fullscreen_gesture_control_title">Fullscreen gesture control</string>
-<string name="require_audio_focus_summary">Make sure only Justream is playing audio</string>
+<string name="require_audio_focus_summary">Make sure only jusPlay is playing audio</string>
 <string name="require_audio_focus_title">Require audio focus</string>
 <string name="decoder_init_failure">Decoder initialization failed</string>
-<string name="unable_to_decode_summary">Your device lacks the required hardware decoders, so you cannot play this video in Justream.\nPlease download and play it in VLC.</string>
+<string name="unable_to_decode_summary">Your device lacks the required hardware decoders, so you cannot play this video in jusPlay.\nPlease download and play it in VLC.</string>
 <string name="settings_category_gestures_summary">Gestures</string>
 <string name="settings_category_bullet_comments_summary">Danmaku Settings</string>
 <string name="settings_category_backup_title">Backup</string>
@@ -1091,7 +1091,7 @@
 <string name="import_soundcloud_subscriptions_title">Import from SoundCloud</string>
 <string name="import_soundcloud_subscriptions_summary">Import subscriptions from a SoundCloud profile</string>
 <string name="clear_subscriptions_title">Clear subscriptions</string>
-<string name="clear_subscriptions_summary">Remove all subscribed channels from Justream</string>
+<string name="clear_subscriptions_summary">Remove all subscribed channels from jusPlay</string>
 <string name="clear_subscriptions_confirmation">Clear all subscriptions? This cannot be undone.</string>
 <string name="subscriptions_cleared">Subscriptions cleared</string>
 <string name="fetch_subscription_details_title">Fetch channel details?</string>
@@ -1211,9 +1211,9 @@
 <string name="title_most_played_ascending">Most Played (fewest first)</string>
 <string name="plugins">Plugins</string>
 <string name="plugins_enable_title">Allow plugins</string>
-<string name="plugins_enable_summary">Plugins are downloaded from third party repositories and run with the same permissions as Justream</string>
+<string name="plugins_enable_summary">Plugins are downloaded from third party repositories and run with the same permissions as jusPlay</string>
 <string name="plugins_warning_title">Enable plugins?</string>
-<string name="plugins_warning_message">Plugins are code downloaded from the repositories you add. They are not reviewed by Justream or by the store you installed Justream from (such as F-Droid), and run with the same permissions and data access as Justream, including your logins.
+<string name="plugins_warning_message">Plugins are code downloaded from the repositories you add. They are not reviewed by jusPlay or by the store you installed jusPlay from (such as F-Droid), and run with the same permissions and data access as jusPlay, including your logins.
 
 Only add repositories you trust.</string>
 <string name="plugins_warning_accept">Enable</string>
@@ -1231,12 +1231,12 @@ Only add repositories you trust.</string>
 <string name="plugin_installing">Installing %s…</string>
 <string name="plugin_install_failed">Could not install %1$s: %2$s</string>
 <string name="plugin_repository_failed">Could not load %1$s: %2$s</string>
-<string name="plugin_restart_required">Restart Justream to apply plugin changes</string>
+<string name="plugin_restart_required">Restart jusPlay to apply plugin changes</string>
 <string name="plugin_restart">Restart</string>
 <string name="plugin_status_loaded">Version %s</string>
 <string name="plugin_status_pending">Version %s, active after restart</string>
 <string name="plugin_status_error">Version %1$s, failed to load: %2$s</string>
-<string name="plugin_incompatible">Requires a newer Justream</string>
+<string name="plugin_incompatible">Requires a newer jusPlay</string>
 <string name="plugin_key_changed">The plugin is now signed with a different key. Uninstall it first if you trust the new publisher.</string>
 <string name="plugin_settings_title">%s settings</string>
 <string name="plugin_uninstall_confirm">Uninstall %s? Your subscriptions and history for it are kept.</string>
@@ -1249,19 +1249,19 @@ Only add repositories you trust.</string>
 <string name="plugins_show_nsfw_title">Show NSFW plugins</string>
 <string name="plugins_show_nsfw_summary">List plugins marked as NSFW in the available plugins</string>
 <string name="plugin_installed_other_publisher">Published by someone else. Uninstall %1$s first to install this one.</string>
-<string name="cast_to_pipepipe">Cast to Justream</string>
-<string name="cast_searching">Searching for Justream devices on this network…</string>
+<string name="cast_to_pipepipe">Cast to jusPlay</string>
+<string name="cast_searching">Searching for jusPlay devices on this network…</string>
 <string name="cast_enter_pin">Enter the code shown on %1$s</string>
 <string name="cast_wrong_pin">Wrong code</string>
-<string name="cast_locked">Too many wrong codes. Restart Justream on the receiving device to try again.</string>
+<string name="cast_locked">Too many wrong codes. Restart jusPlay on the receiving device to try again.</string>
 <string name="cast_disconnect">Disconnect</string>
 <string name="cast_pairing_code_toast">%1$s wants to cast here. Pairing code: %2$s</string>
-<string name="cast_receiver_title">Receive casts from other Justream devices</string>
-<string name="cast_receiver_summary">Keeps a local network listener running while Justream is open, which uses some battery. Enabled by default on TVs.</string>
+<string name="cast_receiver_title">Receive casts from other jusPlay devices</string>
+<string name="cast_receiver_summary">Keeps a local network listener running while jusPlay is open, which uses some battery. Enabled by default on TVs.</string>
 <string name="cast_plugin_missing">%2$s does not have the %1$s plugin installed, so it cannot play this video.</string>
 <string name="cast_service_unsupported">%1$s does not support this video\'s service.</string>
 <string name="cast_play_failed">%1$s could not load this video.</string>
-<string name="cast_remote_menu">Justream remote control</string>
+<string name="cast_remote_menu">jusPlay remote control</string>
 <string name="cast_reconnect">Reconnect</string>
 <string name="cast_reconnecting">Reconnecting…</string>
 <string name="cast_disconnected">Disconnected</string>
@@ -1296,12 +1296,12 @@ Only add repositories you trust.</string>
 <item quantity="other">%d playlists</item>
 </plurals>
 <string name="logout_keep_webview_session_title">Keep web session on logout</string>
-<string name="logout_keep_webview_session_summary">Logging out only removes the account from Justream and keeps the website session, so logging in again is faster</string>
+<string name="logout_keep_webview_session_summary">Logging out only removes the account from jusPlay and keeps the website session, so logging in again is faster</string>
 <string name="login_expired_toast">%1$s login has expired, you have been logged out</string>
 <string name="error_report_plugin_button">Report to plugin author</string>
 <string name="error_report_plugin_title">Plugin failure</string>
-<string name="error_report_plugin_message">This failure comes from the %1$s plugin, so it is not a Justream issue. Report it at %2$s</string>
-<string name="error_report_plugin_no_tracker">This failure comes from the %1$s plugin, so it is not a Justream issue. The plugin declares no issue tracker, so copy the report and send it to its author, %2$s.</string>
+<string name="error_report_plugin_message">This failure comes from the %1$s plugin, so it is not a jusPlay issue. Report it at %2$s</string>
+<string name="error_report_plugin_no_tracker">This failure comes from the %1$s plugin, so it is not a jusPlay issue. The plugin declares no issue tracker, so copy the report and send it to its author, %2$s.</string>
 <string name="error_report_plugin_open">Open tracker</string>
 <string name="anti_bot_hint">%1$s is limiting requests from your network. Try again later or switch to a different network.</string>
 <string name="anti_bot_login_hint">%1$s flagged requests from your network as unusual. Log in to continue, or try again later.</string>
@@ -1350,12 +1350,12 @@ Only add repositories you trust.</string>
     <string name="filter_hint">Filter these results</string>
     <string name="shorts_title">Shorts</string>
     <string name="for_you">For you</string>
-    <string name="auto_screen_label">Justream video</string>
+    <string name="auto_screen_label">jusPlay video</string>
     <string name="auto_parked_title">Parked mode (video on Android Auto)</string>
     <string name="auto_parked_summary">On: videos play on the Android Auto screen. Off: they pause. If the screen reports a moving vehicle, video pauses until it stops.</string>
-    <string name="auto_parked_off">Parked mode is off\nTurn it on in Justream settings to play video</string>
+    <string name="auto_parked_off">Parked mode is off\nTurn it on in jusPlay settings to play video</string>
     <string name="auto_moving">Paused while the vehicle is moving</string>
-    <string name="auto_nothing">Play a video in Justream on the phone</string>
+    <string name="auto_nothing">Play a video in jusPlay on the phone</string>
     <string name="for_you_empty_title">Nothing here yet</string>
     <string name="for_you_empty_body">Search for anything you like. Videos like it will show up here.</string>
     <string name="menu_lives">Lives</string>

@@ -1,6 +1,6 @@
-# Justream fork notes
+# jusPlay fork notes
 
-Justream is a fork of PipePipe. The goal is to stay easy to update from upstream.
+jusPlay is a fork of PipePipe. The goal is to stay easy to update from upstream.
 
 ## Branches
 - `justream`: the app. Work here.
