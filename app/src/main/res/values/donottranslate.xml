@@ -16,7 +16,8 @@
     <string name="md5">MD5</string>
     <string name="sha1">SHA-1</string>
     <string name="recaptcha">reCAPTCHA</string>
-    <string name="github_url">https://github.com/InfinityLoop1308/PipePipe/issues</string>
+    <!-- fork: this fork's issues, not upstream's -->
+    <string name="github_url">https://github.com/Jusapps/justream/issues</string>
     <string name="donation_url">https://ko-fi.com/pipepipe</string>
     <string name="website_url">https://newpipe.net/</string>
     <string name="privacy_policy_url">https://newpipe.net/legal/privacy/</string>

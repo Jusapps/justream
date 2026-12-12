@@ -24,9 +24,9 @@ if [ -z "${JAVA_HOME:-}" ] && ls -d "$HOME"/.jdks/jdk-25* >/dev/null 2>&1; then
     export JAVA_HOME
 fi
 
-# low-memory settings: the build machine has little RAM to spare
+# low-memory settings: the build machine has little RAM to spare (MAX_WORKERS=1 for even less)
 # -PuniversalApk: also one APK for every device, as upstream's releases ship
-./gradlew assembleRelease -PuniversalApk --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process \
+./gradlew assembleRelease -PuniversalApk --max-workers="${MAX_WORKERS:-2}" -Pkotlin.compiler.execution.strategy=in-process \
     -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m" -q "$@"
 
 ls -1 app/build/outputs/apk/release/*.apk
