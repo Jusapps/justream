@@ -23,6 +23,13 @@ git clone -b extractor git@github.com:Jusapps/justream.git PipePipeExtractor
 The application id is `org.jusapps.justream`. Only `applicationId` in `app/build.gradle`
 carries it; the Java packages stay upstream's `org.schabi.newpipe`.
 
+## Release builds
+`./release.sh` builds the release APKs signed with the Justream release key. The key is not in
+the repository: it lives in `~/.ssh/justream-release.jks`, with its passwords in
+`~/.ssh/justream-release.properties` (or the file `JUSTREAM_KEY` points to). Keep a backup of
+both: Android only installs an update signed with the same key, so losing it means users have
+to uninstall (losing their data) to move to a new one.
+
 ## Taking upstream changes
 ```
 git fetch upstream
