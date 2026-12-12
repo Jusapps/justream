@@ -22,8 +22,8 @@ import org.schabi.newpipe.util.external_communication.ShareUtils
 import java.io.IOException
 
 /**
- * The app's own update check: a small JSON file at [AppConfig.UPDATE_FEED_URL], written by
- * release.sh next to the APKs and uploaded by hand. No server pushes anything: the app reads
+ * The app's own update check: a small JSON file, written by release.sh next to the APKs and
+ * attached to the release, read from the first of [AppConfig.UPDATE_FEED_URLS] that answers. No server pushes anything: the app reads
  * the file when the user asks, or now and then when automatic checks are on.
  *
  * ```
@@ -57,11 +57,24 @@ object UpdateFeed {
 
     val installedLabel: String get() = "${BuildConfig.VERSION_NAME} (build ${BuildConfig.BUILD_NUMBER})"
 
-    /** Reads the feed; also sets when the next automatic check may run. */
+    /** Reads the first update file that answers; also sets when the next automatic check may run. */
     @Throws(IOException::class)
     fun fetch(context: Context): Update {
+        var failure: IOException? = null
+        for (url in AppConfig.UPDATE_FEED_URLS) {
+            try {
+                return fetch(context, url)
+            } catch (e: IOException) {
+                failure = e
+            }
+        }
+        throw failure ?: IOException("No update file to read")
+    }
+
+    @Throws(IOException::class)
+    private fun fetch(context: Context, url: String): Update {
         val response = try {
-            DownloaderImpl.getInstance().get(AppConfig.UPDATE_FEED_URL)
+            DownloaderImpl.getInstance().get(url)
         } catch (e: IOException) {
             throw e
         } catch (e: Exception) {

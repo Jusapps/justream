@@ -31,13 +31,13 @@ fi
 
 ls -1 app/build/outputs/apk/release/*.apk
 
-# The update file the app checks (AppConfig.UPDATE_FEED_URL): upload it to
-# https://libreda.cc/check-updates/ with the release. APK links point at the GitHub release
+# The update file the app checks (AppConfig.UPDATE_FEED_URLS): attach it to the release
+# (the app reads it from the latest release); libreda.cc/check-updates/ can redirect to it. APK links point at the GitHub release
 # unless UPDATE_APK_BASE names another folder holding the same files.
 # UPDATE_NOTES sets the short text shown in the app's "Update available" dialog.
 out=app/build/outputs/apk/release
 app_id="$(grep -m1 'applicationId "' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')"
-version="$(grep -m1 'def appVersionName' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')"
+version="$(grep -m1 'def appVersionName' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')$(grep -m1 'def forkPatch' app/build.gradle | sed 's/[^0-9]//g')"
 UPDATE_APK_BASE="${UPDATE_APK_BASE:-https://github.com/Jusapps/justream/releases/download/v$version}" \
 UPDATE_PAGE="${UPDATE_PAGE:-https://github.com/Jusapps/justream/releases/tag/v$version}" \
 VERSION="$version" BUILD="$(git rev-list --count HEAD)" python3 - "$out" > "$out/$app_id.json" <<'PY'

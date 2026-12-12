@@ -30,18 +30,25 @@ the repository: it lives in `~/.ssh/justream-release.jks`, with its passwords in
 both: Android only installs an update signed with the same key, so losing it means users have
 to uninstall (losing their data) to move to a new one.
 
-Releases on GitHub follow upstream's naming (their releases are on Codeberg): tag and title
-`v<versionName>`, which is upstream's version (`appVersionName` in `app/build.gradle`); the
+Versions are upstream's release version with one digit added for our own patch: PipePipe 5.6.2
+gives 5.6.21, 5.6.22 and so on; PipePipe 5.6.3 gives 5.6.31. `appVersionName` and
+`baseVersionCode` in `app/build.gradle` stay upstream's; `forkPatch` there adds the digit (back
+to 1 when upstream's version changes). Releases on GitHub use tag and title `v<version>`, the
 APKs `Justream_<version>-<abi>-release.apk` plus `-universal-`; notes under `### New Features`,
 `### Bug Fixes`, `### Performance` and `### UI`, opening with the PipePipe version it is based on.
 
 ## Taking upstream changes
+Only from PipePipe's releases, never its development branch. Releases are tagged in
+`InfinityLoop1308/PipePipe`, which pins one commit of each part: for tag `vX.Y.Z`, the commits are
+the `PipePipeClient` and `PipePipeExtractor` entries of
+`https://api.github.com/repos/InfinityLoop1308/PipePipe/contents?ref=vX.Y.Z`.
 ```
 git fetch upstream
 git checkout justream
-git merge upstream/dev        # in PipePipeExtractor: git merge upstream/main
+git merge <client commit of the release>     # in PipePipeExtractor: its extractor commit
 git push origin justream:main # in PipePipeExtractor: git push origin justream:extractor
 ```
+Merge, don't rebase, so the published history never changes. Then set `forkPatch` to 1.
 Conflicts should stay small, because of the rules below.
 
 ## Rules that keep merges cheap

@@ -12,11 +12,15 @@ public final class AppConfig {
     public static final boolean UPSTREAM_PROMPTS = false;
 
     /**
-     * The app's own update file (see updates/UpdateFeed.kt), one per app id on the same site.
-     * A static file uploaded with each release: nothing is pushed from a server.
+     * Where the app's update file is read from (see updates/UpdateFeed.kt), tried in order:
+     * the site (one file per app id, e.g. a redirect), then the file attached to the latest
+     * GitHub release by release.sh. Nothing is pushed from a server.
      */
-    public static final String UPDATE_FEED_URL =
-            "https://libreda.cc/check-updates/" + BuildConfig.APPLICATION_ID + ".json";
+    public static final String[] UPDATE_FEED_URLS = {
+            "https://libreda.cc/check-updates/" + BuildConfig.APPLICATION_ID + ".json",
+            "https://github.com/Jusapps/justream/releases/latest/download/"
+                    + BuildConfig.APPLICATION_ID + ".json",
+    };
 
     private AppConfig() {
     }
