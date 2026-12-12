@@ -2,18 +2,33 @@
 
 Justream is a fork of PipePipe. The goal is to stay easy to update from upstream.
 
-## Branches
-- `justream`: the app. Work here.
-- `fork/main`: the history before the rename to generic names.
-- `origin/*`: upstream PipePipe (`InfinityLoop1308/PipePipeClient`).
+## Repositories and branches
+The app and the extractor stay two separate git histories, each a plain fork of its upstream,
+so upstream changes merge in as usual. Both live in one GitHub repository,
+`Jusapps/justream` (remote `origin`):
+- `main`: the app (local branch `justream` of PipePipeClient). Work here.
+- `extractor`: the extractor (local branch `justream` of PipePipeExtractor).
 
-PipePipeExtractor follows the same layout, also with a `justream` branch.
+Upstream is the remote `upstream`: `InfinityLoop1308/PipePipeClient` (branch `dev`) and
+`InfinityLoop1308/PipePipeExtractor` (branch `main`). `fork/main` is the history before the
+rename to generic names.
+
+The app builds the extractor from source (`includeBuild('../PipePipeExtractor')` in
+`settings.gradle`), so check both out side by side:
+```
+git clone -b main      git@github.com:Jusapps/justream.git PipePipeClient
+git clone -b extractor git@github.com:Jusapps/justream.git PipePipeExtractor
+```
+
+The application id is `org.jusapps.justream`. Only `applicationId` in `app/build.gradle`
+carries it; the Java packages stay upstream's `org.schabi.newpipe`.
 
 ## Taking upstream changes
 ```
-git fetch origin
+git fetch upstream
 git checkout justream
-git merge origin/dev
+git merge upstream/dev        # in PipePipeExtractor: git merge upstream/main
+git push origin justream:main # in PipePipeExtractor: git push origin justream:extractor
 ```
 Conflicts should stay small, because of the rules below.
 

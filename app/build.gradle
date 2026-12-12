@@ -20,7 +20,7 @@ android {
     compileSdk 37
 
     defaultConfig {
-        applicationId "com.devgear.justream"
+        applicationId "org.jusapps.justream"
         minSdk 24
         //noinspection OldTargetApi,ExpiredTargetSdkVersion
         targetSdk 36
