@@ -42,6 +42,8 @@ android {
             reset()
             enable true
             include "armeabi-v7a", "arm64-v8a", "x86_64", "x86"
+            // fork: -PuniversalApk also builds one APK for every device (release.sh does)
+            universalApk project.hasProperty('universalApk')
         }
     }
 

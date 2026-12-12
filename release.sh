@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the release APKs signed with the Justream release key.
+# Build the release APKs (one per ABI plus a universal one) signed with the Justream release key.
 #
 # The key is never in the repository. By default it is read from
 # ~/.ssh/justream-release.properties (storeFile, storePassword, keyAlias, keyPassword);
@@ -25,7 +25,8 @@ if [ -z "${JAVA_HOME:-}" ] && ls -d "$HOME"/.jdks/jdk-25* >/dev/null 2>&1; then
 fi
 
 # low-memory settings: the build machine has little RAM to spare
-./gradlew assembleRelease --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process \
+# -PuniversalApk: also one APK for every device, as upstream's releases ship
+./gradlew assembleRelease -PuniversalApk --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process \
     -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m" -q "$@"
 
 ls -1 app/build/outputs/apk/release/*.apk
