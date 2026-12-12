@@ -30,3 +30,25 @@ fi
     -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m" -q "$@"
 
 ls -1 app/build/outputs/apk/release/*.apk
+
+# The update file the app checks (AppConfig.UPDATE_FEED_URL): upload it to
+# https://libreda.cc/check-updates/ with the release. APK links point at the GitHub release
+# unless UPDATE_APK_BASE names another folder holding the same files.
+# UPDATE_NOTES sets the short text shown in the app's "Update available" dialog.
+out=app/build/outputs/apk/release
+app_id="$(grep -m1 'applicationId "' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')"
+version="$(grep -m1 'def appVersionName' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')"
+UPDATE_APK_BASE="${UPDATE_APK_BASE:-https://github.com/Jusapps/justream/releases/download/v$version}" \
+UPDATE_PAGE="${UPDATE_PAGE:-https://github.com/Jusapps/justream/releases/tag/v$version}" \
+VERSION="$version" BUILD="$(git rev-list --count HEAD)" python3 - "$out" > "$out/$app_id.json" <<'PY'
+import json, os, sys, glob, datetime
+out = sys.argv[1]; apks = {}
+for f in sorted(glob.glob(out + "/*.apk")):
+    name = os.path.basename(f)
+    abi = next((a for a in ("arm64-v8a", "armeabi-v7a", "x86_64", "x86", "universal") if f"-{a}-" in name), None)
+    if abi: apks[abi] = os.environ["UPDATE_APK_BASE"].rstrip("/") + "/" + name
+print(json.dumps({"version": os.environ["VERSION"], "build": int(os.environ["BUILD"]),
+                  "date": datetime.date.today().isoformat(), "notes": os.environ.get("UPDATE_NOTES", ""),
+                  "page": os.environ["UPDATE_PAGE"], "apks": apks}, indent=2))
+PY
+echo "$out/$app_id.json"

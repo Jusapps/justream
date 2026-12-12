@@ -152,7 +152,15 @@ kapt {
     correctErrorTypes true
 }
 
+// fork: the commit count, so the update check sees a re-release under the same version
+def buildNumber = providers.exec { commandLine 'git', 'rev-list', '--count', 'HEAD' }
+        .standardOutput.asText.map { it.trim() }.getOrElse('0')
+
 androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.buildConfigFields.put(
+            "BUILD_NUMBER",
+            new com.android.build.api.variant.BuildConfigField(
+                    "int", buildNumber, "Commit count of the build, for the update check."))
     variant.buildConfigFields.put(
             "VERSION_CODE",
             new com.android.build.api.variant.BuildConfigField(

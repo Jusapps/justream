@@ -1,7 +1,6 @@
 package org.schabi.newpipe.settings;
 
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.preference.Preference;
 
@@ -16,14 +15,17 @@ public class UpdateSettingsFragment extends BasePreferenceFragment {
 
         if ((boolean) checkForUpdates) {
             NewVersionWorker.enqueueNewVersionCheckingWork(requireContext(), true);
+            NewVersionWorker.scheduleDailyCheck(requireContext()); // fork
+        } else {
+            NewVersionWorker.cancelDailyCheck(requireContext()); // fork
         }
         return true;
     };
 
     private final Preference.OnPreferenceClickListener manualUpdateClick
             = preference -> {
-        Toast.makeText(getContext(), R.string.checking_updates_toast, Toast.LENGTH_SHORT).show();
-        NewVersionWorker.enqueueNewVersionCheckingWork(requireContext(), true);
+        // fork: checks the app's own update file and shows what it found
+        org.schabi.newpipe.updates.UpdateFeed.checkNow(this);
         return true;
     };
 
@@ -35,5 +37,9 @@ public class UpdateSettingsFragment extends BasePreferenceFragment {
                 .setOnPreferenceChangeListener(updatePreferenceChange);
         findPreference(getString(R.string.manual_update_key))
                 .setOnPreferenceClickListener(manualUpdateClick);
+        // fork: which build is installed; there are no pre-releases to opt into
+        findPreference(getString(R.string.manual_update_key)).setSummary(
+                "Installed: " + org.schabi.newpipe.updates.UpdateFeed.INSTANCE.getInstalledLabel());
+        findPreference(getString(R.string.show_prerelease_key)).setVisible(false);
     }
 }

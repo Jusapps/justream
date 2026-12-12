@@ -63,6 +63,10 @@ class NewVersionWorker(
             return
         }
 
+        showUpdateNotification(versionName, apkLocationUrl)
+    }
+
+    private fun showUpdateNotification(versionName: String, apkLocationUrl: String?) {
         // A pending intent to open the apk location url in the browser.
         val intent = Intent(Intent.ACTION_VIEW, apkLocationUrl?.toUri())
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -102,6 +106,15 @@ class NewVersionWorker(
             if (!isLastUpdateCheckExpired(expiry)) {
                 return
             }
+        }
+
+        // fork: the app's own update file instead of PipePipe's releases
+        if (!AppConfig.UPSTREAM_PROMPTS) {
+            val update = org.schabi.newpipe.updates.UpdateFeed.fetch(applicationContext)
+            if (update.isNewer && org.schabi.newpipe.updates.UpdateFeed.firstNotice(applicationContext, update)) {
+                showUpdateNotification(update.label, update.downloadUrl)
+            }
+            return
         }
 
         // Make a network request to get latest NewPipe data.
@@ -212,11 +225,30 @@ class NewVersionWorker(
          *  * The app did not recently check for updates.
          * We do not want to make unnecessary connections and DOS our servers.
          */
+        private const val DAILY_WORK = "update-check-daily"
+
+        /**
+         * fork: checks once a day, whenever the phone is online (WorkManager waits for a
+         * connection and survives restarts). Replaced by [cancelDailyCheck] when turned off.
+         */
+        @JvmStatic
+        fun scheduleDailyCheck(context: Context) {
+            val request = androidx.work.PeriodicWorkRequestBuilder<NewVersionWorker>(1, java.util.concurrent.TimeUnit.DAYS)
+                .setConstraints(androidx.work.Constraints.Builder()
+                    .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
+                .setInputData(workDataOf(IS_MANUAL to false))
+                .build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                DAILY_WORK, androidx.work.ExistingPeriodicWorkPolicy.KEEP, request)
+        }
+
+        @JvmStatic
+        fun cancelDailyCheck(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(DAILY_WORK)
+        }
+
         @JvmStatic
         fun enqueueNewVersionCheckingWork(context: Context, isManual: Boolean) {
-            if (!AppConfig.UPSTREAM_PROMPTS) {
-                return // This fork has no release feed yet; never offer PipePipe builds
-            }
             val workRequest = OneTimeWorkRequestBuilder<NewVersionWorker>()
                 .setInputData(workDataOf(IS_MANUAL to isManual))
                 .build()
