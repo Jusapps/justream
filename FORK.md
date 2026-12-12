@@ -30,6 +30,11 @@ the repository: it lives in `~/.ssh/justream-release.jks`, with its passwords in
 both: Android only installs an update signed with the same key, so losing it means users have
 to uninstall (losing their data) to move to a new one.
 
+Releases on GitHub follow upstream's naming (their releases are on Codeberg): tag and title
+`v<versionName>`, which is upstream's version (`appVersionName` in `app/build.gradle`); the
+APKs `Justream_<version>-<abi>-release.apk` plus `-universal-`; notes under `### New Features`,
+`### Bug Fixes`, `### Performance` and `### UI`, opening with the PipePipe version it is based on.
+
 ## Taking upstream changes
 ```
 git fetch upstream
