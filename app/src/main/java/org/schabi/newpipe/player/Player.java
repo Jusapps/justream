@@ -1046,6 +1046,10 @@ public final class Player {
      * {@link PlayerErrorHandler}.
      */
     void onPlayerError(@NonNull final PlaybackException error) {
+        // fork: an add-on title moves on to its next source by itself
+        if (org.schabi.newpipe.addons.AddonFallback.onError(this, error)) {
+            return;
+        }
         playerErrorHandler.onPlayerError(error);
     }
     //endregion
@@ -1271,6 +1275,11 @@ public final class Player {
 
     void setSelectedStream(@NonNull final VideoStream stream) {
         sourceResolver.setSelectedStream(stream);
+    }
+
+    /** fork: the add-on sources tab reloads a title with another source first. */
+    public void clearSelectedStream() {
+        sourceResolver.clearSelectedStream();
     }
 
     void closeAllPopupMenus() {
@@ -1624,7 +1633,7 @@ public final class Player {
     }
 
     @NonNull
-    PlayerMenuController getMenuController() {
+    public PlayerMenuController getMenuController() { // fork: public, for the add-on sources tab
         return menuController;
     }
 

@@ -122,6 +122,18 @@ public class MainFragment extends BaseFragment
         updateTabLayoutPosition();
     }
 
+    // fork: the pager puts back its saved page after setupTabs(); when the saved pages were for
+    // other tabs (another service), start at the first tab instead
+    @Override
+    public void onViewStateRestored(@Nullable final Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (pagerAdapter != null && pagerAdapter.droppedSavedPages) {
+            pagerAdapter.droppedSavedPages = false;
+            binding.pager.setCurrentItem(0, false);
+            updateTitleForTab(0);
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
@@ -189,7 +201,13 @@ public class MainFragment extends BaseFragment
 
     private void setupTabs() {
         tabsList.clear();
-        tabsList.addAll(tabsManager.getTabs());
+        // fork: the add-ons service has its own pages (Discover, Categories, Settings)
+        if (org.schabi.newpipe.addons.service.AddonService.isAddonService(
+                org.schabi.newpipe.util.ServiceHelper.getSelectedServiceId(activity))) {
+            tabsList.addAll(org.schabi.newpipe.settings.tabs.AddonTabs.all());
+        } else {
+            tabsList.addAll(tabsManager.getTabs());
+        }
 
         if (pagerAdapter == null || !pagerAdapter.sameTabs(tabsList)) {
             pagerAdapter = new SelectedTabsPagerAdapter(requireContext(),
@@ -199,6 +217,9 @@ public class MainFragment extends BaseFragment
         binding.pager.setAdapter(null);
         binding.pager.setOffscreenPageLimit(tabsList.size());
         binding.pager.setAdapter(pagerAdapter);
+        if (pagerAdapter.droppedSavedPages) { // fork: other tabs than before: start at the first
+            binding.pager.setCurrentItem(0, false);
+        }
 
         updateTabsIconAndDescription();
         updateTitleForTab(binding.pager.getCurrentItem());
@@ -384,13 +405,60 @@ public class MainFragment extends BaseFragment
             extends FragmentStatePagerAdapterMenuWorkaround {
         private final Context context;
         private final List<Tab> internalTabsList;
+        private final FragmentManager fragmentManager; // fork
+        private static final String TABS_KEY = "tab_ids"; // fork
+        boolean droppedSavedPages = false; // fork
 
         private SelectedTabsPagerAdapter(final Context context,
                                          final FragmentManager fragmentManager,
                                          final List<Tab> tabsList) {
             super(fragmentManager, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
             this.context = context;
+            this.fragmentManager = fragmentManager;
             this.internalTabsList = new ArrayList<>(tabsList);
+        }
+
+        // fork: pages are saved by position only. When the tabs changed meanwhile (the add-ons
+        // service has its own), the saved pages belong to other tabs: drop them, don't show them.
+        private String tabsKey() {
+            final StringBuilder key = new StringBuilder();
+            for (final Tab tab : internalTabsList) {
+                key.append(tab.getTabId()).append(',');
+            }
+            return key.toString();
+        }
+
+        @Override
+        public android.os.Parcelable saveState() {
+            final android.os.Parcelable state = super.saveState();
+            final android.os.Bundle bundle = state instanceof android.os.Bundle
+                    ? (android.os.Bundle) state : new android.os.Bundle();
+            bundle.putString(TABS_KEY, tabsKey());
+            return bundle;
+        }
+
+        @Override
+        public void restoreState(@Nullable final android.os.Parcelable state,
+                                 @Nullable final ClassLoader loader) {
+            if (state instanceof android.os.Bundle
+                    && !tabsKey().equals(((android.os.Bundle) state).getString(TABS_KEY))) {
+                final android.os.Bundle bundle = (android.os.Bundle) state;
+                bundle.setClassLoader(loader);
+                final androidx.fragment.app.FragmentTransaction remove =
+                        fragmentManager.beginTransaction();
+                for (final String key : bundle.keySet()) {
+                    if (key.matches("f\\d+")) {
+                        final Fragment old = fragmentManager.getFragment(bundle, key);
+                        if (old != null) {
+                            remove.remove(old);
+                        }
+                    }
+                }
+                remove.commitAllowingStateLoss();
+                droppedSavedPages = true;
+                return;
+            }
+            super.restoreState(state, loader);
         }
 
         @NonNull

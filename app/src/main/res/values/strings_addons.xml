@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the Stremio add-on client -->
+<resources>
+    <string name="addons_title">Add-ons</string>
+    <string name="addons_discover">Discover</string>
+    <string name="addons_categories">Categories</string>
+    <string name="addons_sources">Sources</string>
+    <string name="torrents_enabled_key" translatable="false">addons_torrents_enabled</string>
+    <string name="torrents_wifi_only_key" translatable="false">addons_torrents_wifi_only</string>
+    <string name="torrents_category_title">Torrent sources</string>
+    <string name="torrents_enabled_title">Play torrent sources</string>
+    <string name="torrents_enabled_summary">For add-ons that give torrents. Torrents download from, and upload to, other people\'s devices, who can see your IP address. What you watch is kept in the cache while you watch and deleted soon after; a film can take several GB.</string>
+    <string name="torrents_wifi_only_title">Only on Wi-Fi</string>
+</resources>

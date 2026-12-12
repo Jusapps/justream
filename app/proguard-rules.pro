@@ -65,3 +65,10 @@
 # fork: classes named only from XML (themes' viewInflaterClass, <drawable class="...">)
 -keep class org.schabi.newpipe.ui.theme.AppViewInflater { <init>(); }
 -keep class org.schabi.newpipe.ui.theme.GlassCardDrawable$* { <init>(); }
+
+# fork: libtorrent4j's native library calls back into its Java classes
+-keep class org.libtorrent4j.** { *; }
+-dontwarn org.libtorrent4j.**
+
+# fork: ExoPlayer creates the FFmpeg audio renderer by reflection
+-keep class com.google.android.exoplayer2.ext.ffmpeg.** { *; }

@@ -165,6 +165,8 @@ public final class PlayerHelper {
                 return MimeTypes.TEXT_VTT;
             case TTML:
                 return MimeTypes.APPLICATION_TTML;
+            case SRT: // fork: add-on subtitles are mostly SubRip
+                return MimeTypes.APPLICATION_SUBRIP;
             default:
                 throw new IllegalArgumentException("Unrecognized mime type: " + format.name());
         }

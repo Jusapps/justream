@@ -144,6 +144,20 @@
             android:screenOrientation="portrait"
             android:theme="@style/App.Shorts" />
 
+        <!-- fork: Stremio add-on client; opens stremio:// install links -->
+        <activity
+            android:name=".addons.AddonsActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="stremio" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".about.AboutActivity"
             android:label="@string/title_activity_about_new" />

@@ -81,6 +81,13 @@ class PlayerDataSource(
         return PurifiedHttpDataSource.Factory()
             .setUserAgent(ua)
             .setDefaultRequestProperties(properties)
+            .apply {
+                // fork: torrent streams from this device can be silent while pieces arrive
+                if (headers.containsKey(org.schabi.newpipe.addons.torrent.TorrentStreamServer.LOCAL_STREAM_HEADER)) {
+                    setConnectTimeoutMs(15_000)
+                    setReadTimeoutMs(120_000)
+                }
+            }
     }
 
     private fun cacheless(upstream: DataSource.Factory): DataSource.Factory =

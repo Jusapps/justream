@@ -276,6 +276,12 @@ public class VideoPlaybackResolver implements PlaybackResolver {
         selectedCodec = selectedStream.getCodec();
     }
 
+    /** fork: forget the user's pick, so the next item starts with its default. */
+    public void clearSelectedStream() {
+        selectedResolution = null;
+        selectedCodec = null;
+    }
+
     public void addBlacklistUrl(@NonNull final String url) {
         blacklistUrls.add(url);
     }

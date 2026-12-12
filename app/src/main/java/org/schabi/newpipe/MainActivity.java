@@ -495,7 +495,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showServices() {
-        for (final StreamingService s : NewPipe.getServices()) {
+        // fork: the add-ons service first
+        for (final StreamingService s : org.schabi.newpipe.addons.service.AddonService
+                .firstInList(NewPipe.getServices())) {
             final String title = s.getServiceInfo().getName();
 
             final MenuItem menuItem = drawerLayoutBinding.navigation.getMenu()
@@ -853,7 +855,9 @@ public class MainActivity extends AppCompatActivity {
         final List<org.schabi.newpipe.views.MenuPanel.ServiceChoice> services =
                 new ArrayList<>();
         String selectedName = "";
-        for (final StreamingService s : NewPipe.getServices()) {
+        // fork: the add-ons service first
+        for (final StreamingService s : org.schabi.newpipe.addons.service.AddonService
+                .firstInList(NewPipe.getServices())) {
             final String name = s.getServiceInfo().getName();
             if (s.getServiceId() == selectedServiceId) {
                 selectedName = name;

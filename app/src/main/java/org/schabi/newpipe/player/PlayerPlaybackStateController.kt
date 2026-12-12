@@ -224,9 +224,15 @@ class PlayerPlaybackStateController(private val player: Player) {
         player.binding.playbackSeekBar.thumb.colorFilter =
             PorterDuffColorFilter(androidx.core.content.ContextCompat.getColor(player.context, R.color.palette_dark_primary), PorterDuff.Mode.SRC_IN)
 
-        player.binding.loadingPanel.setBackgroundColor(Color.BLACK)
+        // fork: an add-on title shows its picture while its source starts, not a black screen
+        val showPicture = org.schabi.newpipe.addons.service.AddonService.isAddonService(
+            player.playQueue?.item?.serviceId ?: -1)
+        player.binding.loadingPanel.setBackgroundColor(if (showPicture) Color.TRANSPARENT else Color.BLACK)
         player.binding.loadingPanel.animate(true, 0L)
         player.binding.surfaceForeground.animate(true, 100L)
+        if (showPicture) {
+            player.binding.endScreen.visibility = View.VISIBLE
+        }
 
         org.schabi.newpipe.util.A11y.setPlayPauseIcon(player.binding.playPauseButton, R.drawable.ic_play_arrow)
         animatePlayButtons(false, 100)

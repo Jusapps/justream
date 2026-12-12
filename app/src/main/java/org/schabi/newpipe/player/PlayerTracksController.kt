@@ -4,6 +4,7 @@ import android.view.View
 import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.Tracks
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
+import com.google.android.exoplayer2.trackselection.TrackSelectionOverride
 import com.google.android.exoplayer2.ui.CaptionStyleCompat
 import com.google.android.exoplayer2.ui.SubtitleView
 import org.schabi.newpipe.R
@@ -107,7 +108,10 @@ class PlayerTracksController(private val player: Player) {
         )
 
         if (audioStreams.size <= 1) {
-            binding.audioTrackTextView.visibility = View.GONE
+            // fork: one file with several audio tracks inside (an MKV with two languages)
+            // (only for add-on titles, so other services stay as they were)
+            val addonTitle = org.schabi.newpipe.addons.service.AddonService.isAddonService(streamInfo.serviceId)
+            if (!addonTitle || !showEmbeddedAudioTracks()) binding.audioTrackTextView.visibility = View.GONE
             return
         }
 
@@ -134,6 +138,29 @@ class PlayerTracksController(private val player: Player) {
         }
 
         binding.audioTrackTextView.visibility = View.VISIBLE
+    }
+
+    /** fork: the audio tracks inside the playing file, when there are several. */
+    private fun showEmbeddedAudioTracks(): Boolean {
+        val binding = player.binding ?: return false
+        if (player.exoPlayerIsNull()) return false
+        val groups = player.simpleExoPlayer.currentTracks.groups
+            .filter { it.type == C.TRACK_TYPE_AUDIO && it.isSupported }
+        if (groups.size <= 1) return false
+        player.getMenuController().buildEmbeddedAudioMenu(groups)
+        val selected = groups.firstOrNull { it.isSelected } ?: groups.first()
+        binding.audioTrackTextView.text = embeddedTrackName(selected, groups.indexOf(selected), short = true)
+        binding.audioTrackTextView.visibility = View.VISIBLE
+        return true
+    }
+
+    /** fork: plays this audio track of the file, without reloading it. */
+    fun selectEmbeddedAudioTrack(group: Tracks.Group) {
+        if (player.exoPlayerIsNull()) return
+        player.trackSelector.setParameters(
+            player.trackSelector.buildUponParameters()
+                .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, 0))
+        )
     }
 
     fun setAudioTrack(audioTrackId: String?) {
@@ -171,4 +198,21 @@ class PlayerTracksController(private val player: Player) {
 
             return Player.RENDERER_UNAVAILABLE
         }
+}
+
+/** fork: "English · 5.1 · E-AC3", from what the file says about the track. */
+internal fun embeddedTrackName(group: Tracks.Group, index: Int, short: Boolean = false): String {
+    val f = group.getTrackFormat(0)
+    val language = f.language?.takeIf { it != "und" }?.let {
+        java.util.Locale.forLanguageTag(it).getDisplayLanguage().ifEmpty { it }
+    }
+    val name = f.label ?: language ?: "Track ${index + 1}"
+    if (short) return name
+    val channels = when (f.channelCount) {
+        1 -> "Mono"; 2 -> "Stereo"; 6 -> "5.1"; 8 -> "7.1"
+        else -> if (f.channelCount > 0) "${f.channelCount} ch" else null
+    }
+    val codec = f.sampleMimeType?.substringAfter('/')?.removePrefix("x-")?.uppercase()
+        ?.replace("VND.DTS", "DTS")?.replace("EAC3", "E-AC3")?.replace("TRUE-HD", "TrueHD")
+    return listOfNotNull(name, language?.takeIf { it != name }, channels, codec).joinToString(" · ")
 }

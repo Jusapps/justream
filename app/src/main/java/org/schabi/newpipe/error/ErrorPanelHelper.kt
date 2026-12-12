@@ -125,6 +125,12 @@ class ErrorPanelHelper(
 
             errorRetryButton.isVisible = true
             showAndSetErrorReportButton(errorInfo)
+        } else if (errorInfo.serviceName == org.schabi.newpipe.addons.service.AddonService.NAME &&
+            errorInfo.throwable is ContentNotAvailableException &&
+            !errorInfo.throwable?.message.isNullOrEmpty()
+        ) {
+            // fork: an add-on title without sources is not a bug to report: say what to do
+            errorTextView.text = errorInfo.throwable?.message
         } else if (errorInfo.throwable is AccountTerminatedException) {
 
             errorTextView.setText(R.string.account_terminated)

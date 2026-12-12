@@ -322,6 +322,10 @@ class PlayerLayoutController(private val player: Player) {
     fun onRenderedFirstFrame() {
         //TODO check if this causes black screen when switching to fullscreen
         player.binding.surfaceForeground.animate(false, Player.DEFAULT_CONTROLS_DURATION.toLong())
+        // fork: the picture shown while an add-on source started (see onBlocked)
+        if (org.schabi.newpipe.addons.service.AddonService.isAddonService(player.playQueue?.item?.serviceId ?: -1)) {
+            player.binding.endScreen.visibility = android.view.View.GONE
+        }
         reapplyCues()
     }
 

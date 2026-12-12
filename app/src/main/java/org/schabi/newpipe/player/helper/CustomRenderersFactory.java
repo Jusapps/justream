@@ -36,6 +36,8 @@ public final class CustomRenderersFactory extends DefaultRenderersFactory {
     public CustomRenderersFactory(final Context context, final boolean useCustomVideoRenderer) {
         super(context);
         this.useCustomVideoRenderer = useCustomVideoRenderer;
+        // fork: the FFmpeg audio decoders after the phone's own, for formats it can't play
+        setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON);
     }
 
     @Override

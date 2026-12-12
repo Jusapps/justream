@@ -154,6 +154,24 @@ public final class VideoStreamSelector {
                 videoOnlyStreams, ascendingOrder, preferVideoOnlyStreams);
     }
 
+    /**
+     * fork: the main player's default resolution as a height (1080), with the data limit applied;
+     * {@code null} for "best". For add-on sources, which pick among many files themselves.
+     */
+    @Nullable
+    public static Integer getDefaultResolutionHeight(final Context context) {
+        final String resolution = computeDefaultResolution(context,
+                R.string.default_resolution_key, R.string.default_resolution_value);
+        if (resolution.equals(context.getString(R.string.best_resolution_key))) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(normalizeResolutionKey(resolution).replace("p", ""));
+        } catch (final NumberFormatException e) {
+            return null;
+        }
+    }
+
     private static String computeDefaultResolution(final Context context, final int key,
                                                    final int value) {
         final SharedPreferences preferences

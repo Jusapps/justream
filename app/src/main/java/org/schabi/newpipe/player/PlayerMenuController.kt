@@ -82,6 +82,26 @@ class PlayerMenuController(
     private val quality: MediaItemQuality?
         get() = player.currentMetadata?.maybeQuality?.orElse(null)
 
+    private fun switchTo(stream: VideoStream, title: CharSequence?) {
+        player.saveStreamProgressState() //TODO added, check if good
+        player.setRecovery()
+        player.setSelectedStream(stream)
+        player.reloadPlayQueueManager()
+        player.binding.qualityTextView.text = title
+    }
+
+    /**
+     * fork: plays the video stream with this quality label (the add-on sources tab). False while
+     * the streams are not known yet.
+     */
+    fun selectVideoStream(label: String): Boolean {
+        val q = quality ?: return false
+        val index = q.sortedVideoStreams.indexOfFirst { it.resolution == label }
+        if (index < 0) return false
+        if (q.selectedVideoStreamIndex != index) switchTo(q.sortedVideoStreams[index], label)
+        return true
+    }
+
     /** The stream the user selected (or the one the resolver picked), null while unknown. */
     val selectedVideoStream: VideoStream?
         get() = quality?.selectedVideoStream
@@ -328,6 +348,22 @@ class PlayerMenuController(
         }
     }
 
+    /** fork: the audio tracks inside one file. */
+    fun buildEmbeddedAudioMenu(groups: List<com.google.android.exoplayer2.Tracks.Group>) {
+        audioTrackPopupMenu.menu.removeGroup(POPUP_MENU_ID_AUDIO_TRACK)
+        audioTrackPopupMenu.setOnDismissListener(this)
+        groups.forEachIndexed { i, group ->
+            val item = audioTrackPopupMenu.menu.add(POPUP_MENU_ID_AUDIO_TRACK, i, Menu.NONE, embeddedTrackName(group, i))
+            item.isCheckable = true
+            item.isChecked = group.isSelected
+            item.setOnMenuItemClickListener {
+                player.tracksController.selectEmbeddedAudioTrack(group)
+                true
+            }
+        }
+        audioTrackPopupMenu.menu.setGroupCheckable(POPUP_MENU_ID_AUDIO_TRACK, true, true)
+    }
+
     fun buildAudioTrackMenu(audioStreams: List<AudioStream>) {
         audioTrackPopupMenu.menu.removeGroup(POPUP_MENU_ID_AUDIO_TRACK)
         audioTrackPopupMenu.setOnDismissListener(this)
@@ -446,12 +482,7 @@ class PlayerMenuController(
                 return true
             }
 
-            player.saveStreamProgressState() //TODO added, check if good
-            player.setRecovery()
-            player.setSelectedStream(availableStreams[menuItemIndex])
-            player.reloadPlayQueueManager()
-
-            player.binding.qualityTextView.text = menuItem.title
+            switchTo(availableStreams[menuItemIndex], menuItem.title)
             return true
         } else if (menuItem.groupId == POPUP_MENU_ID_PLAYBACK_SPEED) {
             val speedIndex = menuItem.itemId

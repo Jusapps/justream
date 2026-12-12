@@ -294,7 +294,23 @@ final class MiniPlayerTile {
             t.addRule(RelativeLayout.ALIGN_PARENT_TOP);
             t.addRule(RelativeLayout.ALIGN_PARENT_START);
             thumb.setLayoutParams(t);
-            thumb.setPadding(0, 0, 0, 0);
+            // the placeholder (shown before a video loads, or when it fails) sits in the card's
+            // rounded window like the video does, instead of squaring off the card's corners
+            thumb.setPadding(p, p, p, 0);
+            final RectF hole = new RectF(p, p, p + videoWidthPx(), p + videoHeightPx());
+            final float holeRadius = 12 * d;
+            thumb.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(final View view, final android.graphics.Outline outline) {
+                    outline.setRoundRect(Math.round(hole.left), Math.round(hole.top),
+                            Math.round(hole.right), Math.round(hole.bottom), holeRadius);
+                }
+            });
+            thumb.setClipToOutline(true);
+            if (thumb instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) thumb).setScaleType(
+                        android.widget.ImageView.ScaleType.CENTER_CROP);
+            }
 
             final RelativeLayout.LayoutParams b =
                     new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, row);
@@ -313,10 +329,16 @@ final class MiniPlayerTile {
 
             channel.setVisibility(View.GONE);
             queue.setVisibility(View.GONE);
-            drawable.setHole(new RectF(p, p, p + videoWidthPx(), p + videoHeightPx()), 12 * d);
+            drawable.setHole(hole, holeRadius);
         } else {
             card.setLayoutParams(new FrameLayout.LayoutParams(barCard));
             thumb.setLayoutParams(new RelativeLayout.LayoutParams(barThumb));
+            thumb.setClipToOutline(false);
+            thumb.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+            if (thumb instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) thumb).setScaleType(
+                        android.widget.ImageView.ScaleType.FIT_CENTER);
+            }
             meta.setLayoutParams(new RelativeLayout.LayoutParams(barMeta));
             buttons.setLayoutParams(new RelativeLayout.LayoutParams(barButtons));
             setPadding(thumb, barThumbPadding);

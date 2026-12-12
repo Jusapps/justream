@@ -155,4 +155,26 @@
             android:summary="@string/seek_on_media_button_events_summary"
             app:singleLineTitle="false"
             app:iconSpaceReserved="false" />
+
+    <!-- fork: torrent sources from add-ons -->
+    <PreferenceCategory
+            android:title="@string/torrents_category_title"
+            app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+                android:defaultValue="false"
+                android:key="@string/torrents_enabled_key"
+                android:title="@string/torrents_enabled_title"
+                android:summary="@string/torrents_enabled_summary"
+                app:singleLineTitle="false"
+                app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+                android:defaultValue="true"
+                android:dependency="@string/torrents_enabled_key"
+                android:key="@string/torrents_wifi_only_key"
+                android:title="@string/torrents_wifi_only_title"
+                app:singleLineTitle="false"
+                app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

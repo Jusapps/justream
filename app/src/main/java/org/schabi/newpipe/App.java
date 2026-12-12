@@ -147,6 +147,7 @@ public class App extends MultiDexApplication {
 
         // register plugin services before anything reads the service list
         PluginManager.loadInstalledPlugins(this);
+        org.schabi.newpipe.addons.service.AddonService.register(this); // fork: Stremio add-ons
         ServiceHelper.initServices(this);
         LocalDomPoTokenProvider.initialize(this);
         NewPipe.setYoutubePoTokenResolver(LocalDomPoTokenProvider.INSTANCE::getPlayerPoToken);

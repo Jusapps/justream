@@ -246,6 +246,15 @@ dependencies {
 
     // Media player
     implementation "com.google.android.exoplayer:exoplayer:${exoPlayerVersion}"
+    // fork: FFmpeg audio decoders for the player (AC3, E-AC3, DTS, TrueHD, FLAC, ALAC…), built by
+    // the Jellyfin project for this ExoPlayer version; used when the phone has no decoder of its own
+    implementation "org.jellyfin.exoplayer:exoplayer-ffmpeg-extension:${exoPlayerVersion}+1"
+    // fork: torrent streaming for add-on sources (libtorrent, through libtorrent4j)
+    implementation "org.libtorrent4j:libtorrent4j:2.1.0-39"
+    implementation "org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39"
+    implementation "org.libtorrent4j:libtorrent4j-android-arm:2.1.0-39"
+    implementation "org.libtorrent4j:libtorrent4j-android-x86:2.1.0-39"
+    implementation "org.libtorrent4j:libtorrent4j-android-x86_64:2.1.0-39"
     implementation "com.google.android.exoplayer:extension-mediasession:${exoPlayerVersion}"
 
     // Metadata generator for service descriptors

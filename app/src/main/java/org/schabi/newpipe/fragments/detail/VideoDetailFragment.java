@@ -162,6 +162,11 @@ public final class VideoDetailFragment
     private static final String COMMENTS_TAB_TAG = "COMMENTS";
     private static final String RELATED_TAB_TAG = "NEXT VIDEO";
     private static final String DESCRIPTION_TAB_TAG = "DESCRIPTION TAB";
+    private static final String SOURCES_TAB_TAG = "SOURCES"; // fork: add-on titles
+    /** fork: play once the reloading title is ready, even without autoplay. */
+    private boolean playOnNextLoad = false;
+    /** fork: the user pressed play on this add-on title (see isAutoplayEnabled). */
+    private boolean addonPlayRequested = false;
     private static final String SPONSOR_BLOCK_TAB_TAG = "SPONSOR_BLOCK TAB";
     private static final String EMPTY_TAB_TAG = "EMPTY TAB";
     private static final String CHAT_TAB_TAG = "CHAT TAB";
@@ -305,6 +310,7 @@ public final class VideoDetailFragment
                 && isAutoplayEnabled()
                 && player.getParentActivity() == null)) {
             autoPlayEnabled = true; // forcefully start playing
+            addonPlayRequested = true; // fork
             openVideoPlayerAutoFullscreen();
         }
     }
@@ -632,6 +638,7 @@ public final class VideoDetailFragment
                         currentInfo.getId(), currentInfo.getUrl());
             }
             autoPlayEnabled = true; // forcefully start playing
+            addonPlayRequested = true; // fork
             // FIXME Workaround #7427
             if (isPlayerAvailable()) {
                 player.setRecovery();
@@ -654,6 +661,7 @@ public final class VideoDetailFragment
                             currentInfo.getId(), currentInfo.getUrl());
                 }
                 autoPlayEnabled = true; // forcefully start playing
+                addonPlayRequested = true; // fork
                 openVideoPlayer(false);
             }
 
@@ -1140,7 +1148,8 @@ public final class VideoDetailFragment
                         return;
                     }
                     if (!result.isComplete()) {
-                        if (!playerStartedEarly[0] && isAutoplayEnabled()) {
+                        if (!playerStartedEarly[0] && (isAutoplayEnabled() || playOnNextLoad)) {
+                            playOnNextLoad = false; // fork
                             playerStartedEarly[0] = true;
                             hideMainPlayerOnLoadingNewStream();
                             currentInfo = result;
@@ -1168,7 +1177,8 @@ public final class VideoDetailFragment
                         }
                     }
 
-                    if (!playerStartedEarly[0] && isAutoplayEnabled()) {
+                    if (!playerStartedEarly[0] && (isAutoplayEnabled() || playOnNextLoad)) {
+                        playOnNextLoad = false; // fork
                         openVideoPlayerAutoFullscreen();
                     }
                 }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
@@ -1185,6 +1195,13 @@ public final class VideoDetailFragment
         pageAdapter.clearAllItems();
         tabIcons.clear();
         tabContentDescriptions.clear();
+
+        // fork: an add-on title lists its sources first
+        if (org.schabi.newpipe.addons.service.AddonService.isAddonService(serviceId)) {
+            pageAdapter.addFragment(EmptyFragment.newInstance(false), SOURCES_TAB_TAG);
+            tabIcons.add(R.drawable.ic_list);
+            tabContentDescriptions.add(R.string.addons_sources);
+        }
 
         if (shouldShowComments()) {
             try {
@@ -1268,6 +1285,10 @@ public final class VideoDetailFragment
     private void updateTabs(@NonNull final StreamInfo info) {
         // TabAdapter ignores every change once the state is saved; retry in onResume()
         tabsBuiltForUrl = getChildFragmentManager().isStateSaved() ? null : info.getUrl();
+        if (pageAdapter.getItemPositionByTitle(SOURCES_TAB_TAG) != -1) { // fork
+            pageAdapter.updateItem(SOURCES_TAB_TAG,
+                    org.schabi.newpipe.addons.SourcesFragment.newInstance(info.getUrl()));
+        }
         if (info.isRoundPlayStream() || (showRelatedItems && info.isSupportRelatedItems())) {
             try {
                 if (binding.relatedItemsLayout == null) { // phone
@@ -1701,6 +1722,11 @@ public final class VideoDetailFragment
     // This method overrides default behaviour when setAutoPlay() is called.
     // Don't auto play if the user selected an external player or disabled it in settings
     private boolean isAutoplayEnabled() {
+        // fork: an add-on title waits for play: nothing starts downloading unasked
+        if (org.schabi.newpipe.addons.service.AddonService.isAddonService(serviceId)
+                && !forceFullscreen && !addonPlayRequested) {
+            return false;
+        }
         return autoPlayEnabled
                 && (!isPlayerAvailable() || player.videoPlayerSelected())
                 && bottomSheetState != BottomSheetBehavior.STATE_HIDDEN
@@ -2009,6 +2035,9 @@ public final class VideoDetailFragment
                                   @Nullable final String newUrl,
                                   @NonNull final String newTitle,
                                   @Nullable final PlayQueue newPlayQueue) {
+        if (newUrl == null || !newUrl.equals(this.url)) {
+            addonPlayRequested = false; // fork: a new title waits for play again
+        }
         this.serviceId = newServiceId;
         this.url = newUrl;
         this.title = newTitle;
@@ -2030,6 +2059,10 @@ public final class VideoDetailFragment
     public void handleError() {
         super.handleError();
         setErrorImage(R.drawable.not_available_monkey);
+        // fork: the mini player shows at least the title it was opened with
+        if (currentInfo == null) {
+            binding.overlayTitleTextView.setText(isEmpty(title) ? "" : title);
+        }
 
         if (binding.relatedItemsLayout != null) { // hide related streams for tablets
             binding.relatedItemsLayout.setVisibility(View.INVISIBLE);
@@ -3354,6 +3387,54 @@ public final class VideoDetailFragment
     // helpers to check the state of player and playerService
     boolean isPlayerAvailable() {
         return (player != null);
+    }
+
+    // fork: for the add-on sources tab
+
+    /** Plays the source with this quality label; false while the player isn't ready for it. */
+    public boolean playSource(@NonNull final String label) {
+        if (!isPlayerAvailable() || !isPlayingThis()) {
+            return false;
+        }
+        return player.getMenuController().selectVideoStream(label);
+    }
+
+    /**
+     * Loads this title again and plays it: its sources then include the ones that arrived late
+     * (from the add-ons' cache), the user's pick first.
+     */
+    public void reloadAndPlay() {
+        org.schabi.newpipe.util.InfoCache.getInstance().removeInfo(serviceId, url,
+                org.schabi.newpipe.extractor.InfoItem.InfoType.STREAM);
+        playOnNextLoad = true;
+        addonPlayRequested = true;
+        if (isPlayerAvailable()) {
+            player.clearSelectedStream();
+        }
+        selectAndLoadVideo(serviceId, url, title, null);
+    }
+
+    /** Starts this page's video in the player, the way its play button does. */
+    public void startPlayer() {
+        addonPlayRequested = true;
+        if (!isPlayerAvailable() || !isPlayingThis()) {
+            openVideoPlayer(false);
+        }
+    }
+
+    /** The label of the source playing for this page, or null. */
+    @Nullable
+    public String playingSourceLabel() {
+        if (!isPlayerAvailable() || !isPlayingThis()) {
+            return null;
+        }
+        final org.schabi.newpipe.extractor.stream.VideoStream stream =
+                player.getMenuController().getSelectedVideoStream();
+        return stream == null ? null : stream.getResolution();
+    }
+
+    private boolean isPlayingThis() {
+        return player.getCurrentStreamInfo().map(i -> i.getUrl().equals(url)).orElse(false);
     }
 
     boolean isPlayerServiceAvailable() {
