@@ -16,7 +16,7 @@ def abiCodes = ['armeabi-v7a': 1, 'x86': 2, 'x86_64': 3, 'arm64-v8a': 4]
 // fork: our patch on top of upstream's release, appended as one digit (5.6.2 -> 5.6.21). Kept a
 // line apart from upstream's version lines so their release bumps merge without conflict.
 // Start again at 1 when upstream's version changes (at most 9 per upstream release).
-def forkPatch = 1
+def forkPatch = 2
 appVersionName = "${appVersionName}${forkPatch}".toString()
 baseVersionCode = baseVersionCode * 10 + forkPatch
 def stableBuildConfigVersionCode =

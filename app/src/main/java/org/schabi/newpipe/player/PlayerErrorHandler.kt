@@ -96,6 +96,8 @@ class PlayerErrorHandler(private val player: Player) {
             // reaching the player has exhausted those recovery paths. SABR logic exceptions
             // describe broken source invariants, so rebuilding the same source cannot recover.
             player.onPlaybackShutdown()
+        } else if (ForbiddenStreamRecovery.tryRecover(player, error)) { // fork: 403 → next client
+            isCatchableException = true
         } else {
             when (error.errorCode) {
                 ERROR_CODE_BEHIND_LIVE_WINDOW -> {
