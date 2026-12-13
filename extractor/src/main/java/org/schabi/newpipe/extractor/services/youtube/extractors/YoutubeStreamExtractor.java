@@ -2326,7 +2326,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         // streams, retry with the next client while the next/web page requests keep running.
         final List<String> attemptOrder = YoutubePlayerClientFallback.getAttemptOrder(
                 NewPipe.getYoutubePlayerClient(),
-                !StringUtils.isBlank(ServiceList.YouTube.getTokens()));
+                !StringUtils.isBlank(ServiceList.YouTube.getTokens()), videoId);
         CancellableCall jsonPlayerCall = null;
         CancellableCall androidReelCall = null;
         for (int i = 0; i < attemptOrder.size(); i++) {
@@ -2375,6 +2375,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                     + ": " + failure.getMessage()
                     + " retryable=" + YoutubePlayerClientFallback.isRetryable(failure)));
             if (failure == null) {
+                YoutubePlayerClientFallback.recordServed(videoId, client);
                 break;
             }
             if (isLastAttempt || !YoutubePlayerClientFallback.isRetryable(failure)) {

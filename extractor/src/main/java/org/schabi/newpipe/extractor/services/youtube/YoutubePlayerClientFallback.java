@@ -11,7 +11,11 @@ import org.schabi.newpipe.extractor.exceptions.VideoNotReleaseException;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -41,6 +45,29 @@ public final class YoutubePlayerClientFallback {
 
     private static volatile boolean enabled = true;
 
+    /** How long a client stays skipped for a video after its stream links were refused. */
+    private static final long AVOID_MS = 60 * 60 * 1000L;
+    private static final int MAX_VIDEOS = 64;
+
+    /** The client whose streams were last extracted, per video id. */
+    private static final Map<String, String> SERVED = lru();
+    /** Clients whose stream links were refused (HTTP 403), per video id, with when that was. */
+    private static final Map<String, Avoided> AVOIDED = lru();
+
+    private static final class Avoided {
+        final Set<String> clients = new HashSet<>();
+        long since;
+    }
+
+    private static <V> Map<String, V> lru() {
+        return new LinkedHashMap<String, V>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(final Map.Entry<String, V> eldest) {
+                return size() > MAX_VIDEOS;
+            }
+        };
+    }
+
     private YoutubePlayerClientFallback() {
     }
 
@@ -61,6 +88,18 @@ public final class YoutubePlayerClientFallback {
     @Nonnull
     public static List<String> getAttemptOrder(@Nullable final String selectedClient,
                                                final boolean loggedIn) {
+        return getAttemptOrder(selectedClient, loggedIn, null);
+    }
+
+    /**
+     * As {@link #getAttemptOrder(String, boolean)}, leaving out the clients whose stream links
+     * for this video were refused lately ({@link #avoidServedClient(String)}), unless that
+     * would leave none.
+     */
+    @Nonnull
+    public static List<String> getAttemptOrder(@Nullable final String selectedClient,
+                                               final boolean loggedIn,
+                                               @Nullable final String videoId) {
         final List<String> order = new ArrayList<>();
         order.add(selectedClient == null ? FALLBACK_ORDER.get(0) : selectedClient);
         if (loggedIn || !enabled) {
@@ -71,7 +110,71 @@ public final class YoutubePlayerClientFallback {
                 order.add(client);
             }
         }
+        final Set<String> avoided = avoidedFor(videoId);
+        if (!avoided.isEmpty() && !avoided.containsAll(order)) {
+            order.removeAll(avoided);
+        }
         return order;
+    }
+
+    /** Notes which client the streams of a video were extracted with. */
+    public static void recordServed(@Nullable final String videoId, @Nonnull final String client) {
+        if (videoId == null) {
+            return;
+        }
+        synchronized (SERVED) {
+            SERVED.put(videoId, client);
+        }
+    }
+
+    /**
+     * Skips, for a while, the client the video's streams were last extracted with: call it when
+     * YouTube refused that client's stream links (HTTP 403), before extracting again.
+     *
+     * @return whether another client is left to try
+     */
+    public static boolean avoidServedClient(@Nullable final String videoId) {
+        if (videoId == null || !enabled) {
+            return false;
+        }
+        final String served;
+        synchronized (SERVED) {
+            served = SERVED.get(videoId);
+        }
+        if (served == null) {
+            return false;
+        }
+        final Set<String> avoided;
+        synchronized (AVOIDED) {
+            Avoided entry = AVOIDED.get(videoId);
+            if (entry == null || System.currentTimeMillis() - entry.since > AVOID_MS) {
+                entry = new Avoided();
+                AVOIDED.put(videoId, entry);
+            }
+            entry.clients.add(served);
+            entry.since = System.currentTimeMillis();
+            avoided = new HashSet<>(entry.clients);
+        }
+        for (final String client : FALLBACK_ORDER) {
+            if (!avoided.contains(client)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Nonnull
+    private static Set<String> avoidedFor(@Nullable final String videoId) {
+        if (videoId == null) {
+            return Collections.emptySet();
+        }
+        synchronized (AVOIDED) {
+            final Avoided entry = AVOIDED.get(videoId);
+            if (entry == null || System.currentTimeMillis() - entry.since > AVOID_MS) {
+                return Collections.emptySet();
+            }
+            return new HashSet<>(entry.clients);
+        }
     }
 
     /**
